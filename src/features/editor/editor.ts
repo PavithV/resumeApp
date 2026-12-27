@@ -1,7 +1,9 @@
 import type { ResumeCheck } from '../../core/check'
+import { DEFAULT_SECTIONS } from '../../core/sanitize'
 import type { SectionId } from '../../core/section-order'
 import type { FormValues, Language } from '../../core/types'
 import type { Texts } from '../../i18n'
+import type { Route } from '../route'
 import { getList, getText } from './edit'
 import { fieldsOf, pathOf } from './form'
 
@@ -54,4 +56,43 @@ export function describeEntry(
     name: name ?? texts.blankEntry,
     details: name ? details : texts.blankEntryHint
   }
+}
+
+/** Names a field such as work.0.highlights.1 the way the editor does */
+export function describeField(
+  resume: FormValues,
+  path: string,
+  texts: Texts
+): string {
+  const [root = '', ...rest] = path.split('.')
+  const isHeading = root === 'headings'
+  const id = isHeading ? rest[0] : root === 'basics' ? 'profile' : root
+  const section = DEFAULT_SECTIONS.find((name) => name === id)
+  if (!section) {
+    return path
+  }
+  const names = [texts.sections[section]]
+  if (isHeading) {
+    names.push(texts.heading)
+  } else {
+    if (section !== 'profile') {
+      names.push(
+        describeEntry(resume, section, Number(rest.shift()), texts).name
+      )
+    }
+    const field = rest.filter((key) => !/^\d+$/.test(key)).join('.')
+    const labels: Record<string, string> = texts.fields
+    names.push(labels[`${section}.${field}`] ?? field)
+  }
+  return names.join(' › ')
+}
+
+/** The screen of the editor where the field can be changed */
+export function routeTo(id: string, path: string): Route {
+  const [root, second] = path.split('.')
+  const name = root === 'headings' ? second : root
+  const section = DEFAULT_SECTIONS.find((other) => other === name) ?? 'profile'
+  return root === 'headings' || section === 'profile'
+    ? { screen: 'edit', id, section }
+    : { screen: 'edit', id, section, entry: Number(second) }
 }

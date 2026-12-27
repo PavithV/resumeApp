@@ -141,14 +141,43 @@ export const en: Texts = {
   unsupported: (template, characters) =>
     `The template “${template}” cannot print these characters: ${characters}`,
 
-  testTitle: 'Compiler test',
-  testHint: 'Template 10 with an invented resume.',
+  template: 'Template',
+  templates: 'Templates',
+  templateImage: (name) => `Example of the template ${name}`,
+  chosen: 'Selected',
+  changeTemplate: 'Change template',
   createPdf: 'Create PDF',
-  creatingPdf: 'Creating the PDF …',
-  pdfReady: 'PDF is ready',
-  pdfFailed: (code) => `The PDF could not be created (${code})`,
-  preparation: 'Preparation',
+  pdfBlocked:
+    'The resume is too long for a PDF. Please shorten the marked texts.',
   pdf: 'PDF',
-  pages: 'Pages',
-  memory: 'Memory'
+  pdfTemplate: (template) => `Template “${template}”`,
+  noPdf: 'The PDF has not been created yet.',
+  creatingPdf: 'Creating the PDF …',
+  pdfReady: (pages) =>
+    pages === 1 ? 'PDF is ready, 1 page' : `PDF is ready, ${pages} pages`,
+  page: (page, pages) => `Page ${page} of ${pages}`,
+  pageFailed: (page) =>
+    `Page ${page} cannot be shown here. The PDF itself is fine.`,
+  enlarge: 'Enlarge',
+  shrink: 'Whole page',
+  missingInPdf: (template) =>
+    `The template “${template}” cannot print these characters. They will be missing in the PDF:`,
+  createAnyway: 'Create anyway',
+  changeField: (field) => `Change ${field}`,
+  change: 'Change',
+  pdfFailed: 'The PDF could not be created.',
+  compilerErrors: {
+    not_ready: 'The app could not set up its LaTeX files.',
+    busy: 'Another PDF is still being created. Please try again in a moment.',
+    cancelled: 'It was cancelled.',
+    timeout: 'It took too long and was stopped.',
+    out_of_space:
+      'The device has too little free space. The app needs about 100 MB.',
+    out_of_memory:
+      'The device has too little free memory. Closing other apps may help.',
+    latex_error:
+      'This template has a problem with the content. Another template may work.',
+    crashed: 'The app had an unexpected problem while creating it.'
+  },
+  details: 'Technical details'
 }

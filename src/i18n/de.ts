@@ -1,3 +1,4 @@
+import type { CompilerErrorCode } from '../compiler/compiler'
 import type { StorageErrorCode } from '../storage/storage'
 import type { FieldName } from '../features/editor/form'
 import type { SectionId } from '../core/section-order'
@@ -85,6 +86,21 @@ const storageErrors: Record<StorageErrorCode, string> = {
   failed: ''
 }
 
+/** Follows "could not be created" */
+const compilerErrors: Record<CompilerErrorCode, string> = {
+  not_ready: 'Die App konnte ihre LaTeX-Dateien nicht einrichten.',
+  busy: 'Es wird noch ein anderes PDF erstellt. Bitte versuche es gleich noch einmal.',
+  cancelled: 'Der Vorgang wurde abgebrochen.',
+  timeout: 'Es hat zu lange gedauert und wurde beendet.',
+  out_of_space:
+    'Auf dem Gerät ist zu wenig Platz frei. Die App braucht rund 100 MB.',
+  out_of_memory:
+    'Auf dem Gerät ist zu wenig Arbeitsspeicher frei. Andere Apps zu schließen kann helfen.',
+  latex_error:
+    'Diese Vorlage hat ein Problem mit dem Inhalt. Eine andere Vorlage klappt vielleicht.',
+  crashed: 'Dabei gab es in der App ein unerwartetes Problem.'
+}
+
 export const de = {
   /** for dates and numbers */
   locale: 'de',
@@ -160,16 +176,35 @@ export const de = {
   unsupported: (template: string, characters: string) =>
     `Die Vorlage „${template}“ kann diese Zeichen nicht drucken: ${characters}`,
 
-  testTitle: 'Test des Compilers',
-  testHint: 'Vorlage 10 mit einem erfundenen Lebenslauf.',
+  template: 'Vorlage',
+  templates: 'Vorlagen',
+  /** what screen readers say about the picture */
+  templateImage: (name: string) => `Beispiel für die Vorlage ${name}`,
+  chosen: 'Ausgewählt',
+  changeTemplate: 'Vorlage wechseln',
   createPdf: 'PDF erstellen',
-  creatingPdf: 'PDF wird erstellt …',
-  pdfReady: 'PDF fertig',
-  pdfFailed: (code: string) => `PDF konnte nicht erstellt werden (${code})`,
-  preparation: 'Vorbereitung',
+  pdfBlocked:
+    'Der Lebenslauf ist zu lang für ein PDF. Bitte kürze die markierten Texte.',
   pdf: 'PDF',
-  pages: 'Seiten',
-  memory: 'Speicher'
+  pdfTemplate: (template: string) => `Vorlage „${template}“`,
+  noPdf: 'Das PDF ist noch nicht erstellt.',
+  creatingPdf: 'PDF wird erstellt …',
+  pdfReady: (pages: number) =>
+    pages === 1 ? 'PDF fertig, 1 Seite' : `PDF fertig, ${pages} Seiten`,
+  page: (page: number, pages: number) => `Seite ${page} von ${pages}`,
+  pageFailed: (page: number) =>
+    `Seite ${page} kann hier nicht angezeigt werden. Das PDF selbst ist in Ordnung.`,
+  enlarge: 'Vergrößern',
+  shrink: 'Ganze Seite',
+  missingInPdf: (template: string) =>
+    `Diese Zeichen kann die Vorlage „${template}“ nicht drucken. Sie fehlen dann im PDF:`,
+  createAnyway: 'Trotzdem erstellen',
+  /** the button leads to the field */
+  changeField: (field: string) => `${field} ändern`,
+  change: 'Ändern',
+  pdfFailed: 'Das PDF konnte nicht erstellt werden.',
+  compilerErrors,
+  details: 'Technische Details'
 }
 
 export type Texts = typeof de

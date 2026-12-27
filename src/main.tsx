@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import type { Compiler } from './compiler/compiler'
+import { PdfMaker } from './compiler/pdf-maker'
 import { restoreScreen } from './features/route'
 import { Library } from './storage/library'
 import type { ResumeStorage } from './storage/storage'
@@ -32,6 +33,7 @@ if (!root) {
 
 void loadDevice().then(({ compiler, storage }) => {
   const library = new Library(storage)
+  const maker = new PdfMaker(compiler)
   const stop = library.subscribe(() => {
     if (library.getState().status === 'ready') {
       stop()
@@ -49,7 +51,7 @@ void loadDevice().then(({ compiler, storage }) => {
 
   createRoot(root).render(
     <StrictMode>
-      <App compiler={compiler} library={library} />
+      <App compiler={compiler} maker={maker} library={library} />
     </StrictMode>
   )
 })

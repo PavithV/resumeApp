@@ -63,5 +63,10 @@ export interface CompileResult {
 export interface Compiler {
   /** Unpacks the TeX files. Does nothing when they are already there. */
   prepare(): Promise<{ millis: number }>
+  /** Replaces the last PDF, but only when everything went well */
   compile(job: CompileJob): Promise<CompileResult>
+  /** Makes a running compile call fail with the code cancelled */
+  cancel(): Promise<void>
+  /** Address of an image of a page in the last PDF, the first one is 0 */
+  drawPage(page: number): Promise<string>
 }

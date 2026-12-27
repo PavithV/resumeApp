@@ -1,3 +1,5 @@
+import type { PdfMaker } from '../../compiler/pdf-maker'
+import { isBlocked } from '../../core/check'
 import { MAX_TOTAL_LENGTH } from '../../core/fields'
 import {
   addSection,
@@ -6,9 +8,11 @@ import {
   MOVABLE_SECTIONS,
   type SectionId
 } from '../../core/section-order'
+import { templateName } from '../../core/templates'
 import { useTexts } from '../../i18n'
 import type { ResumeDocument } from '../../storage/document'
 import type { Library } from '../../storage/library'
+import { CreatePdf } from '../CreatePdf'
 import { navigate } from '../route'
 import { getList, getText } from './edit'
 import { needsAttention, type Editor } from './editor'
@@ -21,11 +25,13 @@ const MAX_TITLE_LENGTH = 100
 export function Overview({
   document,
   library,
+  maker,
   editor,
   open
 }: {
   document: ResumeDocument
   library: Library
+  maker: PdfMaker
   editor: Editor
   /** the section next to the overview on a tablet */
   open: SectionId
@@ -68,6 +74,23 @@ export function Overview({
           <option value="en">{texts.languages.en}</option>
         </select>
       </label>
+
+      <div className="first">
+        <button
+          type="button"
+          className="title"
+          onClick={() => {
+            navigate({ screen: 'template', id: document.id })
+          }}
+        >
+          {texts.template}
+          <small>{templateName(resume.selectedTemplate)}</small>
+        </button>
+      </div>
+      <CreatePdf document={document} check={check} maker={maker} />
+      {isBlocked(check) && !check.blank && (
+        <p className="hint warning">{texts.pdfBlocked}</p>
+      )}
 
       <h2>{texts.content}</h2>
       <p className="hint">

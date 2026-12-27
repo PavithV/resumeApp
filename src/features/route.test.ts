@@ -12,6 +12,8 @@ test('knows the screens and falls back to the one above', () => {
       '#/edit/a1/work/0',
       { screen: 'edit', id: 'a1', section: 'work', entry: 0 }
     ],
+    ['#/edit/a1/template', { screen: 'template', id: 'a1' }],
+    ['#/edit/a1/pdf', { screen: 'pdf', id: 'a1' }],
     ['#/delete/a1', { screen: 'delete', id: 'a1' }]
   ]
   for (const [hash, route] of routes) {
@@ -46,6 +48,10 @@ test('lists the steps from the list to a screen', () => {
     '#/edit/a1/work',
     '#/edit/a1/work/2'
   ])
+  assert.deepEqual(steps(parseRoute('#/edit/a1/pdf')), [
+    '#/edit/a1',
+    '#/edit/a1/pdf'
+  ])
 })
 
 test('leaves a screen when what it shows is gone', () => {
@@ -64,7 +70,9 @@ test('leaves a screen when what it shows is gone', () => {
   assert.equal(at(`${edit}/work/0`), `${edit}/work/0`)
   assert.equal(at(`${edit}/work/1`), `${edit}/work`)
   assert.equal(at(`${edit}/skills`), `${edit}/skills`)
+  assert.equal(at(`${edit}/pdf`), `${edit}/pdf`)
   assert.equal(at('#/edit/gone/work'), undefined)
+  assert.equal(at('#/edit/gone/pdf'), undefined)
   assert.equal(at('#/edit/bad'), undefined)
   assert.equal(at('#/delete/bad'), '#/delete/bad')
   assert.equal(at('#/delete/gone'), undefined)

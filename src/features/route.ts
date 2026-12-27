@@ -9,6 +9,8 @@ import type { LibraryState } from '../storage/library'
  * works (see MainActivity.kt):
  *
  *     #/edit/<id>/<section>/<number of the entry>
+ *     #/edit/<id>/template
+ *     #/edit/<id>/pdf
  *     #/delete/<id>
  *
  * Every part after the first is a step deeper. The history always holds the
@@ -17,6 +19,7 @@ import type { LibraryState } from '../storage/library'
 export type Route =
   | { screen: 'list' }
   | { screen: 'delete'; id: string }
+  | { screen: 'template' | 'pdf'; id: string }
   | { screen: 'edit'; id: string; section?: SectionId; entry?: number }
 
 /** Where the address of the last screen is kept for the next start */
@@ -30,6 +33,9 @@ export function parseRoute(hash: string): Route {
   }
   if (screen === 'delete') {
     return section ? { screen: 'list' } : { screen, id }
+  }
+  if ((section === 'template' || section === 'pdf') && !entry) {
+    return { screen: section, id }
   }
   const known = DEFAULT_SECTIONS.find((name) => name === section)
   if (!known) {
@@ -48,8 +54,11 @@ export function steps(route: Route): string[] {
   if (route.screen === 'delete') {
     return [`#/delete/${route.id}`]
   }
-  const { id, section, entry } = route
-  const edit = `#/edit/${id}`
+  const edit = `#/edit/${route.id}`
+  if (route.screen !== 'edit') {
+    return [edit, `${edit}/${route.screen}`]
+  }
+  const { section, entry } = route
   return [
     edit,
     ...(section ? [`${edit}/${section}`] : []),
@@ -73,6 +82,9 @@ export function closest(
   }
   if (!document) {
     return { screen: 'list' }
+  }
+  if (route.screen !== 'edit') {
+    return route
   }
   const { section, entry } = route
   return section &&
@@ -122,7 +134,7 @@ export function restoreScreen(state: LibraryState) {
   if (!location.hash) {
     const last = parseRoute(localStorage.getItem(STORAGE_KEY) ?? '')
     // Nobody expects a question from long ago
-    if (last.screen === 'edit') {
+    if (last.screen !== 'delete') {
       for (const step of steps(closest(last, state))) {
         history.pushState(null, '', step)
       }

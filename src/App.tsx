@@ -1,18 +1,22 @@
 import { useEffect, useSyncExternalStore, type MouseEvent } from 'react'
+import type { PdfMaker } from './compiler/pdf-maker'
 import type { Compiler } from './compiler/compiler'
 import { DeleteDialog } from './features/DeleteDialog'
 import { ResumeList } from './features/ResumeList'
 import { ResumeScreen } from './features/ResumeScreen'
-import { TestPdf } from './features/TestPdf'
+import { PdfScreen } from './features/PdfScreen'
+import { TemplateScreen } from './features/TemplateScreen'
 import { closest, useRoute, useScreenChange } from './features/route'
 import { useLanguage, useTexts } from './i18n'
 import type { Library, LibraryState } from './storage/library'
 
 export function App({
   compiler,
+  maker,
   library
 }: {
   compiler: Compiler
+  maker: PdfMaker
   library: Library
 }) {
   const state = useSyncExternalStore(library.subscribe, library.getState)
@@ -48,7 +52,7 @@ export function App({
       : state.documents.find(({ id }) => id === route.id)
   return (
     <main
-      className={route.screen === 'edit' ? 'wide' : undefined}
+      className={open && route.screen !== 'delete' ? 'wide' : undefined}
       onMouseDown={keepFocus}
     >
       <Problem state={state} library={library} />
@@ -58,14 +62,16 @@ export function App({
           document={open}
           saved={state.saved}
           library={library}
+          maker={maker}
           section={route.section}
           entry={route.entry}
         />
+      ) : route.screen === 'template' && open ? (
+        <TemplateScreen document={open} library={library} maker={maker} />
+      ) : route.screen === 'pdf' && open ? (
+        <PdfScreen document={open} maker={maker} compiler={compiler} />
       ) : (
-        <>
-          <ResumeList state={state} library={library} />
-          <TestPdf compiler={compiler} />
-        </>
+        <ResumeList state={state} library={library} />
       )}
       {route.screen === 'delete' && (
         <DeleteDialog

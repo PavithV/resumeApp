@@ -1,5 +1,10 @@
 import type { UnsupportedCharacters } from './clean'
-import { mapFields, MAX_LENGTH, RESUME_FIELDS } from './fields'
+import {
+  mapFields,
+  MAX_LENGTH,
+  MAX_TOTAL_LENGTH,
+  RESUME_FIELDS
+} from './fields'
 import { hasContent, sanitize } from './sanitize'
 import type { FormValues } from './types'
 
@@ -39,4 +44,9 @@ export function checkResume(values: FormValues): ResumeCheck {
       hasContent(resume[section === 'profile' ? 'basics' : section])
     )
   }
+}
+
+/** Whether there cannot be a PDF at all until the user changes something */
+export function isBlocked({ blank, tooLong, length }: ResumeCheck) {
+  return blank || tooLong.length > 0 || length > MAX_TOTAL_LENGTH
 }

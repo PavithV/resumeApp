@@ -1,6 +1,6 @@
 import { useId, type InputHTMLAttributes } from 'react'
 import { MAX_LENGTH } from '../../core/fields'
-import { TEMPLATE_NAMES } from '../../core/templates'
+import { templateName } from '../../core/templates'
 import { useTexts } from '../../i18n'
 import { getList, getText, setValue } from './edit'
 import { needsAttention, unsupportedIn, type Editor } from './editor'
@@ -131,11 +131,12 @@ function Unsupported({
   if (!characters.length) {
     return null
   }
-  const template =
-    TEMPLATE_NAMES[resume.selectedTemplate] ?? TEMPLATE_NAMES[10] ?? ''
   return (
     <p className="hint warning">
-      {texts.unsupported(template, characters.join(' '))}
+      {texts.unsupported(
+        templateName(resume.selectedTemplate),
+        characters.join(' ')
+      )}
     </p>
   )
 }

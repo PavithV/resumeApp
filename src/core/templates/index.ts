@@ -142,6 +142,12 @@ export const TEMPLATE_NAMES: Record<number, string> = {
   12: 'Jake Technical'
 }
 
+/** Unknown templates fall back to template 10, just like the PDF */
+export const knownTemplate = (id: number) => (templates[id] ? id : 10)
+
+export const templateName = (id: number) =>
+  TEMPLATE_NAMES[knownTemplate(id)] ?? ''
+
 /**
  * Generates the LaTeX document based on the selected template
  * as well as the necessary options needed for it to create a pdf.
@@ -157,8 +163,7 @@ export default function getTemplateData(
   formData: FormValues,
   language: Language
 ): TemplateData {
-  const { selectedTemplate } = formData
-  const template = templates[selectedTemplate] ? selectedTemplate : 10
+  const template = knownTemplate(formData.selectedTemplate)
   const { render, opts } = templates[template] ?? templates[10]
   const { resume, unsupported } = sanitize({
     ...formData,

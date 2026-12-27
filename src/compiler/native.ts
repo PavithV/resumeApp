@@ -1,4 +1,4 @@
-import { registerPlugin } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import {
   toCompilerError,
   type CompileJob,
@@ -10,6 +10,8 @@ import {
 interface CompilerPlugin {
   prepare(): Promise<{ millis: number }>
   compile(job: CompileJob): Promise<CompileResult>
+  cancel(): Promise<void>
+  drawPage(options: { page: number }): Promise<{ path: string }>
 }
 
 const plugin = registerPlugin<CompilerPlugin>('Compiler')
@@ -24,5 +26,10 @@ async function withKnownErrors<T>(call: Promise<T>): Promise<T> {
 
 export const nativeCompiler: Compiler = {
   prepare: () => withKnownErrors(plugin.prepare()),
-  compile: (job) => withKnownErrors(plugin.compile(job))
+  compile: (job) => withKnownErrors(plugin.compile(job)),
+  cancel: () => withKnownErrors(plugin.cancel()),
+  drawPage: async (page) => {
+    const { path } = await withKnownErrors(plugin.drawPage({ page }))
+    return Capacitor.convertFileSrc(path)
+  }
 }
