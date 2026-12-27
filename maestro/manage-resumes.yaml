@@ -1,0 +1,67 @@
+# The app is stopped twice, everything has to be there afterwards
+appId: org.example.cvset
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Neuer Lebenslauf'
+    timeout: 60000
+- tapOn: 'Neuer Lebenslauf'
+- extendedWaitUntil:
+    visible: 'Lebenslauf bearbeiten'
+    timeout: 10000
+- tapOn: 'Titel'
+- eraseText
+- inputText: 'Bewerbung Ulm'
+- extendedWaitUntil:
+    visible: 'Gespeichert'
+    timeout: 10000
+- takeScreenshot: 3-edit
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'Bewerbung Ulm'
+    timeout: 60000
+
+# The back button leads back to the list and closes the dialog
+- tapOn: 'Bewerbung Ulm'
+- extendedWaitUntil:
+    visible: 'Lebenslauf bearbeiten'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'Neuer Lebenslauf'
+    timeout: 10000
+- tapOn: 'Bewerbung Ulm duplizieren'
+- extendedWaitUntil:
+    visible: 'Bewerbung Ulm \(Kopie\)'
+    timeout: 10000
+- takeScreenshot: 4-list
+- tapOn: 'Bewerbung Ulm löschen'
+- extendedWaitUntil:
+    visible: 'Abbrechen'
+    timeout: 10000
+- takeScreenshot: 5-delete
+- back
+- extendedWaitUntil:
+    notVisible: 'Abbrechen'
+    timeout: 10000
+- assertVisible: 'Bewerbung Ulm'
+- tapOn: 'Bewerbung Ulm löschen'
+- extendedWaitUntil:
+    visible: 'Abbrechen'
+    timeout: 10000
+- tapOn: 'Löschen'
+- extendedWaitUntil:
+    notVisible: 'Bewerbung Ulm'
+    timeout: 10000
+
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'Bewerbung Ulm \(Kopie\)'
+    timeout: 60000
+- assertNotVisible: 'Bewerbung Ulm'
+- takeScreenshot: 6-after-restart

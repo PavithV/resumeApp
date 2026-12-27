@@ -7,7 +7,7 @@ set -uo pipefail
 apks="$(realpath "${1:?folder with the APKs}")"
 out="${2:?output folder}"
 app=org.example.cvset
-flow="$(realpath "$(dirname "$0")/../maestro/create-pdf.yaml")"
+flows="$(realpath "$(dirname "$0")/../maestro")"
 failed=0
 mkdir -p "$out/screenshots" "$out/pdf" "$out/app"
 out="$(realpath "$out")"
@@ -31,9 +31,12 @@ instrument() {
   grep -q '^OK (' "$out/instrumentation.txt"
 }
 
-maestro_flow() {
+maestro_flow() { # name of a file in maestro/
   maestro test --test-output-dir "$out/screenshots" \
-    --format junit --output "$out/screenshots/report.xml" "$flow"
+    --format junit --output "$out/screenshots/$1.xml" "$flows/$1.yaml"
+  local result=$?
+  adb exec-out screencap -p >"$out/screenshots/$1-last.png"
+  return "$result"
 }
 
 adb logcat -c
@@ -45,13 +48,16 @@ step "Install tests" adb install -r -t "$apks/app-debug-androidTest.apk"
 step "Compiler tests" instrument
 step "Collect PDFs" pull "$out/pdf" files test-output
 mv "$out"/pdf/test-output/* "$out/pdf/" && rmdir "$out/pdf/test-output"
-step "Whole app" maestro_flow
-adb exec-out screencap -p >"$out/screenshots/last.png"
+step "Create a PDF" maestro_flow create-pdf
 step "Collect the PDF of the app" pull "$out/app" cache resume.pdf resume.log
 # The app shows testdata/resumes/de/demo.json with template 10
 for file in "$out"/app/resume.*; do
   mv "$file" "$out/app/demo-t10.${file##*.}"
 done
+
+# Starts with an empty app, so it has to come after the PDF is collected
+step "Manage resumes" maestro_flow manage-resumes
+step "Collect the resumes" pull "$out/app" files resumes
 
 kill "$logcat"
 exit "$failed"
