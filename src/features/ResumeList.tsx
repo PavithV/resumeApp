@@ -1,5 +1,7 @@
 import type { Library, LibraryState } from '../storage/library'
+import type { Exchange } from '../exchange/exchange'
 import { useLanguage, useTexts } from '../i18n'
+import { ImportResume } from './ImportResume'
 import { navigate } from './route'
 
 // Chrome 69 does not know dateStyle and timeStyle
@@ -14,10 +16,12 @@ const formatDate = (iso: string, locale: string) =>
 
 export function ResumeList({
   state: { documents, unreadable },
-  library
+  library,
+  exchange
 }: {
   state: LibraryState
   library: Library
+  exchange: Exchange
 }) {
   const texts = useTexts()
   const language = useLanguage()
@@ -35,6 +39,7 @@ export function ResumeList({
       >
         {texts.newResume}
       </button>
+      <ImportResume library={library} exchange={exchange} />
       {!documents.length && !unreadable.length && <p>{texts.noResumes}</p>}
       <ul className="resumes" aria-label={texts.resumes}>
         {documents.map((document) => {

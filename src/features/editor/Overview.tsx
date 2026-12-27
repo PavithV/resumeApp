@@ -9,10 +9,12 @@ import {
   type SectionId
 } from '../../core/section-order'
 import { templateName } from '../../core/templates'
+import type { Exchange } from '../../exchange/exchange'
 import { useTexts } from '../../i18n'
 import type { ResumeDocument } from '../../storage/document'
 import type { Library } from '../../storage/library'
 import { CreatePdf } from '../CreatePdf'
+import { ExportResume } from '../ExportResume'
 import { navigate } from '../route'
 import { getList, getText } from './edit'
 import { needsAttention, type Editor } from './editor'
@@ -26,12 +28,14 @@ export function Overview({
   document,
   library,
   maker,
+  exchange,
   editor,
   open
 }: {
   document: ResumeDocument
   library: Library
   maker: PdfMaker
+  exchange: Exchange
   editor: Editor
   /** the section next to the overview on a tablet */
   open: SectionId
@@ -141,6 +145,12 @@ export function Overview({
           </button>
         </div>
       ))}
+
+      <ExportResume
+        document={document}
+        isTooLong={isBlocked(check) && !check.blank}
+        exchange={exchange}
+      />
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore, type MouseEvent } from 'react'
 import type { PdfMaker } from './compiler/pdf-maker'
 import type { Compiler } from './compiler/compiler'
+import type { Exchange } from './exchange/exchange'
 import { DeleteDialog } from './features/DeleteDialog'
 import { ResumeList } from './features/ResumeList'
 import { ResumeScreen } from './features/ResumeScreen'
@@ -13,11 +14,13 @@ import type { Library, LibraryState } from './storage/library'
 export function App({
   compiler,
   maker,
-  library
+  library,
+  exchange
 }: {
   compiler: Compiler
   maker: PdfMaker
   library: Library
+  exchange: Exchange
 }) {
   const state = useSyncExternalStore(library.subscribe, library.getState)
   const route = closest(useRoute(), state)
@@ -63,6 +66,7 @@ export function App({
           saved={state.saved}
           library={library}
           maker={maker}
+          exchange={exchange}
           section={route.section}
           entry={route.entry}
         />
@@ -71,7 +75,7 @@ export function App({
       ) : route.screen === 'pdf' && open ? (
         <PdfScreen document={open} maker={maker} compiler={compiler} />
       ) : (
-        <ResumeList state={state} library={library} />
+        <ResumeList state={state} library={library} exchange={exchange} />
       )}
       {route.screen === 'delete' && (
         <DeleteDialog

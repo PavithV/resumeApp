@@ -11,6 +11,8 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     // English is tested in language.spec.ts
     locale: 'de-DE',
+    // Otherwise Chromium gives downloads with an umlaut another name
+    launchOptions: { env: { ...process.env, LC_ALL: 'C.UTF-8' } },
     screenshot: 'on'
   },
   projects: [

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import type { Compiler } from './compiler/compiler'
 import { PdfMaker } from './compiler/pdf-maker'
+import type { Exchange } from './exchange/exchange'
 import { restoreScreen } from './features/route'
 import { Library } from './storage/library'
 import type { ResumeStorage } from './storage/storage'
@@ -11,19 +12,27 @@ import './style.css'
 async function loadDevice(): Promise<{
   compiler: Compiler
   storage: ResumeStorage
+  exchange: Exchange
 }> {
   if (import.meta.env.DEV) {
     const { createFakeCompiler } = await import('./compiler/fake')
     const { createFakeStorage } = await import('./storage/fake')
+    const { createFakeExchange } = await import('./exchange/fake')
     const failing = new URLSearchParams(location.search)
     return {
       compiler: createFakeCompiler(failing.get('fail')),
-      storage: createFakeStorage(failing.get('storage'))
+      storage: createFakeStorage(failing.get('storage')),
+      exchange: createFakeExchange(failing.get('exchange'))
     }
   }
   const { nativeCompiler } = await import('./compiler/native')
   const { nativeStorage } = await import('./storage/native')
-  return { compiler: nativeCompiler, storage: nativeStorage }
+  const { nativeExchange } = await import('./exchange/native')
+  return {
+    compiler: nativeCompiler,
+    storage: nativeStorage,
+    exchange: nativeExchange
+  }
 }
 
 const root = document.getElementById('root')
@@ -31,7 +40,7 @@ if (!root) {
   throw new Error('index.html has no #root')
 }
 
-void loadDevice().then(({ compiler, storage }) => {
+void loadDevice().then(({ compiler, storage, exchange }) => {
   const library = new Library(storage)
   const maker = new PdfMaker(compiler)
   const stop = library.subscribe(() => {
@@ -51,7 +60,12 @@ void loadDevice().then(({ compiler, storage }) => {
 
   createRoot(root).render(
     <StrictMode>
-      <App compiler={compiler} maker={maker} library={library} />
+      <App
+        compiler={compiler}
+        maker={maker}
+        library={library}
+        exchange={exchange}
+      />
     </StrictMode>
   )
 })

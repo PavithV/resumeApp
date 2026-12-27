@@ -87,6 +87,38 @@ export function describeField(
   return names.join(' › ')
 }
 
+/**
+ * Names a field of a file that is not a resume of the app (yet), such as
+ * work.0.summary. Other programs have fields that the editor does not know.
+ */
+export function describeFileField(path: string, texts: Texts): string {
+  const [root = '', ...rest] = path.split('.')
+  const others: Record<string, string> = texts.otherFields
+  const labels: Record<string, string> = texts.fields
+  const id =
+    root === 'headings' ? rest[0] : root === 'basics' ? 'profile' : root
+  const section = DEFAULT_SECTIONS.find((name) => name === id)
+  const names = [section ? texts.sections[section] : (others[root] ?? root)]
+  if (root === 'headings') {
+    return [...names, texts.heading].join(' › ')
+  }
+  // The number of the entry, but not that of a point inside of it
+  const entry = /^\d+$/.test(rest[0] ?? '') ? Number(rest.shift()) + 1 : 0
+  if (entry) {
+    names.push(texts.entry(entry))
+  }
+  const field = rest.filter((key) => !/^\d+$/.test(key))
+  const last = field[field.length - 1]
+  if (last) {
+    names.push(
+      labels[`${id ?? ''}.${field.join('.')}`] ??
+        others[last] ??
+        field.join('.')
+    )
+  }
+  return names.join(' › ')
+}
+
 /** The screen of the editor where the field can be changed */
 export function routeTo(id: string, path: string): Route {
   const [root, second] = path.split('.')

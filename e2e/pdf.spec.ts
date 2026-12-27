@@ -4,7 +4,8 @@ import { restart } from './restart'
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true })
 
-const status = (page: Page) => page.getByRole('status')
+// Not that of the overview, which is still there for a moment
+const status = (page: Page) => page.locator('main > [role=status]')
 
 /** A resume with a name, seen from the overview */
 async function start(page: Page, name = 'Ada Beispiel', query = '') {

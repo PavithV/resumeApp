@@ -141,6 +141,66 @@ export const en: Texts = {
   unsupported: (template, characters) =>
     `The template “${template}” cannot print these characters: ${characters}`,
 
+  importResume: 'Import',
+  importing: 'Reading the file …',
+  imported: (title) => `Imported: ${title}`,
+  notImported: 'Nothing was imported.',
+  importErrors: {
+    too_large: 'The file is too large for a resume.',
+    not_text: 'The file is not a JSON file.',
+    not_json: 'The file is not a JSON file, or it is damaged.',
+    not_a_resume: 'The file does not contain a resume.',
+    wrong_type: 'The app cannot read the form of these details:',
+    too_long: 'These texts are too long:',
+    no_app: 'The device has no app to choose files with.',
+    out_of_space: 'There is no space left on the device.',
+    failed: 'The file could not be read.'
+  },
+  unusedFields:
+    'The app does not show these details in the PDF. They stay stored and are part of an export:',
+  more: (count) => `and ${count} more`,
+  entry: (number) => `Entry ${number}`,
+  otherFields: {
+    volunteer: 'Volunteering',
+    certificates: 'Certificates',
+    publications: 'Publications',
+    languages: 'Languages',
+    interests: 'Interests',
+    references: 'References',
+    label: 'Job title',
+    image: 'Photo',
+    summary: 'Summary',
+    profiles: 'Online profiles',
+    location: 'Location',
+    postalCode: 'Postal code',
+    countryCode: 'Country',
+    description: 'Description',
+    url: 'Link',
+    courses: 'Courses',
+    level: 'Level',
+    roles: 'Roles',
+    entity: 'Organization',
+    type: 'Type'
+  },
+
+  backup: 'Back up and pass on',
+  backupHint:
+    'Your resumes are only on this device. As a JSON file you can back them up, move them to another device and open them in the CVset web app.',
+  backupTooLong:
+    'Some texts are too long. Shorten them first, otherwise the app cannot import the file again.',
+  saveJson: 'Save JSON',
+  shareJson: 'Share JSON',
+  fileSaved: (name) => `Saved: ${name}`,
+  fileNotSaved: 'The file could not be saved.',
+  fileNotShared: 'The file could not be shared.',
+  exchangeErrors: {
+    too_large: '',
+    not_text: '',
+    no_app: 'The device has no app for it.',
+    out_of_space: 'There is no space left at the chosen place.',
+    failed: 'Try again or choose another place.'
+  },
+
   template: 'Template',
   templates: 'Templates',
   templateImage: (name) => `Example of the template ${name}`,

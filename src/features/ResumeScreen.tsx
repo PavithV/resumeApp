@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import type { PdfMaker } from '../compiler/pdf-maker'
 import { checkResume } from '../core/check'
 import type { SectionId } from '../core/section-order'
+import type { Exchange } from '../exchange/exchange'
 import { useTexts } from '../i18n'
 import type { ResumeDocument } from '../storage/document'
 import type { Library } from '../storage/library'
@@ -30,6 +31,7 @@ export function ResumeScreen({
   saved,
   library,
   maker,
+  exchange,
   section: chosen,
   entry
 }: {
@@ -37,6 +39,7 @@ export function ResumeScreen({
   saved: boolean
   library: Library
   maker: PdfMaker
+  exchange: Exchange
   section: SectionId | undefined
   entry: number | undefined
 }) {
@@ -101,6 +104,7 @@ export function ResumeScreen({
             document={document}
             library={library}
             maker={maker}
+            exchange={exchange}
             editor={editor}
             open={section}
           />

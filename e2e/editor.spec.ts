@@ -378,7 +378,8 @@ test('a screen begins at the top, and the one above stays where it was', async (
   await page.setViewportSize({ width: 320, height: 380 })
   await newResume(page)
   const scrolled = () => page.evaluate(() => window.scrollY)
-  await button(page, 'Auszeichnungen nach oben').scrollIntoViewIfNeeded()
+  // The button that is tapped below, so that the tap does not scroll again
+  await button(page, 'Kenntnisse nach oben').scrollIntoViewIfNeeded()
   const before = await scrolled()
   expect(before).toBeGreaterThan(100)
   await openSection(page, 'Kenntnisse')

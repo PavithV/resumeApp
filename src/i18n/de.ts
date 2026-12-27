@@ -1,4 +1,6 @@
 import type { CompilerErrorCode } from '../compiler/compiler'
+import type { ExchangeErrorCode } from '../exchange/exchange'
+import type { ParseErrorCode } from '../core/parse'
 import type { StorageErrorCode } from '../storage/storage'
 import type { FieldName } from '../features/editor/form'
 import type { SectionId } from '../core/section-order'
@@ -101,6 +103,28 @@ const compilerErrors: Record<CompilerErrorCode, string> = {
   crashed: 'Dabei gab es in der App ein unerwartetes Problem.'
 }
 
+/** Why a file was not imported */
+const importErrors: Record<ParseErrorCode | ExchangeErrorCode, string> = {
+  too_large: 'Die Datei ist zu groß für einen Lebenslauf.',
+  not_text: 'Die Datei ist keine JSON-Datei.',
+  not_json: 'Die Datei ist keine JSON-Datei, oder sie ist beschädigt.',
+  not_a_resume: 'Die Datei enthält keinen Lebenslauf.',
+  wrong_type: 'Diese Angaben haben eine Form, die die App nicht lesen kann:',
+  too_long: 'Diese Texte sind zu lang:',
+  no_app: 'Auf dem Gerät fehlt eine App, die Dateien auswählen kann.',
+  out_of_space: storageErrors.out_of_space,
+  failed: 'Die Datei konnte nicht gelesen werden.'
+}
+
+/** What went wrong in addition to "could not be saved" or "shared" */
+const exchangeErrors: Record<ExchangeErrorCode, string> = {
+  too_large: '',
+  not_text: '',
+  no_app: 'Auf dem Gerät fehlt eine App dafür.',
+  out_of_space: 'Am gewählten Ort ist kein Platz mehr frei.',
+  failed: 'Versuche es noch einmal oder wähle einen anderen Ort.'
+}
+
 export const de = {
   /** for dates and numbers */
   locale: 'de',
@@ -175,6 +199,52 @@ export const de = {
     `Der Lebenslauf ist zu lang: ${length} von ${limit} Zeichen.`,
   unsupported: (template: string, characters: string) =>
     `Die Vorlage „${template}“ kann diese Zeichen nicht drucken: ${characters}`,
+
+  importResume: 'Importieren',
+  importing: 'Datei wird gelesen …',
+  imported: (title: string) => `Importiert: ${title}`,
+  notImported: 'Es wurde nichts importiert.',
+  importErrors,
+  /** followed by a list of fields */
+  unusedFields:
+    'Diese Angaben zeigt die App nicht im PDF. Sie bleiben gespeichert und sind beim Export wieder dabei:',
+  more: (count: number) => `und ${count} weitere`,
+  entry: (number: number) => `Eintrag ${number}`,
+  /** fields of JSON Resume that the editor does not have */
+  otherFields: {
+    volunteer: 'Ehrenamt',
+    certificates: 'Zertifikate',
+    publications: 'Veröffentlichungen',
+    languages: 'Sprachen',
+    interests: 'Interessen',
+    references: 'Referenzen',
+    label: 'Berufsbezeichnung',
+    image: 'Foto',
+    summary: 'Zusammenfassung',
+    profiles: 'Profile in Netzwerken',
+    location: 'Ort',
+    postalCode: 'Postleitzahl',
+    countryCode: 'Land',
+    description: 'Beschreibung',
+    url: 'Link',
+    courses: 'Kurse',
+    level: 'Niveau',
+    roles: 'Rollen',
+    entity: 'Organisation',
+    type: 'Art'
+  },
+
+  backup: 'Sichern und weitergeben',
+  backupHint:
+    'Deine Lebensläufe liegen nur auf diesem Gerät. Als JSON-Datei kannst du sie sichern, auf ein anderes Gerät mitnehmen und in der CVset-Web-App öffnen.',
+  backupTooLong:
+    'Einige Texte sind zu lang. Kürze sie vorher, sonst kann die App die Datei nicht wieder importieren.',
+  saveJson: 'JSON speichern',
+  shareJson: 'JSON teilen',
+  fileSaved: (name: string) => `Gespeichert: ${name}`,
+  fileNotSaved: 'Die Datei konnte nicht gespeichert werden.',
+  fileNotShared: 'Die Datei konnte nicht geteilt werden.',
+  exchangeErrors,
 
   template: 'Vorlage',
   templates: 'Vorlagen',
