@@ -1,0 +1,75 @@
+# Fills in two sections. scripts/emulator-test.sh checks the stored file.
+appId: org.example.cvset
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'New resume'
+    timeout: 60000
+- tapOn: 'New resume'
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000
+- takeScreenshot: 3-overview
+- scrollUntilVisible:
+    element: 'Personal details.*'
+- tapOn: 'Personal details.*'
+- extendedWaitUntil:
+    visible: 'Phone'
+    timeout: 10000
+- tapOn: 'Name'
+- inputText: 'Ada Example'
+- extendedWaitUntil:
+    visible: 'Saved'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000
+
+- scrollUntilVisible:
+    element: 'Work experience.*'
+- tapOn: 'Work experience.*'
+- extendedWaitUntil:
+    visible: 'Add entry'
+    timeout: 10000
+- tapOn: 'Add entry'
+- extendedWaitUntil:
+    visible: 'Employer'
+    timeout: 10000
+- tapOn: 'Employer'
+- inputText: 'Example Ltd'
+- scrollUntilVisible:
+    element: 'Add point'
+- tapOn: 'Add point'
+- extendedWaitUntil:
+    visible: 'Point 1'
+    timeout: 10000
+# The new input already has the focus
+- inputText: 'First point'
+- extendedWaitUntil:
+    visible: 'Saved'
+    timeout: 10000
+- takeScreenshot: 4-entry
+
+- stopApp
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'Employer'
+    timeout: 60000
+- assertVisible: 'Example Ltd'
+- takeScreenshot: 5-entry-after-restart
+- back
+- extendedWaitUntil:
+    visible: 'Add entry'
+    timeout: 10000
+- assertVisible: 'Example Ltd.*'
+- back
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000
+- back
+- extendedWaitUntil:
+    visible: 'New resume'
+    timeout: 10000

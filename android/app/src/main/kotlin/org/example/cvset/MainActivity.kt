@@ -18,12 +18,18 @@ class MainActivity : BridgeActivity() {
         onBackPressedDispatcher.addCallback(this, GoBackInsideThePage())
     }
 
-    /** Capacitor leaves the app instead. See src/features/route.ts for the screens. */
+    /**
+     * Capacitor leaves the app instead. The address of every screen above the
+     * list has a part after the #, see src/features/route.ts. The page itself
+     * goes back: WebView.goBack skips screens that were opened without a
+     * touch, such as those the page opens again after a restart.
+     */
     private inner class GoBackInsideThePage : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             val webView = bridge?.webView
-            if (webView?.canGoBack() == true) {
-                webView.goBack()
+            val screen = webView?.url.orEmpty().substringAfter('#', "")
+            if (screen.isNotEmpty()) {
+                webView?.evaluateJavascript("history.back()", null)
             } else {
                 isEnabled = false
                 onBackPressedDispatcher.onBackPressed()

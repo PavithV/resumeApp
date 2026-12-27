@@ -3,11 +3,11 @@ appId: org.example.cvset
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'PDF erstellen'
+    visible: 'Create PDF'
     timeout: 60000
 - takeScreenshot: 1-start
-- tapOn: 'PDF erstellen'
+- tapOn: 'Create PDF'
 - extendedWaitUntil:
-    visible: 'PDF fertig'
+    visible: 'PDF is ready'
     timeout: 90000
 - takeScreenshot: 2-finished

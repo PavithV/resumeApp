@@ -4,64 +4,69 @@ appId: org.example.cvset
 - launchApp:
     clearState: true
 - extendedWaitUntil:
-    visible: 'Neuer Lebenslauf'
+    visible: 'New resume'
     timeout: 60000
-- tapOn: 'Neuer Lebenslauf'
+- tapOn: 'New resume'
 - extendedWaitUntil:
-    visible: 'Lebenslauf bearbeiten'
+    visible: 'Edit resume'
     timeout: 10000
-- tapOn: 'Titel'
+- tapOn: 'Title'
 - eraseText
-- inputText: 'Bewerbung Ulm'
+- inputText: 'Application Ulm'
 - extendedWaitUntil:
-    visible: 'Gespeichert'
+    visible: 'Saved'
     timeout: 10000
-- takeScreenshot: 3-edit
+- takeScreenshot: 6-title
 - stopApp
+# The screen that was open opens again, and the back button still works
 - launchApp:
     stopApp: false
 - extendedWaitUntil:
-    visible: 'Bewerbung Ulm'
+    visible: 'Edit resume'
     timeout: 60000
+- back
+- extendedWaitUntil:
+    visible: 'Application Ulm'
+    timeout: 10000
 
 # The back button leads back to the list and closes the dialog
-- tapOn: 'Bewerbung Ulm'
+- tapOn: 'Application Ulm'
 - extendedWaitUntil:
-    visible: 'Lebenslauf bearbeiten'
+    visible: 'Edit resume'
     timeout: 10000
 - back
 - extendedWaitUntil:
-    visible: 'Neuer Lebenslauf'
+    visible: 'New resume'
     timeout: 10000
-- tapOn: 'Bewerbung Ulm duplizieren'
+- tapOn: 'Duplicate Application Ulm'
 - extendedWaitUntil:
-    visible: 'Bewerbung Ulm \(Kopie\)'
+    visible: 'Application Ulm \(Copy\)'
     timeout: 10000
-- takeScreenshot: 4-list
-- tapOn: 'Bewerbung Ulm löschen'
+- takeScreenshot: 7-list
+- tapOn: 'Delete Application Ulm'
 - extendedWaitUntil:
-    visible: 'Abbrechen'
+    visible: 'Cancel'
     timeout: 10000
-- takeScreenshot: 5-delete
+- takeScreenshot: 8-delete
 - back
 - extendedWaitUntil:
-    notVisible: 'Abbrechen'
+    notVisible: 'Cancel'
     timeout: 10000
-- assertVisible: 'Bewerbung Ulm'
-- tapOn: 'Bewerbung Ulm löschen'
+- assertVisible: 'Application Ulm'
+- tapOn: 'Delete Application Ulm'
 - extendedWaitUntil:
-    visible: 'Abbrechen'
+    visible: 'Cancel'
     timeout: 10000
-- tapOn: 'Löschen'
+- tapOn: 'Delete'
 - extendedWaitUntil:
-    notVisible: 'Bewerbung Ulm'
+    notVisible: 'Application Ulm'
     timeout: 10000
 
 - stopApp
 - launchApp:
     stopApp: false
 - extendedWaitUntil:
-    visible: 'Bewerbung Ulm \(Kopie\)'
+    visible: 'Application Ulm \(Copy\)'
     timeout: 60000
-- assertNotVisible: 'Bewerbung Ulm'
-- takeScreenshot: 6-after-restart
+- assertNotVisible: 'Application Ulm'
+- takeScreenshot: 9-after-restart

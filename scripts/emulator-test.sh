@@ -39,6 +39,12 @@ maestro_flow() { # name of a file in maestro/
   return "$result"
 }
 
+stored_resume() { # what maestro/edit-resume.yaml types has to be in the file
+  adb shell "run-as $app sh -c 'cat files/resumes/*.json'" >"$out/edited-resume.json"
+  grep -F '"basics":{"name":"Ada Example"}' "$out/edited-resume.json" &&
+    grep -F '"work":[{"name":"Example Ltd","highlights":["First point"]}]' "$out/edited-resume.json"
+}
+
 adb logcat -c
 adb logcat >"$out/logcat.txt" &
 logcat=$!
@@ -54,6 +60,9 @@ step "Collect the PDF of the app" pull "$out/app" cache resume.pdf resume.log
 for file in "$out"/app/resume.*; do
   mv "$file" "$out/app/demo-t10.${file##*.}"
 done
+
+step "Edit a resume" maestro_flow edit-resume
+step "Check the stored resume" stored_resume
 
 # Starts with an empty app, so it has to come after the PDF is collected
 step "Manage resumes" maestro_flow manage-resumes
