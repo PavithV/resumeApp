@@ -6,9 +6,13 @@ appId: org.example.cvset
     visible: 'Templates'
     timeout: 10000
 - takeScreenshot: 2-templates
-- scrollUntilVisible:
-    element: '.*Jake Technical.*'
-    visibilityPercentage: 60
+# Not scrollUntilVisible, see edit-resume.yaml. The template is the last one.
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          start: '50%, 80%'
+          end: '50%, 20%'
 - tapOn: '.*Jake Technical.*'
 - extendedWaitUntil:
     visible: '.*Jake Technical Selected.*'

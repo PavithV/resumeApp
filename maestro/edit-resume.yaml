@@ -11,8 +11,11 @@ appId: org.example.cvset
     visible: 'Edit resume'
     timeout: 10000
 - takeScreenshot: 3-overview
-- scrollUntilVisible:
-    element: 'Personal details.*'
+# Not scrollUntilVisible: Old WebViews report a button far below the screen as
+# one visible pixel
+- swipe:
+    start: '50%, 80%'
+    end: '50%, 30%'
 - tapOn: 'Personal details.*'
 - extendedWaitUntil:
     visible: 'Phone'
@@ -23,12 +26,10 @@ appId: org.example.cvset
     visible: 'Saved'
     timeout: 10000
 - tapOn: 'Back'
+# The overview is still scrolled down
 - extendedWaitUntil:
-    visible: 'Edit resume'
+    visible: 'Work experience.*'
     timeout: 10000
-
-- scrollUntilVisible:
-    element: 'Work experience.*'
 - tapOn: 'Work experience.*'
 - extendedWaitUntil:
     visible: 'Add entry'
@@ -39,8 +40,7 @@ appId: org.example.cvset
     timeout: 10000
 - tapOn: 'Employer'
 - inputText: 'Example Ltd'
-# Not scrollUntilVisible: Old WebViews report a button far below the screen as
-# one visible pixel. The keyboard stays open, so swipe above it.
+# The keyboard stays open, so swipe above it
 - swipe:
     start: '90%, 50%'
     end: '90%, 20%'
