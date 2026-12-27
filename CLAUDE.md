@@ -9,7 +9,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, zunächst 9 Vorlagen (3, 5 und 9 werden wegen ihrer Lizenzen neu gebaut).
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
-- **Als Nächstes: Schritt 2**, siehe unten.
+- Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
+- **Als Nächstes: Schritt 3**, siehe unten.
 
 ## Regeln des Nutzers
 
@@ -30,7 +31,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
-- `testdata/resumes/` × alle Vorlagen = Testfälle (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
+- `testdata/resumes/de/` und `en/` × alle Vorlagen = Testfälle (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
 
 ## Befehle
 
@@ -74,16 +75,18 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
 - `||` bei Texten in `src/core` ist Absicht: Eine leere Überschrift soll den Standard bekommen.
 - TypeScript bleibt bei 6.0, solange typescript-eslint 7 nicht unterstützt. Playwright bleibt bei 1.63, passend zum vorinstallierten Browser.
+- `native/src/readable.rs` korrigiert den kopierbaren Text im fertigen PDF („-“ statt U+2011, „ff“ statt Ligatur). `\XeTeXgenerateactualtext` ist keine Alternative, es schreibt in Tectonic falsche Zeichen.
+- Wo eine Vorlage Buchstaben absichtlich ändert (Großschrift, Kapitälchen, SS statt ẞ), steht das pro Feld in `EXCEPTIONS` in `scripts/pdf-text.ts`. Alles andere muss genau wie eingegeben im PDF stehen.
+- Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.
+- Beschriftungen gehören in `src/core/templates/language.ts`, Links nur über `link()` in `link.ts`.
 - `minSdk 28`, `targetSdk 36`. Die Paket-ID `org.example.cvset` ist ein Platzhalter.
 
-## Schritt 2: Vorlagen
+## Schritt 3: Eingaben absichern
 
-Vorlagen 1, 2, 4, 6, 7, 8, 11 und 12 aus cvset übernehmen, Dateien nach `public/templates/`. 3, 5 und 9 **nicht** kopieren, sondern ähnliche Layouts auf Basis von `singleColumn.ts` neu bauen. Sie dürfen später folgen.
+Umfang siehe PLAN.md, Abschnitt 1 („Lücken in sanitize“) und Abschnitt 11. Erst Tests, die den Fehler zeigen, dann der Fix.
 
-- 1 und 7: `fontenc` mit T1 und `inputenc` entfernen, sonst wird ß zu „SS“ (bei 7 steht T1 in `moderncv.cls`)
-- 2, 4, 6, 7, 8: erzeugen US Letter, sollen A4 werden
-- Alle: Beschriftungen („Present“, „GPA“, „Degree in“, Standardüberschriften) und Silbentrennung nach Sprache des Lebenslaufs
-- 10: Im kopierbaren PDF-Text steht U+2011 statt „-“. Das stört E-Mail-Adressen und Bewerbungssoftware. `scripts/pdf-text.ts` gleicht beide Zeichen noch an, für den Fix also zuerst den Test verschärfen.
-- 2 und 7 brechen bei einer Leerzeile im Stichpunkt ab, alle bei Steuerzeichen (gehört zu Schritt 3)
-- In 6 ist „ß“ in Großschrift als „SS“ richtig. Solche Ausnahmen pro Vorlage ausdrücklich festhalten.
-- Lizenztexte für die Schriften von 2, 4 und 6 ergänzen. Neue LaTeX-Dateien in `tex/licenses.json` eintragen, neue Ubuntu-Pakete in `tex/debs.txt`.
+- 2 und 7 brechen bei einer Leerzeile im Stichpunkt ab, alle bei Steuerzeichen
+- JSON mit falschen Typen löst einen JavaScript-Fehler aus
+- Emojis und nicht unterstützte Schriften verschwinden ohne Meldung. Welche Zeichen gehen, hängt von der Vorlage ab: Griechisch und Kyrillisch gibt es nur in 2 und 10, Kyrillisch auch in 12. Im Namen fehlen in Vorlage 2 Ț und ț (Roboto)
+- Links: Aus `~` wird im Linkziel `~{}`, der Link ist kaputt. Adressen ohne `https://` werden kein Web-Link
+- Eingegebenes `--`, `<<` und ähnliches wird zu „–“ und „«“. In sichtbaren Adressen ist das falsch
