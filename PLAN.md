@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. Es gibt noch keinen App-Code. Umgesetzt wird erst nach Freigabe.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). In Umsetzung: Schritt 1.
 
 ## 0. Das Wichtigste zuerst
 
@@ -141,7 +141,7 @@ Oberfläche (React)
 Kern (TypeScript aus cvset): prüfen → sanitize → Vorlage → LaTeX-Text
    │  Schnittstelle „Compiler“
    ├── Fake-Compiler (Vitest, Playwright)
-   └── Kotlin-Plugin → eigener Android-Prozess → Rust-Bibliothek mit Tectonic
+   └── Kotlin-Plugin → eigener Kindprozess → Rust-Programm mit Tectonic
                                                   └── TeX-Dateien und Format
 ```
 
@@ -166,7 +166,7 @@ Fehler kommen als feste Codes zurück: `not_ready`, `busy`, `cancelled`, `timeou
 
 **Wichtige Entscheidungen**
 
-* **Eigener Prozess für den Compiler:** Tectonic lässt sich mitten im Lauf nicht sauber anhalten. Abbrechen und Zeitlimit (60 s) beenden deshalb diesen Prozess. Ein nativer Absturz reißt so weder die Oberfläche noch die Eingaben mit.
+* **Eigener Prozess für den Compiler:** Der Compiler ist ein eigenständiges Programm in der App, das für jedes PDF neu startet. Das ersetzt den zuerst geplanten Android-Dienst mit JNI: weniger Code, kein alter Zustand aus dem letzten Lauf, und auf dem PC wird genau dasselbe Programm getestet. Tectonic lässt sich mitten im Lauf nicht sauber anhalten. Abbrechen und Zeitlimit (60 s) beenden deshalb diesen Prozess. Ein nativer Absturz reißt so weder die Oberfläche noch die Eingaben mit.
 * **Kein Netz im Compiler:** Tectonic wird ohne Download-Funktion gebaut, Shell-Escape bleibt aus. Fehlt eine TeX-Datei, gibt es einen Fehler.
 * **TeX-Paket:** Ein Skript kompiliert alle Vorlagen, sammelt die benutzten Dateien und schreibt eine Liste mit Prüfsummen und Lizenzen. Quelle ist TeX Live aus einer festgeschriebenen Ubuntu-Version. Damit wird `data1.fullyjustified.net` nicht gebraucht.
 * **Format:** Zuerst testen wir, ob ein am PC erzeugtes Format auf dem Handy läuft. Das kostet rund 9 MB, spart aber die Wartezeit beim ersten Start. Sonst entsteht es dort einmalig.
