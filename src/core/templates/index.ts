@@ -2,6 +2,7 @@ import template1 from './template1'
 import template2 from './template2'
 import template4 from './template4'
 import template6 from './template6'
+import template7 from './template7'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -72,6 +73,21 @@ const templates: Record<number, Template> & { 10: Template } = {
       ]
     }
   },
+  7: {
+    render: template7,
+    opts: {
+      inputs: [
+        '/templates/template7/collection.sty',
+        '/templates/template7/moderncv.cls',
+        '/templates/template7/moderncvcolorblue.sty',
+        '/templates/template7/moderncvcompatibility.sty',
+        '/templates/template7/moderncviconsletters.sty',
+        '/templates/template7/moderncviconsmarvosym.sty',
+        '/templates/template7/moderncvstyleclassic.sty',
+        '/templates/template7/tweaklist.sty'
+      ]
+    }
+  },
   10: {
     render: template10,
     opts: {
@@ -114,6 +130,7 @@ export const TEMPLATE_NAMES: Record<number, string> = {
   2: 'Awesome-CV',
   4: 'Deedy',
   6: 'Centered Caps',
+  7: 'moderncv',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'
