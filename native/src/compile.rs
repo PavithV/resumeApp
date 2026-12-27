@@ -11,7 +11,7 @@ use tectonic::driver::{OutputFormat, ProcessingSessionBuilder};
 use tectonic_bridge_core::{SecuritySettings, SecurityStance};
 use tectonic_status_base::{MessageKind, StatusBackend};
 
-use crate::{args::Request, bundle::TracingBundle};
+use crate::{args::Request, bundle::TracingBundle, readable};
 
 const JOB: &str = "main";
 
@@ -138,7 +138,12 @@ pub fn run(request: &Request) -> Result<Report, Failure> {
     let pdf = files
         .remove(&format!("{JOB}.pdf"))
         .ok_or_else(|| Failure::Latex("the document has no pages".into()))?;
-    write(&request.output, &pdf.data)?;
+    // A PDF whose text is harder to copy is still better than none
+    let readable = readable::fix_text(&pdf.data).unwrap_or_else(|error| {
+        eprintln!("Warning: the text of the PDF stays as it is: {error}");
+        None
+    });
+    write(&request.output, readable.as_ref().unwrap_or(&pdf.data))?;
 
     Ok(Report {
         pages: count_pages(&log),
