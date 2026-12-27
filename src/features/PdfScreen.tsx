@@ -49,8 +49,7 @@ export function PdfScreen({
       <h1 tabIndex={-1}>{texts.pdf}</h1>
       <p>{texts.pdfTemplate(templateName(resume.selectedTemplate))}</p>
       <p role="status">{describe(state, texts)}</p>
-      {/* Not <progress>: when it disappears, WebView 91 no longer tells screen
-          readers about changes of the page */}
+      {/* Only decoration, the status above says it in words */}
       {state.status === 'working' && (
         <div className="progress" aria-hidden="true" />
       )}
