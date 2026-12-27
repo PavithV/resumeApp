@@ -3,15 +3,33 @@ package org.example.cvset
 import android.os.Bundle
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.WebViewListener
 import org.example.cvset.compiler.CompilerPlugin
+import org.example.cvset.storage.StoragePlugin
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(CompilerPlugin::class.java)
+        registerPlugin(StoragePlugin::class.java)
         bridgeBuilder.addWebViewListener(RestartWithNewPage())
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, GoBackInsideThePage())
+    }
+
+    /** Capacitor leaves the app instead. See src/features/route.ts for the screens. */
+    private inner class GoBackInsideThePage : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            val webView = bridge?.webView
+            if (webView?.canGoBack() == true) {
+                webView.goBack()
+            } else {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            }
+        }
     }
 
     /**
