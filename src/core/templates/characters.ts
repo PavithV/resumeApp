@@ -8,10 +8,13 @@ const LATIN_MODERN: Family[] = ['LatinModern']
 const FONTS: Record<number, Family[]> = {
   1: LATIN_MODERN,
   2: ['SourceSansPro'],
+  3: ['LibreFranklin'],
   4: ['Raleway'],
+  5: ['SourceSansPro'],
   6: ['CrimsonText', 'Montserrat'],
   7: LATIN_MODERN,
   8: LATIN_MODERN,
+  9: ['CrimsonText'],
   10: ['SourceSerif4'],
   11: ['LibreBaskerville', 'TeXGyreHeros'],
   12: ['LibreFranklin']

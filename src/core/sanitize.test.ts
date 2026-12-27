@@ -81,9 +81,9 @@ test('which characters are missing depends on the template and field', () => {
   const both = ['basics.name', 'work.0.name']
 
   const cyrillic = (id: number) => missing(id, 'Ж').length === 0
-  assert.deepEqual(TEMPLATE_IDS.filter(cyrillic), [2, 10, 12])
+  assert.deepEqual(TEMPLATE_IDS.filter(cyrillic), [2, 3, 5, 10, 12])
   const greek = (id: number) => missing(id, 'λ').length === 0
-  assert.deepEqual(TEMPLATE_IDS.filter(greek), [2, 10])
+  assert.deepEqual(TEMPLATE_IDS.filter(greek), [2, 5, 10])
   assert.deepEqual(missing(2, 'Ț'), ['basics.name'])
   // A heading in capitals needs the capital of µ, a Greek letter
   const heading = (selectedTemplate: number) =>

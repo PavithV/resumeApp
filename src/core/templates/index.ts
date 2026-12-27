@@ -1,9 +1,12 @@
 import template1 from './template1'
 import template2 from './template2'
+import template3 from './template3'
 import template4 from './template4'
+import template5 from './template5'
 import template6 from './template6'
 import template7 from './template7'
 import template8 from './template8'
+import template9 from './template9'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -45,6 +48,16 @@ const templates: Record<number, Template> & { 10: Template } = {
       ]
     }
   },
+  3: {
+    render: template3,
+    opts: {
+      fonts: [
+        '/templates/template12/fonts/LibreFranklin-Bold.ttf',
+        '/templates/template12/fonts/LibreFranklin-Italic.ttf',
+        '/templates/template12/fonts/LibreFranklin-Regular.ttf'
+      ]
+    }
+  },
   4: {
     render: template4,
     opts: {
@@ -53,6 +66,15 @@ const templates: Record<number, Template> & { 10: Template } = {
         '/templates/template4/fonts/Raleway-ExtraLight.otf',
         '/templates/template4/fonts/Raleway-Medium.otf',
         '/templates/template4/fonts/Raleway-Regular.otf'
+      ]
+    }
+  },
+  5: {
+    render: template5,
+    opts: {
+      fonts: [
+        '/templates/template2/fonts/SourceSansPro-Regular.otf',
+        '/templates/template2/fonts/SourceSansPro-Semibold.otf'
       ]
     }
   },
@@ -92,6 +114,16 @@ const templates: Record<number, Template> & { 10: Template } = {
   8: {
     render: template8,
     opts: { inputs: ['/templates/template8/mcdowellcv.cls'] }
+  },
+  9: {
+    render: template9,
+    opts: {
+      fonts: [
+        '/templates/template6/fonts/CrimsonText-Italic.ttf',
+        '/templates/template6/fonts/CrimsonText-Regular.ttf',
+        '/templates/template6/fonts/CrimsonText-SemiBold.ttf'
+      ]
+    }
   },
   10: {
     render: template10,
@@ -133,10 +165,13 @@ export const TEMPLATE_IDS = Object.keys(templates).map(Number)
 export const TEMPLATE_NAMES: Record<number, string> = {
   1: 'Small Caps',
   2: 'Awesome-CV',
+  3: 'Boxed Headings',
   4: 'Deedy',
+  5: 'Hanging Headings',
   6: 'Centered Caps',
   7: 'moderncv',
   8: 'McDowell CV',
+  9: 'Ruled Masthead',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'

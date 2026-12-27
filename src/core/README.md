@@ -9,7 +9,9 @@ at commit `05790ca`, which is a fork of
 
 - Every PDF is A4, and labels and hyphenation follow the language of the resume
   (`templates/language.ts`).
-- Templates 3, 5 and 9 are missing because of their licenses, see `PLAN.md`.
+- Templates 3, 5 and 9 are new and share only their numbers with those of cvset, whose
+  licenses do not fit, see `PLAN.md`. They are written for the app, on `singleColumn.ts`.
+- `unused.ts` names what an imported file contains, but no template prints.
 - `sanitize` cleans the text before it escapes it and reports characters that the
   template cannot print. `fields.ts` describes every field, so that `parse.ts`,
   `clean.ts` and `sanitize.ts` treat the same ones. A template gets links ready to print.
@@ -26,7 +28,7 @@ at commit `05790ca`, which is a fork of
 
 ## JSON Resume themes
 
-The designs of templates 10, 11 and 12 and `singleColumn.ts` are LaTeX adaptations of
+The designs of templates 10, 11 and 12 and most of `singleColumn.ts` are LaTeX adaptations of
 the themes [Pro](https://www.npmjs.com/package/jsonresume-theme-pro),
 [Harvard Classic](https://www.npmjs.com/package/jsonresume-theme-harvard-classic) and
 [Jake Technical](https://www.npmjs.com/package/jsonresume-theme-jake-technical) from

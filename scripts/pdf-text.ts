@@ -47,6 +47,7 @@ const EXCEPTIONS: Record<number, Exceptions> = {
   6: { uppercase: ['basics.name', 'headings'], noCapitalSharpS: true },
   7: { noCapitalSharpS: true },
   8: { noCapitalSharpS: true },
+  9: { noCapitalSharpS: true },
   11: { uppercase: ['headings'] },
   12: { uppercase: ['headings'] }
 }

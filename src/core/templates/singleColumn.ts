@@ -10,6 +10,11 @@ import type { FormValues, Generator, Language } from '../types'
  * headings with a rule, entries with the date on the right and an italic
  * context line, and skills as a label column next to their keywords.
  *
+ * Templates 3, 5 and 9 share it as well. They replace those of CVset with the
+ * same numbers, whose licenses do not allow to sell or change them, and were
+ * written without their code: headings in a box, headings in the margin, and a
+ * masthead between two rules.
+ *
  * Each template only supplies its fonts, sizes, colors and spacing.
  */
 
@@ -26,11 +31,17 @@ export interface SingleColumnStyle {
   contacts: { size: Size; font: string; gap: string; sep: string }
   /** horizontal rule under the masthead, e.g. '0.75pt' */
   headerRule?: { width: string; gap: string }
+  /** a second rule above the name */
+  topRule?: { width: string; gap: string }
   headerGap: string
+  /** How far the name and the headings stand to the left of the text */
+  hanging?: string
   section: {
     size: Size
     font: string
     uppercase: boolean
+    /** background of a box around the heading, as wide as the page */
+    box?: string
     ruleWidth: string
     gapTitleRule: string
     gapRuleContent: string
@@ -63,6 +74,14 @@ function preamble(s: SingleColumnStyle, language: Language) {
   const headerRule = s.headerRule
     ? `\\vspace{${s.headerRule.gap}}{\\color{cvrule}\\hrule height ${s.headerRule.width}}`
     : ''
+  const topRule = s.topRule
+    ? `{\\color{cvrule}\\hrule height ${s.topRule.width}}\\vspace{${s.topRule.gap}}`
+    : ''
+  const hanging = s.hanging ? `\\leftskip=-${s.hanging}\\relax` : ''
+  const align = s.hanging ? `\\raggedright${hanging}` : '\\centering'
+  const title = s.section.box
+    ? `\\setlength{\\fboxsep}{1.3mm}\\colorbox[HTML]{${s.section.box}}{\\parbox{\\dimexpr\\linewidth-2\\fboxsep\\relax}{\\raggedright\\color{cvheading}${upper}}}`
+    : `${hanging}\\color{cvheading}${upper}`
 
   return stripIndent`
     \\documentclass[10pt]{article}
@@ -85,7 +104,7 @@ function preamble(s: SingleColumnStyle, language: Language) {
     \\raggedright
     \\AtBeginDocument{${fontsize(s.body)}\\color{cvink}}
 
-    \\newenvironment{cvheader}{\\par\\centering}{\\par${headerRule}\\vspace{${
+    \\newenvironment{cvheader}{\\par${topRule}${align}}{\\par${headerRule}\\vspace{${
       s.headerGap
     }}}
     \\newcommand{\\cvname}[1]{{${s.name.font}${fontsize(s.name.size)}#1\\par}}
@@ -101,9 +120,7 @@ function preamble(s: SingleColumnStyle, language: Language) {
     \\newcommand{\\cvsection}[1]{\\par\\addvspace{${
       s.section.gap
     }}\\needspace{5\\baselineskip}%
-      {${s.section.font}${fontsize(
-        s.section.size
-      )}\\color{cvheading}${upper}\\par}%
+      {${s.section.font}${fontsize(s.section.size)}${title}\\par}%
       \\nopagebreak\\vspace{${
         s.section.gapTitleRule
       }}{\\color{cvrule}\\hrule height ${s.section.ruleWidth}}%
