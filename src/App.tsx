@@ -1,10 +1,11 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import type { Compiler } from './compiler/compiler'
 import { DeleteDialog } from './features/DeleteDialog'
 import { ResumeList } from './features/ResumeList'
 import { ResumeScreen } from './features/ResumeScreen'
 import { TestPdf } from './features/TestPdf'
-import { useRoute } from './features/route'
+import { closest, useRoute, useScreenChange } from './features/route'
+import { useLanguage, useTexts } from './i18n'
 import type { Library, LibraryState } from './storage/library'
 
 export function App({
@@ -15,42 +16,58 @@ export function App({
   library: Library
 }) {
   const state = useSyncExternalStore(library.subscribe, library.getState)
-  const { screen, id } = useRoute()
+  const route = closest(useRoute(), state)
+  const texts = useTexts()
+  const language = useLanguage()
+  useScreenChange(route)
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
 
   if (state.status === 'loading') {
     return (
       <main>
-        <p>Lebensläufe werden geladen …</p>
+        <p>{texts.loading}</p>
       </main>
     )
   }
   if (state.status === 'failed') {
     return (
       <main>
-        <p role="alert">Die Lebensläufe konnten nicht geladen werden.</p>
+        <p role="alert">{texts.loadFailed}</p>
         <button type="button" onClick={() => void library.load()}>
-          Erneut versuchen
+          {texts.tryAgain}
         </button>
       </main>
     )
   }
 
-  const open = state.documents.find((document) => document.id === id)
+  const open =
+    route.screen === 'list'
+      ? undefined
+      : state.documents.find(({ id }) => id === route.id)
   return (
-    <main>
+    <main className={route.screen === 'edit' ? 'wide' : undefined}>
       <Problem state={state} library={library} />
-      {screen === 'edit' && open ? (
-        <ResumeScreen document={open} saved={state.saved} library={library} />
+      {route.screen === 'edit' && open ? (
+        <ResumeScreen
+          key={open.id}
+          document={open}
+          saved={state.saved}
+          library={library}
+          section={route.section}
+          entry={route.entry}
+        />
       ) : (
         <>
           <ResumeList state={state} library={library} />
           <TestPdf compiler={compiler} />
         </>
       )}
-      {screen === 'delete' && id && (
+      {route.screen === 'delete' && (
         <DeleteDialog
-          title={open ? open.title : 'Nicht lesbarer Lebenslauf'}
-          onDelete={() => void library.delete(id)}
+          title={open ? open.title || texts.untitled : texts.unreadable}
+          onDelete={() => void library.delete(route.id)}
         />
       )}
     </main>
@@ -64,23 +81,19 @@ function Problem({
   state: LibraryState
   library: Library
 }) {
+  const texts = useTexts()
   if (!problem) {
     return null
   }
-  const what =
-    problem.action === 'save'
-      ? 'Deine Änderungen konnten nicht gespeichert werden.'
-      : 'Der Lebenslauf konnte nicht gelöscht werden.'
   return (
     <div role="alert" className="problem">
       <p>
-        {what}
-        {problem.code === 'out_of_space' &&
-          ' Auf dem Gerät ist kein Platz mehr frei.'}
+        {problem.action === 'save' ? texts.saveFailed : texts.deleteFailed}{' '}
+        {texts.storageErrors[problem.code]}
       </p>
       {problem.action === 'save' && (
         <button type="button" onClick={() => void library.save()}>
-          Erneut versuchen
+          {texts.tryAgain}
         </button>
       )}
     </div>

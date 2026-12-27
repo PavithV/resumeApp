@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { restart } from './restart'
 
 const items = (page: Page) =>
   page.getByRole('list', { name: 'Lebensläufe' }).getByRole('listitem')
@@ -21,7 +22,9 @@ test('creates a resume that is still there after a restart', async ({
   await page.getByLabel('Sprache im PDF').selectOption('Englisch')
   await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible()
 
-  await page.reload()
+  await restart(page)
+  await expect(page.getByLabel('Titel')).toHaveValue('Bewerbung Grüße & Söhne')
+  await page.getByRole('button', { name: 'Zurück' }).click()
   await expect(items(page)).toHaveCount(1)
   await expect(items(page)).toContainText('Bewerbung Grüße & Söhne')
   await expect(items(page)).toContainText('Englisch, geändert am')
@@ -48,7 +51,7 @@ test('saves at once when the app goes to the background', async ({ page }) => {
   })
   await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible()
   await page.reload()
-  await expect(items(page)).toContainText('Unterwegs')
+  await expect(page.getByLabel('Titel')).toHaveValue('Unterwegs')
 })
 
 test('shows above the keyboard whether the input is saved', async ({

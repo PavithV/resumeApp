@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import type { Compiler } from './compiler/compiler'
-import { startWithList } from './features/route'
+import { restoreScreen } from './features/route'
 import { Library } from './storage/library'
 import type { ResumeStorage } from './storage/storage'
 import './style.css'
@@ -30,10 +30,14 @@ if (!root) {
   throw new Error('index.html has no #root')
 }
 
-startWithList()
-
 void loadDevice().then(({ compiler, storage }) => {
   const library = new Library(storage)
+  const stop = library.subscribe(() => {
+    if (library.getState().status === 'ready') {
+      stop()
+      restoreScreen(library.getState())
+    }
+  })
   void library.load()
 
   // Android may end an app in the background without telling it

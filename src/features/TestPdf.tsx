@@ -8,6 +8,7 @@ import {
 } from '../compiler/compiler'
 import { parseResume } from '../core/parse'
 import getTemplateData from '../core/templates'
+import { useTexts } from '../i18n'
 
 /**
  * One button, one template, one invented resume. It only proves that the
@@ -20,8 +21,8 @@ type State =
   | { name: 'done'; prepareMillis: number; result: CompileResult }
   | { name: 'failed'; code: CompilerErrorCode; details: string }
 
-const seconds = (millis: number) =>
-  `${(millis / 1000).toLocaleString('de', { maximumFractionDigits: 2 })} s`
+const seconds = (millis: number, locale: string) =>
+  `${(millis / 1000).toLocaleString(locale, { maximumFractionDigits: 2 })} s`
 
 async function createPdf(compiler: Compiler): Promise<State> {
   try {
@@ -44,6 +45,7 @@ async function createPdf(compiler: Compiler): Promise<State> {
 }
 
 export function TestPdf({ compiler }: { compiler: Compiler }) {
+  const texts = useTexts()
   const [state, setState] = useState<State>({ name: 'idle' })
 
   const start = () => {
@@ -53,31 +55,31 @@ export function TestPdf({ compiler }: { compiler: Compiler }) {
 
   return (
     <section>
-      <h2>Test des Compilers</h2>
-      <p>Vorlage 10 mit einem erfundenen Lebenslauf.</p>
+      <h2>{texts.testTitle}</h2>
+      <p>{texts.testHint}</p>
       <button type="button" onClick={start} disabled={state.name === 'working'}>
-        PDF erstellen
+        {texts.createPdf}
       </button>
       <div role="status">
-        {state.name === 'working' && <p>PDF wird erstellt …</p>}
+        {state.name === 'working' && <p>{texts.creatingPdf}</p>}
         {state.name === 'done' && (
           <>
-            <p>PDF fertig</p>
+            <p>{texts.pdfReady}</p>
             <dl>
-              <dt>Vorbereitung</dt>
-              <dd>{seconds(state.prepareMillis)}</dd>
-              <dt>PDF</dt>
-              <dd>{seconds(state.result.millis)}</dd>
-              <dt>Seiten</dt>
+              <dt>{texts.preparation}</dt>
+              <dd>{seconds(state.prepareMillis, texts.locale)}</dd>
+              <dt>{texts.pdf}</dt>
+              <dd>{seconds(state.result.millis, texts.locale)}</dd>
+              <dt>{texts.pages}</dt>
               <dd>{state.result.pages}</dd>
-              <dt>Speicher</dt>
-              <dd>{Math.round(state.result.peakKb / 1024)} MB</dd>
+              <dt>{texts.memory}</dt>
+              <dd>{`${Math.round(state.result.peakKb / 1024)} MB`}</dd>
             </dl>
           </>
         )}
         {state.name === 'failed' && (
           <>
-            <p>PDF konnte nicht erstellt werden ({state.code})</p>
+            <p>{texts.pdfFailed(state.code)}</p>
             <pre>{state.details}</pre>
           </>
         )}

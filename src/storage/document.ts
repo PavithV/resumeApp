@@ -110,11 +110,18 @@ export function freeTitle(title: string, taken: string[]): string {
   return firstFree((n) => (n === 1 ? title : `${title} ${n}`), taken)
 }
 
-/** "Title (Kopie)", and for a copy of that "Title (Kopie 2)" */
-export function copyTitle(title: string, taken: string[]): string {
-  const original = title.replace(/ ?\(Kopie(?: \d+)?\)$/, '')
+/**
+ * "Title (Copy)", and for a copy of that "Title (Copy 2)". The language of the
+ * app may have changed since the first copy.
+ */
+export function copyTitle(
+  title: string,
+  taken: string[],
+  copy: string
+): string {
+  const original = title.replace(/ ?\((?:Kopie|Copy)(?: \d+)?\)$/, '')
   return firstFree(
-    (n) => `${original} (Kopie${n === 1 ? '' : ` ${n}`})`.trim(),
+    (n) => `${original} (${copy}${n === 1 ? '' : ` ${n}`})`.trim(),
     taken
   )
 }

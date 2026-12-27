@@ -54,23 +54,23 @@ const first = () => {
 }
 
 test('a new resume is stored at once', async () => {
-  const id = library.create('en')
+  const id = library.create('en', 'Lebenslauf')
   assert.deepEqual(titles(), ['Lebenslauf'])
   assert.equal(library.getState().saved, false)
   await settle()
   assert.equal(storage.title(id), 'Lebenslauf')
   assert.equal(library.getState().saved, true)
 
-  library.create('de')
+  library.create('de', 'Lebenslauf')
   assert.deepEqual(titles().sort(), ['Lebenslauf', 'Lebenslauf 2'])
 })
 
 test('after a restart everything is there, last changed first', async () => {
-  const a = library.create('de')
+  const a = library.create('de', 'Lebenslauf')
   await vi.advanceTimersByTimeAsync(1000)
-  library.create('en')
+  library.create('en', 'Lebenslauf')
   await vi.advanceTimersByTimeAsync(1000)
-  library.change(a, { title: 'A' })
+  library.change(a, () => ({ title: 'A' }))
   await library.save()
 
   const restarted = new Library(storage)
@@ -81,13 +81,13 @@ test('after a restart everything is there, last changed first', async () => {
 })
 
 test('a copy is independent of the original', async () => {
-  const id = library.create('en')
-  library.change(id, {
+  const id = library.create('en', 'Lebenslauf')
+  library.change(id, ({ resume }) => ({
     title: 'Original',
-    resume: { ...first().resume, basics: { name: 'Ada' } }
-  })
+    resume: { ...resume, basics: { name: 'Ada' } }
+  }))
   await vi.advanceTimersByTimeAsync(1000)
-  library.duplicate(first())
+  library.duplicate(first(), 'Kopie')
 
   const copy = first()
   assert.notEqual(copy.id, id)
@@ -96,21 +96,21 @@ test('a copy is independent of the original', async () => {
   assert.equal(copy.createdAt, '2026-01-01T12:00:01.000Z')
   assert.deepEqual(copy.resume.basics, { name: 'Ada' })
 
-  library.change(copy.id, {
-    resume: { ...copy.resume, basics: { name: 'Bob' } }
-  })
+  library.change(copy.id, ({ resume }) => ({
+    resume: { ...resume, basics: { name: 'Bob' } }
+  }))
   await library.save()
   assert.match(storage.files.get(id) ?? '', /Ada/)
   assert.match(storage.files.get(copy.id) ?? '', /Bob/)
 })
 
 test('typing is saved even when it does not stop', async () => {
-  const id = library.create('de')
+  const id = library.create('de', 'Lebenslauf')
   await settle()
   storage.writes = 0
   const letter = SAVE_DELAY_MILLIS / 5
   for (let i = 1; i <= 9; i++) {
-    library.change(id, { title: 'x'.repeat(i) })
+    library.change(id, () => ({ title: 'x'.repeat(i) }))
     await vi.advanceTimersByTimeAsync(letter)
   }
   assert.equal(storage.writes, 1)
@@ -122,15 +122,27 @@ test('typing is saved even when it does not stop', async () => {
   assert.equal(library.getState().saved, true)
 })
 
+test('changes that follow each other at once are all kept', () => {
+  const id = library.create('de', 'Lebenslauf')
+  const add = (name: string) => {
+    library.change(id, ({ resume }) => ({
+      resume: { ...resume, skills: [...(resume.skills ?? []), { name }] }
+    }))
+  }
+  add('A')
+  add('B')
+  assert.deepEqual(first().resume.skills, [{ name: 'A' }, { name: 'B' }])
+})
+
 test('a change during a write is not lost', async () => {
-  const id = library.create('de')
+  const id = library.create('de', 'Lebenslauf')
   await settle()
   let finish: (() => void) | undefined
   storage.slow = new Promise((resolve) => (finish = resolve))
-  library.change(id, { title: 'one' })
+  library.change(id, () => ({ title: 'one' }))
   const saving = library.save()
   await settle()
-  library.change(id, { title: 'two' })
+  library.change(id, () => ({ title: 'two' }))
   finish?.()
   await saving
   assert.equal(storage.title(id), 'one')
@@ -142,10 +154,10 @@ test('a change during a write is not lost', async () => {
 })
 
 test('a failed save is reported and can be repeated', async () => {
-  const id = library.create('de')
+  const id = library.create('de', 'Lebenslauf')
   await settle()
   storage.problem = FULL
-  library.change(id, { title: 'new' })
+  library.change(id, () => ({ title: 'new' }))
   await vi.advanceTimersByTimeAsync(SAVE_DELAY_MILLIS)
   const failed = library.getState()
   assert.deepEqual(failed.problem, { action: 'save', code: 'out_of_space' })
@@ -162,14 +174,14 @@ test('a failed save is reported and can be repeated', async () => {
 
 test('unknown errors count as failed', async () => {
   storage.problem = new Error('boom')
-  library.create('de')
+  library.create('de', 'Lebenslauf')
   await settle()
   assert.equal(library.getState().problem?.code, 'failed')
 })
 
 test('a deleted resume does not come back', async () => {
-  const id = library.create('de')
-  library.change(id, { title: 'typed just before' })
+  const id = library.create('de', 'Lebenslauf')
+  library.change(id, () => ({ title: 'typed just before' }))
   await library.delete(id)
   await vi.advanceTimersByTimeAsync(SAVE_DELAY_MILLIS * 2)
   assert.deepEqual(titles(), [])
@@ -178,10 +190,10 @@ test('a deleted resume does not come back', async () => {
 })
 
 test('deleting makes room for what could not be saved', async () => {
-  const old = library.create('de')
+  const old = library.create('de', 'Lebenslauf')
   await settle()
   storage.problem = FULL
-  const id = library.create('de')
+  const id = library.create('de', 'Lebenslauf')
   await settle()
   assert.equal(library.getState().saved, false)
 
@@ -192,7 +204,7 @@ test('deleting makes room for what could not be saved', async () => {
 })
 
 test('a resume that cannot be deleted stays in the list', async () => {
-  library.create('de')
+  library.create('de', 'Lebenslauf')
   await settle()
   storage.problem = new Error('boom')
   await library.delete(first().id)

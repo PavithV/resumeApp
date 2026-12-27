@@ -54,5 +54,21 @@ export default defineConfig(
         }
       ]
     }
+  },
+  {
+    // The app speaks German and English
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'JSXText[value=/[a-zäöü]/i]',
+          'JSXAttribute[name.name=/^(aria-label|alt|placeholder|title)$/] > Literal'
+        ].map((selector) => ({
+          selector,
+          message: 'Texts belong into src/i18n/.'
+        }))
+      ]
+    }
   }
 )

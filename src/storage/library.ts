@@ -79,26 +79,30 @@ export class Library {
   }
 
   /** Returns the ID of the new resume */
-  create(language: Language): string {
-    return this.add(
-      newDocument(freeTitle('Lebenslauf', this.titles()), language)
+  create(language: Language, title: string): string {
+    return this.add(newDocument(freeTitle(title, this.titles()), language))
+  }
+
+  /** copy: the word for it in the language of the app */
+  duplicate({ title, language, resume }: ResumeDocument, copy: string) {
+    this.add(
+      newDocument(copyTitle(title, this.titles(), copy), language, resume)
     )
   }
 
-  duplicate({ title, language, resume }: ResumeDocument) {
-    this.add(newDocument(copyTitle(title, this.titles()), language, resume))
-  }
-
+  /** The function gets the latest state, which the screen may not show yet */
   change(
     id: string,
-    change: Partial<Pick<ResumeDocument, 'title' | 'language' | 'resume'>>
+    change: (
+      document: ResumeDocument
+    ) => Partial<Pick<ResumeDocument, 'title' | 'language' | 'resume'>>
   ) {
     const document = this.find(id)
     if (!document) {
       return
     }
     const updatedAt = new Date().toISOString()
-    this.put({ ...document, ...change, updatedAt })
+    this.put({ ...document, ...change(document), updatedAt })
     // Not started again by the next letter: someone who types without a
     // pause would otherwise never be saved
     this.timer ??= setTimeout(() => void this.save(), SAVE_DELAY_MILLIS)

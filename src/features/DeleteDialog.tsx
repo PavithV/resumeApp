@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { UNTITLED } from './ResumeList'
+import { useTexts } from '../i18n'
 import { goBack } from './route'
 
 export function DeleteDialog({
@@ -9,6 +9,7 @@ export function DeleteDialog({
   title: string
   onDelete: () => void
 }) {
+  const texts = useTexts()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const element = dialog.current
@@ -26,11 +27,9 @@ export function DeleteDialog({
         goBack()
       }}
     >
-      <p id="delete-question">
-        „{title || UNTITLED}“ löschen? Das lässt sich nicht rückgängig machen.
-      </p>
+      <p id="delete-question">{texts.deleteQuestion(title)}</p>
       <button type="button" className="quiet" onClick={goBack}>
-        Abbrechen
+        {texts.cancel}
       </button>
       <button
         type="button"
@@ -40,7 +39,7 @@ export function DeleteDialog({
           goBack()
         }}
       >
-        Löschen
+        {texts.delete}
       </button>
     </dialog>
   )

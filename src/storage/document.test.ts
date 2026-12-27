@@ -91,10 +91,14 @@ test('files of a newer version are not taken for damaged', () => {
 test('titles stay different', () => {
   assert.equal(freeTitle('L', []), 'L')
   assert.equal(freeTitle('L', ['L', 'L 2', 'L 4']), 'L 3')
-  assert.equal(copyTitle('L', ['L']), 'L (Kopie)')
-  assert.equal(copyTitle('L', ['L', 'L (Kopie)']), 'L (Kopie 2)')
-  assert.equal(copyTitle('L (Kopie)', ['L', 'L (Kopie)']), 'L (Kopie 2)')
-  assert.equal(copyTitle('L (Kopie 2)', []), 'L (Kopie)')
-  assert.equal(copyTitle('', ['']), '(Kopie)')
-  assert.equal(copyTitle('(Kopie)', ['(Kopie)']), '(Kopie 2)')
+  assert.equal(copyTitle('L', ['L'], 'Kopie'), 'L (Kopie)')
+  assert.equal(copyTitle('L', ['L', 'L (Kopie)'], 'Kopie'), 'L (Kopie 2)')
+  assert.equal(
+    copyTitle('L (Kopie)', ['L', 'L (Kopie)'], 'Kopie'),
+    'L (Kopie 2)'
+  )
+  assert.equal(copyTitle('L (Kopie 2)', [], 'Kopie'), 'L (Kopie)')
+  assert.equal(copyTitle('', [''], 'Kopie'), '(Kopie)')
+  assert.equal(copyTitle('(Kopie)', ['(Kopie)'], 'Kopie'), '(Kopie 2)')
+  assert.equal(copyTitle('L (Kopie)', ['L (Copy)'], 'Copy'), 'L (Copy 2)')
 })

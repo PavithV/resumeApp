@@ -1,0 +1,175 @@
+import type { StorageErrorCode } from '../storage/storage'
+import type { FieldName } from '../features/editor/form'
+import type { SectionId } from '../core/section-order'
+
+const sections: Record<SectionId, string> = {
+  profile: 'Persönliche Daten',
+  education: 'Ausbildung',
+  work: 'Berufserfahrung',
+  skills: 'Kenntnisse',
+  projects: 'Projekte',
+  awards: 'Auszeichnungen'
+}
+
+const fields: Record<FieldName, string> = {
+  'profile.name': 'Name',
+  'profile.email': 'E-Mail',
+  'profile.phone': 'Telefon',
+  'profile.location.address': 'Adresse oder Ort',
+  'profile.website': 'Webseite',
+  'education.institution': 'Schule oder Hochschule',
+  'education.location': 'Ort',
+  'education.studyType': 'Abschluss',
+  'education.area': 'Fachrichtung',
+  'education.startDate': 'Beginn',
+  'education.endDate': 'Ende',
+  'education.score': 'Note',
+  'work.name': 'Arbeitgeber',
+  'work.position': 'Position',
+  'work.location': 'Ort',
+  'work.startDate': 'Beginn',
+  'work.endDate': 'Ende',
+  'work.highlights': 'Aufgaben und Erfolge',
+  'skills.name': 'Bereich',
+  'skills.keywords': 'Kenntnisse',
+  'projects.name': 'Projekt',
+  'projects.startDate': 'Beginn',
+  'projects.endDate': 'Ende',
+  'projects.url': 'Link',
+  'projects.description': 'Beschreibung',
+  'projects.highlights': 'Aufgaben und Erfolge',
+  'projects.keywords': 'Werkzeuge',
+  'awards.title': 'Auszeichnung',
+  'awards.date': 'Datum',
+  'awards.awarder': 'Verliehen von',
+  'awards.summary': 'Beschreibung'
+}
+
+const ONGOING = 'Leer lassen, wenn es noch andauert.'
+const ONE_PER_LINE = 'Eine Angabe pro Zeile.'
+
+const hints: Partial<Record<FieldName, string>> = {
+  'education.endDate': ONGOING,
+  'work.endDate': ONGOING,
+  'projects.endDate': ONGOING,
+  'skills.keywords': ONE_PER_LINE,
+  'projects.keywords': ONE_PER_LINE
+}
+
+const examples: Partial<Record<FieldName, string>> = {
+  'profile.name': 'Erika Muster',
+  'profile.email': 'erika@example.org',
+  'profile.location.address': 'Musterstraße 1, 12345 Musterstadt',
+  'profile.website': 'example.org/erika',
+  'education.institution': 'Hochschule Musterstadt',
+  'education.studyType': 'B. Sc.',
+  'education.area': 'Informatik',
+  'education.startDate': '10/2015',
+  'education.endDate': '09/2019',
+  'education.score': '1,7',
+  'work.name': 'Muster GmbH',
+  'work.position': 'Entwicklerin',
+  'work.startDate': '10/2019',
+  'work.endDate': '12/2024',
+  'skills.name': 'Sprachen',
+  'skills.keywords': 'Deutsch\nEnglisch',
+  'projects.startDate': '01/2023',
+  'projects.endDate': '06/2023',
+  'projects.url': 'example.org/projekt',
+  'awards.date': '05/2022'
+}
+
+/** What went wrong in addition to "could not be saved" */
+const storageErrors: Record<StorageErrorCode, string> = {
+  out_of_space: 'Auf dem Gerät ist kein Platz mehr frei.',
+  failed: ''
+}
+
+export const de = {
+  /** for dates and numbers */
+  locale: 'de',
+  loading: 'Lebensläufe werden geladen …',
+  loadFailed: 'Die Lebensläufe konnten nicht geladen werden.',
+  tryAgain: 'Erneut versuchen',
+  saveFailed: 'Deine Änderungen konnten nicht gespeichert werden.',
+  deleteFailed: 'Der Lebenslauf konnte nicht gelöscht werden.',
+  storageErrors,
+  saved: 'Gespeichert',
+  notSaved: 'Noch nicht gespeichert',
+  back: 'Zurück',
+  cancel: 'Abbrechen',
+  delete: 'Löschen',
+  deleteItem: (name: string) => `${name} löschen`,
+  duplicate: 'Duplizieren',
+  duplicateItem: (name: string) => `${name} duplizieren`,
+  undo: 'Rückgängig',
+  moveUp: (name: string) => `${name} nach oben`,
+  moveDown: (name: string) => `${name} nach unten`,
+
+  languages: { de: 'Deutsch', en: 'Englisch' },
+  resumes: 'Lebensläufe',
+  newResume: 'Neuer Lebenslauf',
+  noResumes: 'Du hast noch keinen Lebenslauf angelegt.',
+  /** title of a new resume */
+  resume: 'Lebenslauf',
+  /** added to the title of a duplicate */
+  copy: 'Kopie',
+  untitled: 'Ohne Titel',
+  changed: (language: string, date: string) =>
+    `${language}, geändert am ${date}`,
+  unreadable: 'Nicht lesbarer Lebenslauf',
+  deleteUnreadable: 'Nicht lesbaren Lebenslauf löschen',
+  newerVersion:
+    'Er wurde mit einer neueren Version der App gespeichert. Nach einem Update kannst du ihn wieder öffnen.',
+  damaged: 'Die Datei ist beschädigt.',
+  deleteQuestion: (title: string) =>
+    `„${title}“ löschen? Das lässt sich nicht rückgängig machen.`,
+
+  editResume: 'Lebenslauf bearbeiten',
+  title: 'Titel',
+  titleHint: 'Nur für dich, der Titel steht nicht im PDF.',
+  pdfLanguage: 'Sprache im PDF',
+  content: 'Inhalt',
+  contentHint: 'In dieser Reihenfolge stehen die Abschnitte im PDF.',
+  sections,
+  fields,
+  hints,
+  examples,
+  example: (text: string) => `z. B. ${text}`,
+  heading: 'Überschrift im PDF',
+  empty: 'Noch leer',
+  entries: (count: number) => (count === 1 ? '1 Eintrag' : `${count} Einträge`),
+  pleaseCheck: 'Bitte prüfen',
+  notInPdf: 'Steht nicht im PDF',
+  addToPdf: (section: string) => `${section} ins PDF aufnehmen`,
+  blankResume:
+    'Dieser Lebenslauf ist noch leer. Für ein PDF brauchst du mindestens eine Angabe.',
+  addEntry: 'Eintrag hinzufügen',
+  editEntry: 'Eintrag bearbeiten',
+  blankEntry: 'Leerer Eintrag',
+  blankEntryHint: 'Er steht nicht im PDF.',
+  addPoint: 'Punkt hinzufügen',
+  point: (number: number) => `Punkt ${number}`,
+  /** The name may be cut off at the end */
+  removed: (name: string) => `Gelöscht: ${name}`,
+  length: (length: string, limit: string) => `${length} von ${limit} Zeichen`,
+  tooLong: (length: string, limit: string) =>
+    `${length} von ${limit} Zeichen. Bitte kürze den Text.`,
+  tooLongInTotal: (length: string, limit: string) =>
+    `Der Lebenslauf ist zu lang: ${length} von ${limit} Zeichen.`,
+  unsupported: (template: string, characters: string) =>
+    `Die Vorlage „${template}“ kann diese Zeichen nicht drucken: ${characters}`,
+
+  testTitle: 'Test des Compilers',
+  testHint: 'Vorlage 10 mit einem erfundenen Lebenslauf.',
+  createPdf: 'PDF erstellen',
+  creatingPdf: 'PDF wird erstellt …',
+  pdfReady: 'PDF fertig',
+  pdfFailed: (code: string) => `PDF konnte nicht erstellt werden (${code})`,
+  preparation: 'Vorbereitung',
+  pdf: 'PDF',
+  pages: 'Seiten',
+  memory: 'Speicher'
+}
+
+export type Texts = typeof de
