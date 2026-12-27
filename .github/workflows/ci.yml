@@ -269,6 +269,7 @@ jobs:
         run: |
           npm run cases:check -- "$OUT/pdf"
           npm run cases:check -- "$OUT/app" demo-t10
+          npm run cases:check -- "$OUT/app" demo-t12
       - name: Show the measurements
         if: always()
         run: tail -n +1 "$OUT"/pdf/*.json | tee -a "$GITHUB_STEP_SUMMARY"

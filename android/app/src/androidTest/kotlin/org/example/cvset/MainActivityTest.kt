@@ -152,7 +152,7 @@ class MainActivityTest {
     private companion object {
         const val LIMIT_MILLIS = 30_000L
         const val PAUSE_MILLIS = 200L
-        const val LIST = "Create PDF"
+        const val LIST = "New resume"
         const val EDITOR = "Edit resume"
         const val CREATE_RESUME = """
             const buttons = [...document.querySelectorAll('button')];

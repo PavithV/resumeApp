@@ -1,0 +1,28 @@
+# Goes on where create-pdf.yaml has ended
+appId: org.example.cvset
+---
+- tapOn: 'Change template'
+- extendedWaitUntil:
+    visible: 'Templates'
+    timeout: 10000
+- takeScreenshot: 2-templates
+- scrollUntilVisible:
+    element: '.*Jake Technical.*'
+    visibilityPercentage: 60
+- tapOn: '.*Jake Technical.*'
+- extendedWaitUntil:
+    visible: '.*Jake Technical Selected.*'
+    timeout: 10000
+- takeScreenshot: 2-template-chosen
+- tapOn: 'Create PDF'
+- extendedWaitUntil:
+    visible: 'PDF is ready, 1 page'
+    timeout: 90000
+- extendedWaitUntil:
+    visible: 'Page 1 of 1'
+    timeout: 20000
+- takeScreenshot: 2-pdf
+- back
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000

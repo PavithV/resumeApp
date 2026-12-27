@@ -1,13 +1,25 @@
+# scripts/emulator-test.sh has stored a resume with the title Demo
 appId: org.example.cvset
 ---
 - launchApp:
-    clearState: true
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'Demo'
+    timeout: 60000
+- tapOn: 'Demo'
 - extendedWaitUntil:
     visible: 'Create PDF'
-    timeout: 60000
-- takeScreenshot: 1-start
+    timeout: 10000
 - tapOn: 'Create PDF'
 - extendedWaitUntil:
-    visible: 'PDF is ready'
+    visible: 'PDF is ready, 1 page'
     timeout: 90000
-- takeScreenshot: 2-finished
+- extendedWaitUntil:
+    visible: 'Page 1 of 1'
+    timeout: 20000
+- takeScreenshot: 1-pdf
+- tapOn: 'Enlarge'
+- extendedWaitUntil:
+    visible: 'Whole page'
+    timeout: 10000
+- takeScreenshot: 1-pdf-large
