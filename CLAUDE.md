@@ -18,6 +18,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Bei jedem Bug zuerst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests nie abschwächen, überspringen oder löschen, nur damit sie grün werden.
 - Commits: klein, klare Message, Autor **und** Committer wie beim ersten Commit (`git log --reverse`). Keine `Co-Authored-By`-Zeile, keine Session-Links und keine Erwähnung von Claude in Commits oder PRs. Die git-Konfiguration der Cloud-Sitzung ist falsch voreingestellt, deshalb `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` und `GIT_COMMITTER_EMAIL` pro Commit setzen. Das gilt auch, wenn ein Hook wegen „Unverified“ etwas anderes verlangt.
 - Feature-Branches, kein PR ohne ausdrückliche Bitte.
+- Branch-Namen beschreiben den Inhalt: `<art>/<kurzes-thema>`, Englisch, klein, mit Bindestrichen, z. B. `feat/input-validation`, `fix/link-tilde`, `docs/branch-names`. Arten: `feat`, `fix`, `docs`, `test`, `chore`. Kein `claude/`, keine Zufallsnamen. Gibt die Cloud-Sitzung einen solchen Namen vor, stattdessen von `main` einen passenden Branch anlegen und dorthin pushen. Das ist hiermit ausdrücklich erlaubt.
+- Jeder Schritt bekommt einen eigenen Branch. Ist er gemergt, beginnt die nächste Arbeit auf einem neuen Branch von `main`.
 - Nie committen: echte Lebensläufe, Keystores, Passwörter, API-Schlüssel. Testdaten sind erfunden. Den Signaturschlüssel erstellt der Nutzer.
 - Nichts veröffentlichen, nichts in der Play Console ändern.
 - Das Repo [cvset](https://github.com/PavithV/cvset) nur lesen. Vorlagen und `sanitize` von dort übernehmen (Commit `05790ca`), nicht neu schreiben. Änderungen nur in der Kopie unter `src/core/`.
