@@ -1,4 +1,4 @@
-import type { Language } from '../core/types'
+import type { FormValues, Language } from '../core/types'
 import {
   copyTitle,
   freeTitle,
@@ -79,8 +79,10 @@ export class Library {
   }
 
   /** Returns the ID of the new resume */
-  create(language: Language, title: string): string {
-    return this.add(newDocument(freeTitle(title, this.titles()), language))
+  create(language: Language, title: string, resume?: FormValues): string {
+    return this.add(
+      newDocument(freeTitle(title, this.titles()), language, resume)
+    )
   }
 
   /** copy: the word for it in the language of the app */

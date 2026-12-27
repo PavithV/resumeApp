@@ -19,6 +19,8 @@ export type ParseResult =
   /** fields: paths such as work.0.highlights */
   | { ok: false; code: 'wrong_type' | 'too_long'; fields: string[] }
 
+export type ParseErrorCode = Extract<ParseResult, { ok: false }>['code']
+
 /**
  * Reads a resume from outside the app. Fields the app does not know are kept,
  * so that an export does not lose them.
