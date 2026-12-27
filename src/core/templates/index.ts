@@ -1,3 +1,4 @@
+import template1 from './template1'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -10,6 +11,7 @@ type Template = {
 }
 
 const templates: Record<number, Template> & { 10: Template } = {
+  1: { render: template1, opts: {} },
   10: {
     render: template10,
     opts: {
@@ -48,6 +50,7 @@ export const TEMPLATE_IDS = Object.keys(templates).map(Number)
 
 // Known origins (document class or JSON Resume theme) where there is one; the rest describe the look
 export const TEMPLATE_NAMES: Record<number, string> = {
+  1: 'Small Caps',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'
