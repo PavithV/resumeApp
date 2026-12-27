@@ -2,7 +2,7 @@
 //! One run of Tectonic.
 
 use std::{
-    fmt, fs, io, mem,
+    fmt, fs, io,
     path::{Path, PathBuf},
     time::{Duration, Instant, SystemTime},
 };
@@ -19,7 +19,7 @@ pub struct Report {
     pub pages: usize,
     pub missing_characters: usize,
     pub millis: u128,
-    pub peak_kb: i64,
+    pub peak_kb: u64,
 }
 
 #[derive(Debug)]
@@ -63,8 +63,8 @@ impl fmt::Display for Failure {
 
 fn is_full(error: &io::Error) -> bool {
     matches!(
-        error.raw_os_error(),
-        Some(libc::ENOSPC) | Some(libc::EDQUOT)
+        error.kind(),
+        io::ErrorKind::StorageFull | io::ErrorKind::QuotaExceeded
     )
 }
 
@@ -186,17 +186,19 @@ fn count_pages(log: &str) -> usize {
         .unwrap_or(0)
 }
 
-fn peak_kb() -> i64 {
-    // SAFETY: getrusage only writes into the struct it is given, and a zeroed
-    // rusage is a valid value.
-    unsafe {
-        let mut usage: libc::rusage = mem::zeroed();
-        if libc::getrusage(libc::RUSAGE_SELF, &mut usage) == 0 {
-            usage.ru_maxrss
-        } else {
-            0
-        }
-    }
+/// Highest memory use of this program. `getrusage` is no help here: its value
+/// starts with the size of the app that started the program.
+fn peak_kb() -> u64 {
+    fs::read_to_string("/proc/self/status")
+        .ok()
+        .and_then(|status| parse_peak_kb(&status))
+        .unwrap_or(0)
+}
+
+/// Reads a line like "VmHWM:\t  182712 kB"
+fn parse_peak_kb(status: &str) -> Option<u64> {
+    let line = status.lines().find_map(|l| l.strip_prefix("VmHWM:"))?;
+    line.split_whitespace().next()?.parse().ok()
 }
 
 #[cfg(test)]
@@ -215,6 +217,16 @@ mod tests {
     }
 
     #[test]
+    fn reads_the_peak_memory() {
+        assert_eq!(
+            parse_peak_kb("Name:\tx\nVmHWM:\t  182712 kB\n"),
+            Some(182_712)
+        );
+        assert_eq!(parse_peak_kb("Name:\tx\n"), None);
+        assert!(peak_kb() > 0);
+    }
+
+    #[test]
     fn failed_write_keeps_the_old_file() {
         let dir = std::env::temp_dir().join(format!("cvset-tex-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -229,7 +241,7 @@ mod tests {
 
     #[test]
     fn full_disk_has_its_own_code() {
-        let error = io::Error::from_raw_os_error(libc::ENOSPC);
+        let error = io::Error::from(io::ErrorKind::StorageFull);
         assert_eq!(Failure::io(Path::new("x"), &error).exit_code(), 11);
     }
 }

@@ -405,7 +405,6 @@ dependencies = [
 name = "cvset-tex"
 version = "0.1.0"
 dependencies = [
- "libc",
  "tectonic",
  "tectonic_bridge_core",
  "tectonic_bundles",

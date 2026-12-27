@@ -7,7 +7,6 @@ description = "Offline LaTeX to PDF command built on Tectonic"
 publish = false
 
 [dependencies]
-libc = "0.2"
 tectonic = { version = "=0.17.0", default-features = false }
 tectonic_bridge_core = "=0.5.3"
 tectonic_bundles = { version = "=0.4.2", default-features = false }
