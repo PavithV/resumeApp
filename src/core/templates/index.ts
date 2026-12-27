@@ -1,4 +1,6 @@
 import template10 from './template10'
+import template11 from './template11'
+import template12 from './template12'
 import type { FormValues, Language, LaTeXOpts, TemplateData } from '../types'
 import { sanitize } from '../sanitize'
 
@@ -18,6 +20,27 @@ const templates: Record<number, Template> & { 10: Template } = {
         '/templates/template10/fonts/SourceSerif4-SemiboldIt.otf'
       ]
     }
+  },
+  11: {
+    render: template11,
+    opts: {
+      fonts: [
+        '/templates/template11/fonts/LibreBaskerville-Bold.ttf',
+        '/templates/template11/fonts/LibreBaskerville-Italic.ttf',
+        '/templates/template11/fonts/LibreBaskerville-Regular.ttf',
+        '/templates/template11/fonts/texgyreheros-regular.otf'
+      ]
+    }
+  },
+  12: {
+    render: template12,
+    opts: {
+      fonts: [
+        '/templates/template12/fonts/LibreFranklin-Bold.ttf',
+        '/templates/template12/fonts/LibreFranklin-Italic.ttf',
+        '/templates/template12/fonts/LibreFranklin-Regular.ttf'
+      ]
+    }
   }
 }
 
@@ -25,7 +48,9 @@ export const TEMPLATE_IDS = Object.keys(templates).map(Number)
 
 // Known origins (document class or JSON Resume theme) where there is one; the rest describe the look
 export const TEMPLATE_NAMES: Record<number, string> = {
-  10: 'Pro'
+  10: 'Pro',
+  11: 'Harvard Classic',
+  12: 'Jake Technical'
 }
 
 /**
