@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen, als Nächstes folgt Schritt 6. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert, Schritt 8 und 2b sind umgesetzt, aber wegen Schritt 6 noch nicht abgehakt (Abschnitt 14).
 
 ## 0. Das Wichtigste zuerst
 
@@ -418,13 +418,13 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 | [x] | **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
 | **blockiert** | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
 | [ ] | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
-| [ ] | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
+| umgesetzt | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
 | [ ] | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
-| [ ] | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
+| umgesetzt | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
 | [ ] | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
 | [ ] | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
 
-[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
+[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. „Umgesetzt“ heißt: Die eigenen Prüfungen sind grün, die CI insgesamt aber nicht, weil Schritt 6 blockiert ist. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
 **Arbeitsregeln**
 
@@ -485,6 +485,7 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Der Fehler liegt in dem, was WebView 91 an Bedienungshilfen meldet, also an TalkBack und Maestro. Dort steht weiter „Creating the PDF …“, obwohl der Bildschirm „PDF is ready, 1 page“ zeigt. Auf dem nächsten Bildschirm ist der gemeldete Inhalt ganz leer. Blinde Nutzer mit dieser WebView wären betroffen, es ist also nicht nur ein Problem des Tests.
 * Ausgeschlossen: Der verschwindende `<progress>`-Balken ist nicht die Ursache, ohne ihn bleibt der Fehler gleich.
 * Nächster sinnvoller Versuch: auf einem `chore/`-Branch im Emulator mit API 31 einzeln weglassen, was beim Erstellen passiert (Animation, Laden der Seitenbilder, Statuszeile), und jeweils den gemeldeten Inhalt ansehen.
+* Hinweis aus Schritt 8: Statusmeldungen beim Export und Import kommen auch in WebView 91 richtig an. Der Fehler hängt also am Erstellen oder Anzeigen des PDFs, nicht an Statusmeldungen allgemein.
 * Folge: Der Emulator mit API 31 führt diese Abläufe bei jedem Lauf aus. Solange der Fehler besteht, ist die CI des Branches insgesamt rot, auch wenn ein späterer Schritt selbst fehlerfrei ist.
 
 **Schritt 8** (vorgezogen, weil er nicht von Schritt 6 abhängt)
@@ -496,3 +497,12 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Hat der Nutzer Webseite oder Adresse geleert, fehlen im Export auch `url` und `city`. Sonst würde der Import die Felder wieder füllen.
 * Ein Lebenslauf mit zu langen Texten lässt sich exportieren, aber nicht importieren. Die App weist beim Export darauf hin.
 * Beendet Android die App, während der Dialog zum Speichern offen ist, wird die Datei trotzdem geschrieben. Beim Import muss der Nutzer die Datei dann noch einmal wählen.
+* CI-Lauf 52182543121: Teilen, Speichern in „Downloads“ und erneutes Importieren laufen auf allen vier Emulatoren durch, auch auf API 31. Die gespeicherte Datei und beide Lebensläufe sind vollständig (`scripts/check-export.ts`). Rot sind nur die beiden Abläufe aus Schritt 6.
+
+**Schritt 2b** (vorgezogen, weil er nicht von Schritt 6 abhängt)
+
+* 3 „Boxed Headings“: Libre Franklin, Überschriften in einem hellen Kasten. 5 „Hanging Headings“: Source Sans Pro, Name und Überschriften stehen links vor dem Text. 9 „Ruled Masthead“: Crimson Text, Name und Kontakt zwischen zwei Linien. Übernommen ist nur die Idee des Aussehens, kein Code.
+* 5 und 9 heißen anders als in cvset, weil es andere Vorlagen sind. Die Nummern bleiben, damit Dateien aus cvset die ähnlichste Vorlage bekommen.
+* Es kommen keine neuen Schriften und LaTeX-Pakete dazu. Die Schriften liegen weiter in den Ordnern der Vorlagen 2, 6 und 12.
+* Kyrillisch drucken jetzt 2, 3, 5, 10 und 12. Vorlage 9 druckt wie 1, 4, 6, 7 und 8 „SS“ statt ẞ.
+* Unter Linux bestehen alle Testfälle mit allen zwölf Vorlagen, die Vorlagen 10 bis 12 haben sich nicht geändert.

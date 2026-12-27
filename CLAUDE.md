@@ -9,11 +9,14 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, zunächst 9 Vorlagen (3, 5 und 9 werden wegen ihrer Lizenzen neu gebaut).
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
-- Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
+- Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 sind neu gebaut (Schritt 2b, `singleColumn.ts`), ohne den alten Code.
 - Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import kommen mit Schritt 8.
 - Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien.
-- Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm. Der Knopf „PDF erstellen“ in der Liste nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`).
-- **Als Nächstes: Schritt 6** (Vorlagenwahl und Vorschau), siehe PLAN.md, Abschnitte 5, 7 und 11. Er ersetzt `TestPdf.tsx` durch das PDF des offenen Lebenslaufs. `checkResume` (`src/core/check.ts`) sagt, was davor nötig ist: Bei `blank`, `tooLong` oder zu großer `length` bleibt der Knopf gesperrt, bei `unsupported` darf der Nutzer trotzdem weitermachen.
+- Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
+- Schritte 6 bis 11 entstehen auf dem Branch `feature/mvp`, auf Wunsch des Nutzers ohne Merge auf `main`. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
+- **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die Einzelheiten und der nächste sinnvolle Versuch stehen in PLAN.md, Abschnitt 14.
+- Schritt 8 (Import und Export) und Schritt 2b (Vorlagen 3, 5 und 9) sind umgesetzt, aber nicht abgehakt: Die CI bleibt rot, solange Schritt 6 blockiert ist.
+- **Als Nächstes:** den Fehler aus Schritt 6 klären, danach Schritt 7 (PDF speichern und teilen, `src/exchange/` und `ExchangePlugin.kt` können das schon für JSON), 9, 10 und 11.
 
 ## Regeln des Nutzers
 
@@ -38,6 +41,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste und der Neustart funktionieren. Ein neuer Bildschirm oder Dialog gehört dort hinein, jeder Teil der Adresse ist eine Stufe tiefer. Bildschirme öffnen nur mit `navigate`, sonst stimmt der Verlauf nicht.
 - `src/features/editor/`: `form.ts` listet die Eingaben pro Abschnitt, die Art des Felds kommt aus `fields.ts`. Ein neues Feld gehört in beide Dateien und in die Texte, ein Test und `tsc` melden, was fehlt. `edit.ts` ändert den Lebenslauf über Pfade wie `work.0.name`. Handy oder Tablet entscheidet nur `style.css`.
 - `src/i18n/`: alle Texte der Oberfläche, `de.ts` gibt die Form vor. Die Sprache kommt vom Gerät (Deutsch oder sonst Englisch) und ist unabhängig von der Sprache des PDFs. ESLint verbietet feste Texte in `.tsx`-Dateien.
+- `src/exchange/`: Dateien außerhalb der App über die Systemdialoge (öffnen, speichern, teilen), `native.ts` ruft `ExchangePlugin.kt` auf. Den Inhalt der Dateien schreibt und liest `src/storage/transfer.ts`.
+- `src/compiler/pdf-maker.ts`: hält das zuletzt erstellte PDF und den laufenden Auftrag. Die Bildschirme starten und beenden ein PDF nur darüber.
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
@@ -60,6 +65,12 @@ Nach Änderungen an Vorlagen, die neue LaTeX-Dateien brauchen, vor `build`:
 
 ```bash
 python3 tex/pack.py collect --program native/target/release/cvset-tex
+```
+
+Nach Änderungen am Aussehen einer Vorlage die Bilder für die Vorlagenwahl neu erzeugen (`public/previews/`):
+
+```bash
+npm run previews -- native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats
 ```
 
 Alle Fälle kompilieren und prüfen:
@@ -87,6 +98,9 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Auf kleinen Bildschirmen lässt die Tastatur nur etwa 320 × 380 Pixel frei. Was beim Tippen sichtbar sein muss, gehört nach oben.
 - Knöpfe bekommen beim Tippen keinen Fokus (`keepFocus` in `src/App.tsx`). Sonst schließt sich die Tastatur, und WebView 91 (API 31) scrollt einen halb sichtbaren Knopf mitten im Tipp weg, der Klick geht verloren. Deshalb auch keine anderen antippbaren Elemente als `button` verwenden, ohne sie dort einzutragen.
 - Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
+- Maestro: Nach „Zurück“ ist ein Bildschirm noch so weit gescrollt wie vorher. Auf etwas warten, das dort zu sehen ist, nicht auf die Überschrift.
+- Der Dev-Server ersetzt auch die Dialoge: `?exchange=cancel` oder `?exchange=<Fehlercode>`, `?fail=…` für den Compiler, `?storage=…` für den Speicher.
+- Argumente eines Plugin-Aufrufs, der einen Dialog öffnet, müssen klein sein: Capacitor gibt sie Android zum Aufbewahren, zu lange beenden die App. Deshalb legt `stage` den Text vorher ab.
 - Einen Fehler, der nur im Emulator auftritt, nicht am PC erraten: Auf einem eigenen `chore/`-Branch `console.log` einbauen, Capacitor schreibt es in `logcat.txt` der Artefakte.
 - Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity` mit `history.back()`. `WebView.goBack` wäre falsch: Chrome überspringt dabei Bildschirme, die ohne Berührung geöffnet wurden, zum Beispiel nach einem Neustart.
 - Die Emulatoren laufen auf Englisch, deshalb stehen in `maestro/` und `MainActivityTest.kt` englische Texte. Playwright läuft auf Deutsch, `e2e/language.spec.ts` auch auf Englisch.
