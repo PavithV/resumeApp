@@ -213,6 +213,28 @@ Am Compiler hat sich nichts geändert, die Unterschiede zu Schritt 3 liegen verm
 * **Zusätzlich gefunden und behoben:** Geleerte Felder kamen im PDF zurück, wenn die Datei zusätzlich `url` oder `city` enthielt. `normalizeResume` läuft jetzt nur noch beim Einlesen fremder Dateien.
 * **Tastatur:** Auf kleinen Bildschirmen verdeckte sie die Anzeige „Gespeichert“. Die Anzeige steht jetzt oben neben „Zurück“, ein Playwright-Test mit 320 × 380 Pixeln prüft das.
 
+### Ergebnis von Schritt 5
+
+Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52172759673), Commit `b5a288d`): Alle Tests sind auf allen vier Emulatoren grün. Die 63 PDFs je Emulator stimmen in Text und Bild mit denen vom PC überein.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 63 von 63 | 63 von 63 | 63 von 63 | 63 von 63 |
+| PDF, Median aller Vorlagen | 1,0 s | 1,3 s | 1,2 s | 0,8 s |
+| Vorlage 2 (die langsamste), Median | 2,0 s | 2,2 s | 2,1 s | 1,5 s |
+| PDF, langsamstes | 3,1 s | 5,0 s | 5,7 s | 3,7 s |
+| Spitzenspeicher des Compilers | 189 MB | 193 MB | 192 MB | 193 MB |
+
+Am Compiler hat sich nichts geändert.
+
+* **Editor:** Alle Abschnitte lassen sich ausfüllen, Einträge und Abschnitte mit Pfeilen umsortieren. Gelöschtes lässt sich zurückholen, solange der Bildschirm offen ist. Handys zeigen Übersicht oder Abschnitt, Tablets beides nebeneinander.
+* **Hinweise:** Der Editor nennt Zeichen, die die gewählte Vorlage nicht drucken kann, und zeigt kurz vor der Längengrenze einen Zähler. Er schneidet nie Text ab. Die Prüfung eines Lebenslaufs mit 99.000 Zeichen dauert am PC 28 ms.
+* **Sprache:** Die Oberfläche folgt dem Gerät (Deutsch oder sonst Englisch), das PDF hat eine eigene Sprache.
+* **Neustart im Emulator:** Maestro füllt zwei Abschnitte aus, beendet die App und findet danach denselben Eintrag offen. `scripts/emulator-test.sh` prüft zusätzlich die gespeicherte Datei.
+* **Gefunden und behoben, Zurück-Taste:** `WebView.goBack` überspringt nach einem Neustart Bildschirme. `MainActivity` nutzt jetzt `history.back()`.
+* **Gefunden und behoben, Fokus:** Auf dem Tablet nahm die Überschrift dem Eingabefeld den Fokus weg, wenn sich ein Abschnitt öffnete.
+* **Gefunden und behoben, verlorener Tipp:** In WebView 91 (API 31) blieb ein Tipp auf einen halb sichtbaren Knopf ohne Wirkung, weil der Browser ihn beim Fokussieren mitten im Tipp wegscrollte. Knöpfe bekommen beim Tippen jetzt keinen Fokus mehr, dadurch bleibt auch die Tastatur offen. Ein Mitschnitt der Ereignisse im Emulator zeigt vorher und nachher.
+
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
