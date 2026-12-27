@@ -5,8 +5,8 @@ import { allCases, CASES_DIR, ROOT } from './cases'
 
 rmSync(CASES_DIR, { recursive: true, force: true })
 
-for (const { name, resume } of allCases()) {
-  const { texDoc, opts } = getTemplateData(resume)
+for (const { name, resume, language } of allCases()) {
+  const { texDoc, opts } = getTemplateData(resume, language)
   const folder = join(CASES_DIR, name)
   mkdirSync(join(folder, 'fonts'), { recursive: true })
   writeFileSync(join(folder, 'main.tex'), texDoc)

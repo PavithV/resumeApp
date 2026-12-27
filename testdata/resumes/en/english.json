@@ -1,0 +1,75 @@
+{
+  "basics": {
+    "name": "Alexandra Constance Featherstonehaugh-Montgomery",
+    "email": "alexandra.featherstonehaugh-montgomery@example.org",
+    "phone": "+44 20 7946 0000",
+    "website": "https://example.org/people/alexandra-featherstonehaugh",
+    "location": { "address": "12 Fictional Road, Exampleton-upon-Sea" }
+  },
+  "education": [
+    {
+      "institution": "University of Exampleton",
+      "location": "Exampleton",
+      "studyType": "MSc",
+      "area": "Electrical and Information Engineering with Business Administration",
+      "score": "3.9",
+      "startDate": "Oct 2016",
+      "endDate": "Sep 2018"
+    },
+    {
+      "institution": "Fictional College",
+      "area": "Mathematics",
+      "endDate": "2016"
+    }
+  ],
+  "work": [
+    {
+      "name": "International Consortium for Imaginary Infrastructure Ltd.",
+      "position": "Senior Software Engineer for Distributed Systems",
+      "location": "Exampleton-upon-Sea",
+      "startDate": "Jan 2019",
+      "highlights": [
+        "Responsible for the internationalisation of the telecommunication infrastructure, including the characterisation, implementation and documentation of all interfaces between departments",
+        "Reduced \"unavoidable\" downtime from 3--4 hours to 5 minutes, it's now 99.9 % reliable"
+      ]
+    },
+    { "name": "Freelance work", "endDate": "2018" }
+  ],
+  "skills": [
+    {
+      "name": "Programming languages",
+      "keywords": [
+        "Kotlin",
+        "TypeScript",
+        "Rust",
+        "Python",
+        "PostgreSQL",
+        "Kubernetes",
+        "Continuous integration",
+        "Test-driven development",
+        "Accessibility",
+        "Technical writing"
+      ]
+    },
+    { "name": "Languages", "keywords": ["English", "Français", "Español"] }
+  ],
+  "projects": [
+    {
+      "name": "Office Finder",
+      "description": "Finds a free office efficiently, even in a building with fluffy waffles and a difficult floor plan",
+      "keywords": ["Kotlin", "Offline first"],
+      "url": "https://example.org/projects/office-finder/documentation/getting-started"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Prize for Outstanding Imaginary Engineering",
+      "date": "2022",
+      "awarder": "Exampleton Society",
+      "summary": "For the most reliable infrastructure that never existed"
+    }
+  ],
+  "headings": { "work": "Professional Experience" },
+  "sections": ["profile", "work", "education", "projects", "skills", "awards"],
+  "selectedTemplate": 10
+}

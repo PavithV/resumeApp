@@ -11,6 +11,7 @@
 mod args;
 mod bundle;
 mod compile;
+mod readable;
 
 use std::process::ExitCode;
 

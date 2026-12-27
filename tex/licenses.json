@@ -26,6 +26,10 @@
     "license": "GUST Font License",
     "source": "Latin Modern"
   },
+  "fonts/opentype/public/lm-math": {
+    "license": "GUST Font License",
+    "source": "Latin Modern Math"
+  },
   "fonts/tfm/adobe/zapfding": {
     "license": "LPPL-1.3c",
     "source": "PSNFSS metrics",
@@ -40,6 +44,22 @@
     "source": "LaTeX fonts",
     "confirm": "Not stated in the file itself, confirm before the first release"
   },
+  "fonts/tfm/public/lm": {
+    "license": "GUST Font License",
+    "source": "Latin Modern"
+  },
+  "fonts/tfm/public/marvosym": {
+    "license": "OFL-1.1",
+    "source": "marvosym"
+  },
+  "fonts/type1/public/amsfonts/cm": {
+    "license": "OFL-1.1",
+    "source": "AMS Computer Modern"
+  },
+  "fonts/type1/public/marvosym": {
+    "license": "OFL-1.1",
+    "source": "marvosym"
+  },
   "tex/generic/atbegshi": {
     "license": "LPPL-1.3c",
     "source": "atbegshi"
@@ -47,6 +67,14 @@
   "tex/generic/babel": {
     "license": "LPPL-1.3c",
     "source": "babel"
+  },
+  "tex/generic/babel-english": {
+    "license": "LPPL-1.3c",
+    "source": "babel-english"
+  },
+  "tex/generic/babel-german": {
+    "license": "LPPL-1.3c",
+    "source": "babel-german"
   },
   "tex/generic/bigintcalc": {
     "license": "LPPL-1.3c",
@@ -124,6 +152,10 @@
     "license": "LPPL-1.3c",
     "source": "uniquecounter"
   },
+  "tex/latex/amsmath": {
+    "license": "LPPL-1.3c",
+    "source": "amsmath"
+  },
   "tex/latex/atveryend": {
     "license": "LPPL-1.3c",
     "source": "atveryend"
@@ -136,6 +168,11 @@
     "license": "LPPL-1.3c",
     "source": "LaTeX"
   },
+  "tex/latex/changepage": {
+    "license": "LPPL-1.3c",
+    "source": "changepage",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
   "tex/latex/enumitem": {
     "license": "MIT",
     "source": "enumitem"
@@ -144,6 +181,10 @@
     "license": "LPPL-1.3c",
     "source": "etoolbox"
   },
+  "tex/latex/fancyhdr": {
+    "license": "LPPL-1.3c",
+    "source": "fancyhdr"
+  },
   "tex/latex/firstaid": {
     "license": "LPPL-1.3c",
     "source": "latex-firstaid"
@@ -151,6 +192,10 @@
   "tex/latex/fontspec": {
     "license": "LPPL-1.3c",
     "source": "fontspec"
+  },
+  "tex/latex/footmisc": {
+    "license": "LPPL-1.3c",
+    "source": "footmisc"
   },
   "tex/latex/geometry": {
     "license": "LPPL-1.3c",
@@ -176,6 +221,15 @@
     "license": "LPPL-1.3c",
     "source": "hyperref"
   },
+  "tex/latex/ifmtarg": {
+    "license": "LPPL-1.3c",
+    "source": "ifmtarg",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "tex/latex/koma-script": {
+    "license": "LPPL-1.3c",
+    "source": "KOMA-Script"
+  },
   "tex/latex/kvoptions": {
     "license": "LPPL-1.3c",
     "source": "kvoptions"
@@ -200,10 +254,27 @@
     "license": "GUST Font License",
     "source": "Latin Modern"
   },
+  "tex/latex/marvosym": {
+    "license": "OFL-1.1",
+    "source": "marvosym",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "tex/latex/microtype": {
+    "license": "LPPL-1.3c",
+    "source": "microtype"
+  },
   "tex/latex/needspace": {
     "license": "LPPL-1.3c",
     "source": "needspace",
     "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "tex/latex/parskip": {
+    "license": "LPPL-1.3c",
+    "source": "parskip"
+  },
+  "tex/latex/ragged2e": {
+    "license": "LPPL-1.3c",
+    "source": "ragged2e"
   },
   "tex/latex/refcount": {
     "license": "LPPL-1.3c",
@@ -213,17 +284,46 @@
     "license": "LPPL-1.3c",
     "source": "rerunfilecheck"
   },
+  "tex/latex/setspace": {
+    "license": "LPPL-1.3c",
+    "source": "setspace"
+  },
+  "tex/latex/tabu": {
+    "license": "LPPL-1.3c",
+    "source": "tabu"
+  },
   "tex/latex/tex-ini-files": {
     "license": "Public Domain",
     "source": "tex-ini-files"
+  },
+  "tex/latex/titlesec": {
+    "license": "MIT",
+    "source": "titlesec"
+  },
+  "tex/latex/tools": {
+    "license": "LPPL-1.3c",
+    "source": "LaTeX tools"
+  },
+  "tex/latex/unicode-math": {
+    "license": "LPPL-1.3c",
+    "source": "unicode-math"
   },
   "tex/latex/url": {
     "license": "LPPL-1.3c",
     "source": "url"
   },
+  "tex/latex/varwidth": {
+    "license": "LPPL-1.3c",
+    "source": "varwidth"
+  },
   "tex/latex/xcolor": {
     "license": "LPPL-1.3c",
     "source": "xcolor",
     "confirm": "Asks for xcolor.dtx to be offered along with the package, cover this in the source release"
+  },
+  "tex/latex/xifthen": {
+    "license": "LPPL-1.3c",
+    "source": "xifthen",
+    "confirm": "Not stated in the file itself, confirm before the first release"
   }
 }

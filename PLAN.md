@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 ist abgeschlossen, als Nächstes folgt Schritt 2.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 und 2 sind abgeschlossen, als Nächstes folgt Schritt 3. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
 
 ## 0. Das Wichtigste zuerst
 
@@ -147,7 +147,29 @@ Oberfläche auf Deutsch und Englisch, Tablet-Layout und Lizenzseite sind Grundan
 * Maestro erkennt den Knopf in der WebView auf allen Versionen. UI Automator ist nicht nötig.
 * Für Schritt 2: Vorlage 10 schreibt in den kopierbaren Text statt „-“ das Zeichen U+2011, auch in der Web-App. Das kann beim Kopieren von E-Mail-Adressen und beim Auslesen durch Bewerbungssoftware stören.
 
-Werte zwischen den Spalten lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
+### Ergebnis von Schritt 2
+
+Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52143539608), Commit `9c6f47e`): 9 Vorlagen × 4 erfundene Lebensläufe (3 deutsch, 1 englisch). Die PDFs aus allen Emulatoren stimmen in Text und Bild mit denen vom PC überein.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 36 von 36 | 36 von 36 | 36 von 36 | 36 von 36 |
+| PDF, Median aller Vorlagen | 1,0 s | 1,6 s | 1,4 s | 1,3 s |
+| Vorlage 2 (die langsamste), Median | 1,9 s | 2,7 s | 3,3 s | 2,1 s |
+| PDF, langsamstes | 2,7 s | 4,0 s | 5,3 s | 4,1 s |
+| Spitzenspeicher des Compilers | 187 MB | 190 MB | 190 MB | 191 MB |
+
+Das TeX-Paket hat jetzt 189 Dateien und 12,1 MB samt Format, dazu kommen die Vorlagendateien.
+
+* **U+2011 statt „-“:** Tectonic liest die Zeichentabelle der Schrift rückwärts, und der letzte passende Code gewinnt. Dasselbe passierte mit Ligaturen („Eﬀizienz“). Das Rust-Programm korrigiert jetzt die Texttabellen im fertigen PDF (`native/src/readable.rs`).
+* **Fehler aus Schritt 1:** Im TeX-Paket fehlte `tex-text.tec`. Deshalb blieben `--` und gerade Anführungszeichen unverändert stehen, auch bei Vorlage 10. Behoben.
+* **Vorlage 6:** Der alten Montserrat fehlten u. a. Ć und Ş, in der alten Crimson Text SemiBold war „ unsichtbar. Beide sind durch die aktuellen Versionen ersetzt.
+* **Vorlage 7:** Der Link zur Webseite war `http://https://…`, und die PDF-Eigenschaften waren englisch. Behoben.
+* **Vorlage 2, 4, 7 und 8:** Lange Namen, Listen und Adressen liefen übereinander oder aus der Seite. Behoben.
+* **ß in Großschrift** wird in den Vorlagen 4, 6, 11 und 12 zu „SS“. Schriften ohne ẞ (1, 4, 7, 8 und der Text von 6) drucken stattdessen „SS“.
+* **Für Schritt 3 gefunden:** `~` in Adressen macht den Link kaputt, Adressen ohne `https://` werden kein Web-Link.
+
+Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
 
@@ -289,7 +311,7 @@ Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest 
 
 ### Schriften und LaTeX-Pakete
 
-* **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6, die ergänze ich in der App.
+* **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6. In der App liegen sie neben den Schriften, ein Test prüft das.
 * **Nimbus Sans** (GPL mit Ausnahme) aus Vorlage 9 entfällt durch TeX Gyre Heros.
 * **LaTeX-Pakete:** überwiegend LPPL. Das Paket-Skript hält für jede Datei Quelle und Lizenz fest. Ohne geklärte Lizenz schlägt die CI fehl. Trennmuster kommen nur für Deutsch und Englisch mit.
 

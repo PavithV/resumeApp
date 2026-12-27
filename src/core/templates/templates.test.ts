@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import getTemplateData, { TEMPLATE_IDS, TEMPLATE_NAMES } from '.'
 import { DEFAULT_SECTIONS, normalizeResume } from '../sanitize'
-import type { FormValues } from '../types'
+import type { FormValues, Language } from '../types'
+import { dateRange, LABELS, type Labels } from './language'
+import { link } from './link'
+
+/** LaTeX comments never get into the PDF */
+const withoutComments = (texDoc: string) => texDoc.replace(/(?<!\\)%.*$/gm, '')
 
 const special = 'R&D 100% $5 #1 a_b {x} ~ ^ \\'
 const escaped =
@@ -51,7 +56,10 @@ const resume: FormValues = {
 
 for (const id of TEMPLATE_IDS) {
   test(`template ${id} escapes user text`, () => {
-    const { texDoc } = getTemplateData({ ...resume, selectedTemplate: id })
+    const { texDoc } = getTemplateData(
+      { ...resume, selectedTemplate: id },
+      'de'
+    )
     assert.ok(texDoc.includes(escaped))
     assert.ok(!texDoc.includes(special))
     // Uppercasing in JS would turn \textbackslash into an unknown \TEXTBACKSLASH
@@ -69,7 +77,7 @@ for (const id of TEMPLATE_IDS) {
       work: [{ company: 'Analytical Engines' }],
       selectedTemplate: id
     } as unknown as FormValues
-    const { texDoc } = getTemplateData(plain)
+    const { texDoc } = getTemplateData(plain, 'en')
     assert.ok(texDoc.includes('Analytical Engines'))
     assert.ok(texDoc.includes('ada.example.org'))
     assert.ok(texDoc.includes('London, England'))
@@ -91,22 +99,25 @@ for (const id of TEMPLATE_IDS) {
       education: [school, { institution: '', location: '', endDate: '' }],
       work: [{ name: '', location: '', highlights: [] }]
     } as FormValues
-    const { texDoc } = getTemplateData(withBlanks)
-    assert.equal(texDoc, getTemplateData(base).texDoc)
+    const { texDoc } = getTemplateData(withBlanks, 'de')
+    assert.equal(texDoc, getTemplateData(base, 'de').texDoc)
     assert.ok(!texDoc.includes('WorkHeading'))
   })
 
   test(`template ${id} writes no empty lists for entries without bullets`, () => {
-    const { texDoc } = getTemplateData({
-      basics: { name: 'Ada Lovelace' },
-      work: [{ name: 'Analytical Engines', position: 'Dev', highlights: [] }],
-      projects: [{ name: 'Notes', keywords: [] }],
-      skills: [{ name: 'Maths', keywords: [' '] }],
-      awards: [{ title: 'Prize' }],
-      headings: {},
-      sections: DEFAULT_SECTIONS,
-      selectedTemplate: id
-    })
+    const { texDoc } = getTemplateData(
+      {
+        basics: { name: 'Ada Lovelace' },
+        work: [{ name: 'Analytical Engines', position: 'Dev', highlights: [] }],
+        projects: [{ name: 'Notes', keywords: [] }],
+        skills: [{ name: 'Maths', keywords: [' '] }],
+        awards: [{ title: 'Prize' }],
+        headings: {},
+        sections: DEFAULT_SECTIONS,
+        selectedTemplate: id
+      },
+      'de'
+    )
     const body = texDoc.slice(texDoc.indexOf('\\begin{document}'))
     // An empty list is a LaTeX error ("missing \item")
     assert.doesNotMatch(body, /\\begin\{(\w+)\}[\s%]*\\end\{\1\}/)
@@ -115,7 +126,78 @@ for (const id of TEMPLATE_IDS) {
     assert.ok(body.includes('Analytical Engines'))
     assert.ok(body.includes('Notes'))
   })
+
+  test(`template ${id} writes its own words in the language of the resume`, () => {
+    // Without a degree, headings or an end date the templates add their words
+    const values: FormValues = {
+      basics: { name: 'Ada' },
+      education: [{ institution: 'A', area: 'B', score: '1', startDate: '2' }],
+      work: [{ name: 'C', startDate: '3' }],
+      skills: [{ keywords: ['D'] }],
+      projects: [{ name: 'E' }],
+      awards: [{ title: 'F' }],
+      headings: {},
+      sections: DEFAULT_SECTIONS,
+      selectedTemplate: id
+    }
+    const words = (language: Language) =>
+      Object.values(LABELS[language]).flatMap((label) =>
+        typeof label === 'string' ? label : Object.values(label)
+      )
+    const always = ({ headings, present, grade }: Labels) => [
+      ...Object.values(headings),
+      present,
+      grade
+    ]
+    for (const [language, other, babel] of [
+      ['de', 'en', 'ngerman'],
+      ['en', 'de', 'english']
+    ] as const) {
+      const { texDoc } = getTemplateData(values, language)
+      const body = withoutComments(
+        texDoc.slice(texDoc.indexOf('\\begin{document}'))
+      )
+      const found = (word: string) =>
+        new RegExp(`(?<![\\\\\\w])${word}(?!\\w)`).test(body)
+      assert.deepEqual(
+        always(LABELS[language]).filter((w) => !found(w)),
+        []
+      )
+      assert.deepEqual(words(other).filter(found), [])
+      assert.ok(texDoc.includes(`,${babel}]{babel}`))
+    }
+  })
+
+  test(`template ${id} is made for A4 and Unicode`, () => {
+    const { texDoc } = getTemplateData(
+      { ...resume, selectedTemplate: id },
+      'de'
+    )
+    const code = withoutComments(texDoc)
+    assert.doesNotMatch(code, /letterpaper|us-letter/i)
+    // T1 has no ß in capitals and no letters such as ẞ or ş
+    assert.doesNotMatch(code, /\{(fontenc|inputenc)\}/)
+  })
 }
+
+test('an entry without an end date goes on until today', () => {
+  const dates = { startDate: '2020', endDate: '2021' }
+  assert.equal(dateRange(dates, LABELS.de), '2020 – 2021')
+  assert.equal(dateRange({ startDate: '2020' }, LABELS.de), '2020 – heute')
+  assert.equal(dateRange({ startDate: '2020' }, LABELS.en), '2020 – Present')
+  assert.equal(dateRange({ endDate: '2021' }, LABELS.de), '2021')
+  assert.equal(dateRange({}, LABELS.de), '')
+  assert.equal(dateRange(dates, LABELS.de, ' | '), '2020 | 2021')
+})
+
+test('links wrap after a slash but not inside ://', () => {
+  const [target, text] = link('https://example.org/a/b').split('}{')
+  assert.equal(target, '\\href{https://example.org/a/b')
+  assert.ok(
+    text?.endsWith(' https://example.org/\\allowbreak{}a/\\allowbreak{}b}'),
+    text
+  )
+})
 
 test('JSON Resume url and city move into website and address once', () => {
   const imported = normalizeResume({

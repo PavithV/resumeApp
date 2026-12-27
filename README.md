@@ -3,7 +3,8 @@
 Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX direkt auf dem Handy
 erzeugen. Ohne Backend, ohne Login, ohne INTERNET-Berechtigung.
 
-Stand: Schritt 1 aus [PLAN.md](PLAN.md). Die App hat einen Knopf, der aus einem
+Stand: Schritt 2 aus [PLAN.md](PLAN.md). Neun Vorlagen sind fertig, in A4 und auf
+Deutsch und Englisch. Die App selbst hat noch einen einzigen Knopf, der aus einem
 erfundenen Lebenslauf und Vorlage 10 ein PDF macht und die Zeit misst.
 
 ## Aufbau
