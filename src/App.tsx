@@ -6,7 +6,7 @@ import {
   type Compiler,
   type CompilerErrorCode
 } from './compiler/compiler'
-import { parseResume } from './core/sanitize'
+import { parseResume } from './core/parse'
 import getTemplateData from './core/templates'
 
 /**
@@ -26,11 +26,11 @@ const seconds = (millis: number) =>
 async function createPdf(compiler: Compiler): Promise<State> {
   try {
     const { millis: prepareMillis } = await compiler.prepare()
-    const resume = parseResume(JSON.stringify(demo))
-    if (!resume) {
+    const parsed = parseResume(JSON.stringify(demo))
+    if (!parsed.ok) {
       throw new Error('demo.json is not a resume')
     }
-    const { texDoc, opts } = getTemplateData(resume, 'de')
+    const { texDoc, opts } = getTemplateData(parsed.resume, 'de')
     const result = await compiler.compile({
       texDoc,
       inputs: opts.inputs ?? [],
