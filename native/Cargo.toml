@@ -1,0 +1,27 @@
+[package]
+name = "cvset-tex"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Offline LaTeX to PDF command built on Tectonic"
+publish = false
+
+[dependencies]
+libc = "0.2"
+tectonic = { version = "=0.17.0", default-features = false }
+tectonic_bridge_core = "=0.5.3"
+tectonic_bundles = { version = "=0.4.2", default-features = false }
+tectonic_errors = "=0.3.0"
+tectonic_io_base = "=0.6.0"
+tectonic_status_base = "=0.2.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"
+
+[lints.rust]
+unused = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
