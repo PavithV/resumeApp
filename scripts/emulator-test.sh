@@ -85,6 +85,8 @@ step "Store a resume again" store_demo
 step "Export and import" maestro_flow exchange
 step "Check the exported and the imported resume" collect_export
 
+step "Licenses and privacy" maestro_flow about
+
 step "Edit a resume" maestro_flow edit-resume
 step "Check the stored resume" stored_resume
 

@@ -103,6 +103,15 @@ export function ResumeList({
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        className="quiet"
+        onClick={() => {
+          navigate({ screen: 'about' })
+        }}
+      >
+        {texts.about}
+      </button>
     </>
   )
 }

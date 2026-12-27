@@ -14,7 +14,10 @@ test('knows the screens and falls back to the one above', () => {
     ],
     ['#/edit/a1/template', { screen: 'template', id: 'a1' }],
     ['#/edit/a1/pdf', { screen: 'pdf', id: 'a1' }],
-    ['#/delete/a1', { screen: 'delete', id: 'a1' }]
+    ['#/delete/a1', { screen: 'delete', id: 'a1' }],
+    ['#/about', { screen: 'about' }],
+    ['#/about/licenses', { screen: 'licenses' }],
+    ['#/about/privacy', { screen: 'privacy' }]
   ]
   for (const [hash, route] of routes) {
     assert.deepEqual(parseRoute(hash), route)
@@ -35,6 +38,7 @@ test('knows the screens and falls back to the one above', () => {
     '#/edit/',
     '#/edit/a/work/1/2',
     '#/other/a1',
+    '#/about/other',
     '#/delete/a1/work'
   ]) {
     assert.deepEqual(parseRoute(hash), { screen: 'list' })
@@ -47,6 +51,10 @@ test('lists the steps from the list to a screen', () => {
     '#/edit/a1',
     '#/edit/a1/work',
     '#/edit/a1/work/2'
+  ])
+  assert.deepEqual(steps(parseRoute('#/about/privacy')), [
+    '#/about',
+    '#/about/privacy'
   ])
   assert.deepEqual(steps(parseRoute('#/edit/a1/pdf')), [
     '#/edit/a1',

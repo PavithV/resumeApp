@@ -454,6 +454,39 @@ summary {
   padding: 0.75rem 0;
 }
 
+a {
+  color: #1f4e79;
+}
+
+a,
+.notice,
+.licenses summary {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.notice {
+  white-space: pre-line;
+}
+
+.licenses {
+  padding: 0;
+  list-style: none;
+}
+
+.licenses li {
+  border-bottom: 1px solid #c4c4c4;
+}
+
+.licenses details {
+  margin: 0;
+}
+
+.licenses pre {
+  font-size: 0.8125rem;
+  word-break: break-word;
+}
+
 pre {
   overflow: auto;
   white-space: pre-wrap;

@@ -12,12 +12,15 @@ import type { LibraryState } from '../storage/library'
  *     #/edit/<id>/template
  *     #/edit/<id>/pdf
  *     #/delete/<id>
+ *     #/about
+ *     #/about/licenses
+ *     #/about/privacy
  *
  * Every part after the first is a step deeper. The history always holds the
  * steps above the open screen, so that going back leads one step up.
  */
 export type Route =
-  | { screen: 'list' }
+  | { screen: 'list' | 'about' | 'licenses' | 'privacy' }
   | { screen: 'delete'; id: string }
   | { screen: 'template' | 'pdf'; id: string }
   | { screen: 'edit'; id: string; section?: SectionId; entry?: number }
@@ -26,6 +29,12 @@ export type Route =
 const STORAGE_KEY = 'screen'
 
 export function parseRoute(hash: string): Route {
+  const about = /^#\/about(?:\/(licenses|privacy))?$/.exec(hash)
+  if (about) {
+    return {
+      screen: (about[1] as 'licenses' | 'privacy' | undefined) ?? 'about'
+    }
+  }
   const [, screen, id, section, entry] =
     /^#\/(edit|delete)\/(\w+)(?:\/([a-z]+)(?:\/(\d{1,4}))?)?$/.exec(hash) ?? []
   if (!id) {
@@ -48,8 +57,13 @@ export function parseRoute(hash: string): Route {
 
 /** The addresses from the first step below the list to the screen itself */
 export function steps(route: Route): string[] {
-  if (route.screen === 'list') {
-    return []
+  if (!('id' in route)) {
+    return {
+      list: [],
+      about: ['#/about'],
+      licenses: ['#/about', '#/about/licenses'],
+      privacy: ['#/about', '#/about/privacy']
+    }[route.screen]
   }
   if (route.screen === 'delete') {
     return [`#/delete/${route.id}`]
@@ -71,7 +85,7 @@ export function closest(
   route: Route,
   { documents, unreadable }: Pick<LibraryState, 'documents' | 'unreadable'>
 ): Route {
-  if (route.screen === 'list') {
+  if (!('id' in route)) {
     return route
   }
   const { id } = route

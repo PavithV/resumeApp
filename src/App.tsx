@@ -2,7 +2,10 @@ import { useEffect, useSyncExternalStore, type MouseEvent } from 'react'
 import type { PdfMaker } from './compiler/pdf-maker'
 import type { Compiler } from './compiler/compiler'
 import type { Exchange } from './exchange/exchange'
+import { AboutScreen } from './features/AboutScreen'
 import { DeleteDialog } from './features/DeleteDialog'
+import { LicensesScreen } from './features/LicensesScreen'
+import { PrivacyScreen } from './features/PrivacyScreen'
 import { ResumeList } from './features/ResumeList'
 import { ResumeScreen } from './features/ResumeScreen'
 import { PdfScreen } from './features/PdfScreen'
@@ -50,9 +53,9 @@ export function App({
   }
 
   const open =
-    route.screen === 'list'
-      ? undefined
-      : state.documents.find(({ id }) => id === route.id)
+    'id' in route
+      ? state.documents.find(({ id }) => id === route.id)
+      : undefined
   return (
     <main
       className={open && route.screen !== 'delete' ? 'wide' : undefined}
@@ -74,6 +77,12 @@ export function App({
         <TemplateScreen document={open} library={library} maker={maker} />
       ) : route.screen === 'pdf' && open ? (
         <PdfScreen document={open} maker={maker} compiler={compiler} />
+      ) : route.screen === 'about' ? (
+        <AboutScreen />
+      ) : route.screen === 'licenses' ? (
+        <LicensesScreen />
+      ) : route.screen === 'privacy' ? (
+        <PrivacyScreen />
       ) : (
         <ResumeList state={state} library={library} exchange={exchange} />
       )}

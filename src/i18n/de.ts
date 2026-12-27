@@ -1,9 +1,12 @@
 import type { CompilerErrorCode } from '../compiler/compiler'
+import type { Group } from '../features/licenses'
 import type { ExchangeErrorCode } from '../exchange/exchange'
 import type { ParseErrorCode } from '../core/parse'
 import type { StorageErrorCode } from '../storage/storage'
 import type { FieldName } from '../features/editor/form'
 import type { SectionId } from '../core/section-order'
+
+export type PrivacySection = { heading: string; paragraphs: string[] }
 
 const sections: Record<SectionId, string> = {
   profile: 'Persönliche Daten',
@@ -125,6 +128,54 @@ const exchangeErrors: Record<ExchangeErrorCode, string> = {
   failed: 'Versuche es noch einmal oder wähle einen anderen Ort.'
 }
 
+const licenseGroups: Record<Group, string> = {
+  app: 'Diese App',
+  templates: 'Vorlagen',
+  fonts: 'Schriften der Vorlagen',
+  compiler: 'LaTeX-Programm',
+  rust: 'Rust-Pakete',
+  tex: 'LaTeX-Pakete',
+  android: 'Android-Bibliotheken',
+  web: 'Oberfläche'
+}
+
+/** docs/privacy.de.md is made from this, see scripts/privacy.test.ts */
+const privacyText: PrivacySection[] = [
+  {
+    heading: 'Kurz gesagt',
+    paragraphs: [
+      'Alles, was du eingibst, bleibt auf deinem Gerät. Die App hat keinen Zugriff auf das Internet, kein Benutzerkonto, keine Werbung und keine Statistik. Wir bekommen keine Daten von dir.'
+    ]
+  },
+  {
+    heading: 'Was die App speichert',
+    paragraphs: [
+      'Deine Lebensläufe liegen im privaten Speicher der App. Andere Apps können sie dort nicht lesen.',
+      'Dazu kommen das zuletzt erstellte PDF, die zuletzt gesicherte oder geteilte Datei und der Bildschirm, der zuletzt offen war.',
+      'Die Sicherung von Android in die Cloud und die Übertragung auf ein neues Gerät sind für diese App ausgeschaltet.'
+    ]
+  },
+  {
+    heading: 'Wann Daten die App verlassen',
+    paragraphs: [
+      'Nur wenn du selbst eine Datei speicherst oder teilst. Du wählst den Ort oder die App. Was dort mit der Datei geschieht, zum Beispiel bei einem Cloud-Speicher oder einer E-Mail, bestimmt dieser Anbieter.',
+      'Links in der App und im PDF öffnen sich in deinem Browser. Dafür gelten die Regeln des Browsers und der Webseite.'
+    ]
+  },
+  {
+    heading: 'Berechtigungen',
+    paragraphs: [
+      'Die App braucht keine. Beim Importieren und Speichern bekommt sie nur Zugriff auf die eine Datei, die du auswählst.'
+    ]
+  },
+  {
+    heading: 'Daten löschen',
+    paragraphs: [
+      'Einen Lebenslauf löschst du in der Liste. Das zuletzt erstellte PDF und die zuletzt geteilte Datei bleiben, bis neue entstehen oder du in den Android-Einstellungen den Cache der App leerst. Mit der App löscht Android alle ihre Daten. Dateien, die du gespeichert oder geteilt hast, bleiben bestehen.'
+    ]
+  }
+]
+
 export const de = {
   /** for dates and numbers */
   locale: 'de',
@@ -245,6 +296,21 @@ export const de = {
   fileNotSaved: 'Die Datei konnte nicht gespeichert werden.',
   fileNotShared: 'Die Datei konnte nicht geteilt werden.',
   exchangeErrors,
+
+  about: 'Über die App',
+  version: (version: string) => `Version ${version}`,
+  aboutText:
+    'CVset macht aus deinen Angaben einen Lebenslauf als PDF, mit LaTeX und direkt auf deinem Gerät.',
+  freeSoftware:
+    'Die App ist freie Software unter der GNU General Public License, Version 3 oder neuer. Du darfst sie nutzen, verändern und weitergeben. Es gibt keine Garantie.',
+  sourceCode: 'Quellcode',
+  licenses: 'Lizenzen',
+  licensesText:
+    'Die App enthält Teile, die andere geschrieben haben. Danke dafür! Tippe auf einen Namen, um die Lizenz zu lesen. Die Texte sind so, wie die Autoren sie veröffentlicht haben, meist auf Englisch.',
+  licensesFailed: 'Die Lizenzen konnten nicht geladen werden.',
+  licenseGroups,
+  privacy: 'Datenschutz',
+  privacyText,
 
   template: 'Vorlage',
   templates: 'Vorlagen',

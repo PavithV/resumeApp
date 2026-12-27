@@ -194,7 +194,15 @@ function Pages({ compiler, pdf }: { compiler: Compiler; pdf: CompileResult }) {
       >
         {isLarge ? texts.shrink : texts.enlarge}
       </button>
-      <div className={isLarge ? 'pages large' : 'pages'}>
+      <div
+        className={isLarge ? 'pages large' : 'pages'}
+        // A keyboard can only move the large pages when they have the focus
+        {...(isLarge && {
+          tabIndex: 0,
+          role: 'region',
+          'aria-label': texts.pdf
+        })}
+      >
         {Array.from({ length: pdf.pages }, (_, page) => {
           const image = images[page]
           return image === null ? (

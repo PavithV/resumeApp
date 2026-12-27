@@ -201,6 +201,64 @@ export const en: Texts = {
     failed: 'Try again or choose another place.'
   },
 
+  about: 'About the app',
+  version: (version) => `Version ${version}`,
+  aboutText:
+    'CVset turns your details into a resume as a PDF, with LaTeX and right on your device.',
+  freeSoftware:
+    'The app is free software under the GNU General Public License, version 3 or later. You may use, change and pass it on. There is no warranty.',
+  sourceCode: 'Source code',
+  licenses: 'Licenses',
+  licensesText:
+    'The app contains parts that others have written. Thank you! Tap a name to read its license.',
+  licensesFailed: 'The licenses could not be loaded.',
+  licenseGroups: {
+    app: 'This app',
+    templates: 'Templates',
+    fonts: 'Fonts of the templates',
+    compiler: 'LaTeX program',
+    rust: 'Rust packages',
+    tex: 'LaTeX packages',
+    android: 'Android libraries',
+    web: 'User interface'
+  },
+  privacy: 'Privacy',
+  privacyText: [
+    {
+      heading: 'In short',
+      paragraphs: [
+        'Everything you enter stays on your device. The app has no access to the internet, no user account, no ads and no statistics. We do not receive any data from you.'
+      ]
+    },
+    {
+      heading: 'What the app stores',
+      paragraphs: [
+        'Your resumes are in the private storage of the app. Other apps cannot read them there.',
+        'It also keeps the last PDF, the last file you backed up or shared, and which screen was open last.',
+        'The cloud backup of Android and the transfer to a new device are switched off for this app.'
+      ]
+    },
+    {
+      heading: 'When data leaves the app',
+      paragraphs: [
+        'Only when you save or share a file yourself. You choose the place or the app. What happens to the file there, for example in a cloud storage or an email, is up to that provider.',
+        'Links in the app and in the PDF open in your browser. The rules of the browser and the website apply there.'
+      ]
+    },
+    {
+      heading: 'Permissions',
+      paragraphs: [
+        'The app needs none. When you import or save, it only gets access to the one file you choose.'
+      ]
+    },
+    {
+      heading: 'Deleting data',
+      paragraphs: [
+        'You delete a resume in the list. The last PDF and the last shared file stay until there are new ones or you clear the cache of the app in the Android settings. When you uninstall the app, Android deletes all its data. Files you have saved or shared remain.'
+      ]
+    }
+  ],
+
   template: 'Template',
   templates: 'Templates',
   templateImage: (name) => `Example of the template ${name}`,

@@ -1,0 +1,31 @@
+# The licenses are a file inside the app, which the browser tests cannot check
+appId: org.example.cvset
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'About the app'
+    timeout: 60000
+- tapOn: 'About the app'
+- extendedWaitUntil:
+    visible: 'Version .*'
+    timeout: 10000
+- takeScreenshot: 4-about
+- tapOn: 'Privacy'
+- extendedWaitUntil:
+    visible: 'In short'
+    timeout: 10000
+- takeScreenshot: 4-privacy
+- back
+- extendedWaitUntil:
+    visible: 'Version .*'
+    timeout: 10000
+- tapOn: 'Licenses'
+- extendedWaitUntil:
+    visible: 'CVset for Android.*'
+    timeout: 20000
+- tapOn: 'CVset for Android.*'
+- extendedWaitUntil:
+    visible: '.*GNU GENERAL PUBLIC LICENSE.*'
+    timeout: 10000
+- takeScreenshot: 4-licenses
