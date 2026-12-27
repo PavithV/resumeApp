@@ -1,0 +1,19 @@
+node_modules/
+dist/
+build/
+target/
+test-results/
+playwright-report/
+
+# Built by CI or scripts
+android/app/src/main/jniLibs/
+android/app/src/main/assets/
+
+# Never commit signing keys, secrets or real resumes
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+.env*
+private/
