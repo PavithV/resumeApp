@@ -1,0 +1,56 @@
+# scripts/emulator-test.sh has stored a resume with the title Demo and checks
+# the files afterwards. The dialogs belong to Android and look different in
+# every version.
+appId: org.example.cvset
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: 'Demo'
+    timeout: 60000
+- tapOn: 'Demo'
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000
+# Not scrollUntilVisible, see edit-resume.yaml. The buttons are the last ones.
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          start: '50%, 80%'
+          end: '50%, 20%'
+- tapOn: 'Share JSON'
+- extendedWaitUntil:
+    notVisible: 'Save JSON'
+    timeout: 20000
+- takeScreenshot: 3-share
+- back
+- extendedWaitUntil:
+    visible: 'Save JSON'
+    timeout: 20000
+
+- tapOn: 'Save JSON'
+- extendedWaitUntil:
+    visible: 'Save'
+    timeout: 20000
+- takeScreenshot: 3-save
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Saved: Demo.json'
+    timeout: 20000
+- takeScreenshot: 3-saved
+- tapOn: 'Back'
+
+- extendedWaitUntil:
+    visible: 'Import'
+    timeout: 10000
+- tapOn: 'Import'
+- extendedWaitUntil:
+    visible: 'Demo.json'
+    timeout: 20000
+- takeScreenshot: 3-open
+- tapOn: 'Demo.json'
+- extendedWaitUntil:
+    visible: 'Imported: Demo 2'
+    timeout: 20000
+- takeScreenshot: 3-imported

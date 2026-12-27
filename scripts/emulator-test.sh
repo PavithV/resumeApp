@@ -10,7 +10,7 @@ app=org.example.cvset
 scripts="$(realpath "$(dirname "$0")")"
 flows="$scripts/../maestro"
 failed=0
-mkdir -p "$out/screenshots" "$out/pdf" "$out/app"
+mkdir -p "$out/screenshots" "$out/pdf" "$out/app" "$out/exchange"
 out="$(realpath "$out")"
 
 step() {
@@ -53,6 +53,12 @@ collect_pdf() { # the last PDF of the app, under the name of a case
     mv "$out/app/resume.log" "$out/app/$1.log"
 }
 
+collect_export() { # what the user has saved in the folder for downloads
+  adb exec-out cat /sdcard/Download/Demo.json >"$out/exported.json" &&
+    pull "$out/exchange" files resumes &&
+    npx tsx "$scripts/check-export.ts" "$out/exported.json" "$out/exchange/resumes"
+}
+
 stored_resume() { # what maestro/edit-resume.yaml types has to be in the file
   adb shell "run-as $app sh -c 'cat files/resumes/*.json'" >"$out/edited-resume.json"
   grep -F '"basics":{"name":"Ada Example"}' "$out/edited-resume.json" &&
@@ -74,6 +80,10 @@ step "Create a PDF" maestro_flow create-pdf
 step "Collect the PDF" collect_pdf demo-t10
 step "Change the template" maestro_flow change-template
 step "Collect the new PDF" collect_pdf demo-t12
+
+step "Store a resume again" store_demo
+step "Export and import" maestro_flow exchange
+step "Check the exported and the imported resume" collect_export
 
 step "Edit a resume" maestro_flow edit-resume
 step "Check the stored resume" stored_resume
