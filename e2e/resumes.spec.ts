@@ -51,6 +51,20 @@ test('saves at once when the app goes to the background', async ({ page }) => {
   await expect(items(page)).toContainText('Unterwegs')
 })
 
+test('shows above the keyboard whether the input is saved', async ({
+  page
+}) => {
+  // What a small phone leaves free while the keyboard is open
+  await page.setViewportSize({ width: 320, height: 380 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Neuer Lebenslauf' }).click()
+  await page.getByLabel('Titel').fill('Klein')
+  await expect(page.getByLabel('Titel')).toBeInViewport()
+  await expect(page.getByText('Gespeichert', { exact: true })).toBeInViewport({
+    ratio: 1
+  })
+})
+
 test('duplicates a resume', async ({ page }) => {
   await page.goto('/')
   await create(page, 'Original')

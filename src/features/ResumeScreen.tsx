@@ -16,9 +16,13 @@ export function ResumeScreen({
 }) {
   return (
     <>
-      <button type="button" className="quiet" onClick={goBack}>
-        Zurück
-      </button>
+      {/* At the top, the keyboard would cover it below the fields */}
+      <div className="bar">
+        <button type="button" className="quiet" onClick={goBack}>
+          Zurück
+        </button>
+        <span>{saved ? 'Gespeichert' : 'Noch nicht gespeichert'}</span>
+      </div>
       <h1>Lebenslauf bearbeiten</h1>
       <label>
         Titel
@@ -45,7 +49,6 @@ export function ResumeScreen({
           <option value="en">Englisch</option>
         </select>
       </label>
-      <p className="hint">{saved ? 'Gespeichert' : 'Noch nicht gespeichert'}</p>
     </>
   )
 }

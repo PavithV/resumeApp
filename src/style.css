@@ -99,6 +99,13 @@ select {
   background: #fff;
 }
 
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #4b4b4b;
+}
+
 .hint {
   margin: 0.25rem 0 0;
   color: #4b4b4b;
