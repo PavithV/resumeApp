@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 4 sind abgeschlossen, als Nächstes folgt Schritt 5. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen, als Nächstes folgt Schritt 6. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
 
 ## 0. Das Wichtigste zuerst
 
@@ -189,7 +189,7 @@ Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52
 * **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
 * **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte der Compiler dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
 * **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, seit Schritt 4 höchstens die der letzten halben Sekunde.
-* **Noch ohne Oberfläche:** Meldungen, Zähler und die Sperre bei leerem Lebenslauf kommen mit dem Editor (Schritt 5), die Importmeldungen in Schritt 8.
+* **Oberfläche dazu:** Meldungen und Zähler gibt es seit Schritt 5. Die Sperre bei leerem Lebenslauf kommt mit Schritt 6, die Importmeldungen in Schritt 8.
 
 ### Ergebnis von Schritt 4
 
@@ -212,7 +212,6 @@ Am Compiler hat sich nichts geändert, die Unterschiede zu Schritt 3 liegen verm
 * **Eigene Dateien** prüft die App nur auf Typen, nicht auf Längen. Ein zu langer Text sperrt so niemanden aus seinem Lebenslauf aus.
 * **Zusätzlich gefunden und behoben:** Geleerte Felder kamen im PDF zurück, wenn die Datei zusätzlich `url` oder `city` enthielt. `normalizeResume` läuft jetzt nur noch beim Einlesen fremder Dateien.
 * **Tastatur:** Auf kleinen Bildschirmen verdeckte sie die Anzeige „Gespeichert“. Die Anzeige steht jetzt oben neben „Zurück“, ein Playwright-Test mit 320 × 380 Pixeln prüft das.
-* **Für Schritt 5:** Nach einem Neustart beginnt die App mit der Liste, der offene Bildschirm soll erhalten bleiben. Die Texte der Oberfläche stehen noch auf Deutsch direkt in den Bildschirmen.
 
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
@@ -234,7 +233,7 @@ Kern (TypeScript aus cvset): prüfen → sanitize → Vorlage → LaTeX-Text
 |---|---|
 | `src/core/` | Vorlagen, sanitize, Abschnittsreihenfolge und Typen aus cvset, mit Herkunft und Commit (`05790ca`) |
 | `src/storage/` | Lebensläufe verwalten und speichern |
-| `src/features/`, `src/i18n/` | Bildschirme und Texte (DE/EN, ab Schritt 5) |
+| `src/features/`, `src/i18n/` | Bildschirme und Texte (DE/EN) |
 | `android/` | App und Compiler-Plugin (Kotlin) |
 | `native/` | dünne Rust-Schicht um Tectonic, Build-Skripte |
 | `tex/` | Skript und Prüfsummenliste für das TeX-Paket |

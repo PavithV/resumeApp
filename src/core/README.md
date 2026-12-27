@@ -15,6 +15,9 @@ at commit `05790ca`, which is a fork of
   `clean.ts` and `sanitize.ts` treat the same ones. A template gets links ready to print.
 - `parse.ts` checks files before the app uses them. `normalizeResume` runs only there and
   not again in `sanitize`, where it filled in fields the user had cleared.
+- `check.ts` tells the editor what is blank, too long or cannot be printed.
+- `section-order.ts` can also add a section that a file left out. Unknown sections never
+  get there, `parse.ts` drops them.
 - `templates/characters.json` lists the characters in the fonts. After a font was
   changed: `npm run characters`.
 - LaTeX classes in `public/templates/` say in their header what was changed.

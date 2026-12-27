@@ -10,9 +10,10 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
-- Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen dazu gibt es in der Oberfläche noch nicht, sie kommen mit Schritt 5 und 8.
-- Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien. Ein Lebenslauf besteht in der Oberfläche bisher nur aus Titel und Sprache. Der Knopf „PDF erstellen“ nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`), bis Schritt 6 ihn ersetzt.
-- **Als Nächstes: Schritt 5** (Editor), siehe PLAN.md, Abschnitte 6, 7 und 11. Er erweitert `src/features/ResumeScreen.tsx`. Nach einem Neustart der Seite soll er auch den offenen Bildschirm wieder zeigen, bisher beginnt die App immer mit der Liste.
+- Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import kommen mit Schritt 8.
+- Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien.
+- Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm. Der Knopf „PDF erstellen“ in der Liste nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`).
+- **Als Nächstes: Schritt 6** (Vorlagenwahl und Vorschau), siehe PLAN.md, Abschnitte 5, 7 und 11. Er ersetzt `TestPdf.tsx` durch das PDF des offenen Lebenslaufs. `checkResume` (`src/core/check.ts`) sagt, was davor nötig ist: Bei `blank`, `tooLong` oder zu großer `length` bleibt der Knopf gesperrt, bei `unsupported` darf der Nutzer trotzdem weitermachen.
 
 ## Regeln des Nutzers
 
@@ -34,7 +35,9 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 
 - `src/core/`: Vorlagen, `sanitize` und Typen aus cvset. Weg einer Eingabe: `parse.ts` (`parseResume` für fremde Dateien, `readResume` für eigene) → `getTemplateData` → `sanitize` (`clean.ts` bereinigt und meldet nicht druckbare Zeichen, `escape.ts` maskiert) → Vorlage. `fields.ts` beschreibt jedes Feld. Ein neues Feld gehört zuerst dorthin, sonst kommt es nicht im PDF an.
 - `src/storage/`: `library.ts` hält alle Lebensläufe im Speicher und schreibt Änderungen selbst weg. Die Oberfläche ändert Lebensläufe nur über diese Klasse (`change`) und speichert nie selbst. `document.ts` beschreibt eine Datei (Titel, Sprache, Daten, `schemaVersion`, Lebenslauf). `storage.ts` ist die Schnittstelle zu den Dateien, `native.ts` ruft `StoragePlugin.kt` auf, `fake.ts` nimmt im Browser `localStorage`.
-- `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste funktioniert. Ein neuer Bildschirm oder Dialog gehört dort hinein.
+- `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste und der Neustart funktionieren. Ein neuer Bildschirm oder Dialog gehört dort hinein, jeder Teil der Adresse ist eine Stufe tiefer. Bildschirme öffnen nur mit `navigate`, sonst stimmt der Verlauf nicht.
+- `src/features/editor/`: `form.ts` listet die Eingaben pro Abschnitt, die Art des Felds kommt aus `fields.ts`. Ein neues Feld gehört in beide Dateien und in die Texte, ein Test und `tsc` melden, was fehlt. `edit.ts` ändert den Lebenslauf über Pfade wie `work.0.name`. Handy oder Tablet entscheidet nur `style.css`.
+- `src/i18n/`: alle Texte der Oberfläche, `de.ts` gibt die Form vor. Die Sprache kommt vom Gerät (Deutsch oder sonst Englisch) und ist unabhängig von der Sprache des PDFs. ESLint verbietet feste Texte in `.tsx`-Dateien.
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
@@ -67,7 +70,7 @@ npm run cases:compile -- native/target/release/cvset-tex build/tex/pack/bundle b
 npm run cases:check -- build/host
 ```
 
-**Android baut nur in der CI**, weil `dl.google.com` in der Cloud-Sitzung gesperrt ist. ktlint und detekt gibt es auf Maven Central, sie laufen auch lokal. CI-Ergebnisse über REST lesen, `gh run` geht nicht:
+**Android baut nur in der CI**, weil `dl.google.com` in der Cloud-Sitzung gesperrt ist. ktlint und detekt gibt es auf Maven Central (`ktlint-cli-…-all.jar`, `detekt-cli-…-all.jar`), sie laufen auch lokal. CI-Ergebnisse über REST lesen, `gh run` geht nicht:
 
 ```bash
 gh api 'repos/PavithV/resumeApp/actions/runs?per_page=3'
@@ -82,7 +85,9 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
 - `tsc` erkennt zu neue Browserfunktionen und CSS nicht. In Chrome 69 fehlen zum Beispiel `crypto.randomUUID`, `structuredClone`, `dateStyle` und `gap` in Flex-Layouts.
 - Auf kleinen Bildschirmen lässt die Tastatur nur etwa 320 × 380 Pixel frei. Was beim Tippen sichtbar sein muss, gehört nach oben.
-- Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity`.
+- Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity` mit `history.back()`. `WebView.goBack` wäre falsch: Chrome überspringt dabei Bildschirme, die ohne Berührung geöffnet wurden, zum Beispiel nach einem Neustart.
+- Die Emulatoren laufen auf Englisch, deshalb stehen in `maestro/` und `MainActivityTest.kt` englische Texte. Playwright läuft auf Deutsch, `e2e/language.spec.ts` auch auf Englisch.
+- `maxLength` nicht für Felder des Lebenslaufs verwenden: Es schneidet eingefügten Text stillschweigend ab. Der Editor zeigt stattdessen einen Zähler.
 - `normalizeResume` läuft nur beim Einlesen fremder Dateien. Ein zweites Mal würde es geleerte Felder wieder füllen.
 - Vite startet pro Projekt nur einmal. Läuft noch ein Dev-Server, scheitert Playwright mit „Found another Vite dev process“.
 - `||` bei Texten in `src/core` ist Absicht: Eine leere Überschrift soll den Standard bekommen.
