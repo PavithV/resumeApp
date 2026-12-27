@@ -30,9 +30,12 @@ function escapeValue(value: unknown): unknown {
   }
 
   if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, escapeValue(item)])
-    )
+    // Object.fromEntries is missing in the WebView of Android 9
+    const escaped: Record<string, unknown> = {}
+    for (const [key, item] of Object.entries(value)) {
+      escaped[key] = escapeValue(item)
+    }
+    return escaped
   }
 
   return value

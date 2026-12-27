@@ -1,0 +1,11 @@
+{
+  // Only what the oldest supported WebView knows (Chrome 69 on Android 9).
+  // Newer functions such as Object.fromEntries are compile errors here.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2018", "ES2019.Array", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["."],
+  "exclude": ["**/*.test.ts"]
+}
