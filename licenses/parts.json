@@ -1,0 +1,257 @@
+{
+  "app": [
+    {
+      "name": "CVset for Android",
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/PavithV/resumeApp",
+      "texts": ["LICENSE"]
+    },
+    {
+      "name": "CVset and resumake.io",
+      "license": "MIT",
+      "url": "https://github.com/saadq/resumake.io",
+      "texts": ["src/core/LICENSE-MIT"]
+    }
+  ],
+  "templates": [
+    {
+      "name": "1 Small Caps",
+      "license": "MIT",
+      "notice": "From resumake.io by Saad Quadri. The original author is not known.",
+      "texts": ["src/core/LICENSE-MIT"]
+    },
+    {
+      "name": "2 Awesome-CV",
+      "license": "LPPL-1.3c and CC-BY-SA-4.0",
+      "url": "https://github.com/posquit0/Awesome-CV",
+      "notice": "Copyright Claud D. Park. Changed for CVset.",
+      "texts": ["licenses/LPPL-1.3c.txt", "licenses/CC-BY-SA-4.0.txt"]
+    },
+    {
+      "name": "4 Deedy",
+      "license": "Apache-2.0",
+      "url": "https://github.com/deedydas/Deedy-Resume",
+      "notice": "Copyright Debarghya Das. Changed for CVset.",
+      "texts": ["public/templates/template4/LICENSE.txt"]
+    },
+    {
+      "name": "6 Centered Caps",
+      "license": "MIT",
+      "notice": "“Minimal Resume” by Ratul Saha. Changed for CVset.",
+      "texts": ["licenses/MIT.txt"]
+    },
+    {
+      "name": "7 moderncv",
+      "license": "LPPL-1.3c",
+      "url": "https://github.com/moderncv/moderncv",
+      "notice": "Copyright 2006-2013 Xavier Danaux. Changed for CVset.",
+      "texts": ["licenses/LPPL-1.3c.txt"]
+    },
+    {
+      "name": "8 McDowell CV",
+      "license": "MIT",
+      "notice": "Copyright (c) 2015 Daniil Belyakov. Changed for CVset.",
+      "texts": ["licenses/MIT.txt"]
+    },
+    {
+      "name": "3 Boxed Headings, 5 Hanging Headings, 9 Ruled Masthead",
+      "license": "GPL-3.0-or-later",
+      "notice": "Made for this app.",
+      "texts": ["LICENSE"]
+    },
+    {
+      "name": "10 Pro, 11 Harvard Classic, 12 Jake Technical",
+      "license": "MIT",
+      "url": "https://github.com/jsonresume/jsonresume.org",
+      "notice": "LaTeX adaptations of the JSON Resume themes with these names.",
+      "texts": ["src/core/LICENSE-JSON-RESUME"]
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Crimson Text",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template6/fonts/OFL-CrimsonText.txt"],
+      "files": "CrimsonText"
+    },
+    {
+      "name": "Font Awesome",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template2/fonts/OFL-FontAwesome.txt"],
+      "files": "FontAwesome"
+    },
+    {
+      "name": "Libre Baskerville",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template11/fonts/OFL.txt"],
+      "files": "LibreBaskerville"
+    },
+    {
+      "name": "Libre Franklin",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template12/fonts/OFL.txt"],
+      "files": "LibreFranklin"
+    },
+    {
+      "name": "Montserrat",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template6/fonts/OFL-Montserrat.txt"],
+      "files": "Montserrat"
+    },
+    {
+      "name": "Raleway",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template4/fonts/OFL.txt"],
+      "files": "Raleway"
+    },
+    {
+      "name": "Roboto",
+      "license": "Apache-2.0",
+      "texts": ["public/templates/template2/fonts/LICENSE-Roboto.txt"],
+      "files": "Roboto"
+    },
+    {
+      "name": "Source Sans Pro",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template2/fonts/OFL-SourceSansPro.txt"],
+      "files": "SourceSansPro"
+    },
+    {
+      "name": "Source Serif 4",
+      "license": "OFL-1.1",
+      "texts": ["public/templates/template10/fonts/OFL.md"],
+      "files": "SourceSerif4"
+    },
+    {
+      "name": "TeX Gyre Heros",
+      "license": "GUST Font License",
+      "texts": ["public/templates/template11/fonts/GUST-FONT-LICENSE.txt"],
+      "files": "texgyreheros"
+    }
+  ],
+  "compiler": [
+    {
+      "name": "XeTeX",
+      "license": "MIT",
+      "notice": "Copyright (c) 1994-2008 by SIL International\nCopyright (c) 2009, 2011 by Jonathan Kew\nCopyright (c) 2012-2015 by Khaled Hosny\nCopyright (c) 2012, 2013 by Jiang Jiang",
+      "texts": ["licenses/MIT.txt"]
+    },
+    {
+      "name": "SyncTeX",
+      "license": "MIT",
+      "notice": "Copyright (c) 2008-2017 Jérôme Laurens",
+      "texts": ["licenses/MIT.txt"]
+    },
+    {
+      "name": "TECkit",
+      "license": "LGPL-2.1-or-later",
+      "version": "2.5.4",
+      "notice": "Copyright (C) 2002-2016 SIL International",
+      "texts": ["licenses/TECkit.txt", "licenses/LGPL-2.1.txt"]
+    },
+    {
+      "name": "dvipdfmx",
+      "license": "GPL-2.0-or-later",
+      "notice": "Copyright (C) 2008-2019 by Jin-Hwan Cho, Matthias Franz, and Shunsaku Hirata, the dvipdfmx project team\nCopyright (C) 1998, 1999 by Mark A. Wicks\n\nUsed under version 3 of the license.",
+      "texts": ["LICENSE"]
+    },
+    {
+      "name": "HarfBuzz",
+      "license": "MIT-Modern-Variant",
+      "texts": ["cargo:tectonic_bridge_harfbuzz/harfbuzz/COPYING"]
+    },
+    {
+      "name": "ICU",
+      "license": "Unicode-3.0",
+      "version": "78.3",
+      "texts": ["licenses/ICU.txt"]
+    },
+    {
+      "name": "FreeType",
+      "license": "FTL",
+      "version": "2.14.3",
+      "texts": ["licenses/FreeType.txt"]
+    },
+    {
+      "name": "Graphite2",
+      "license": "LGPL-2.1-or-later",
+      "version": "1.3.15",
+      "texts": ["licenses/Graphite-COPYING.txt", "licenses/LGPL-2.1.txt"]
+    },
+    {
+      "name": "libpng",
+      "license": "libpng-2.0",
+      "version": "1.6.58",
+      "texts": ["licenses/libpng.txt"]
+    },
+    {
+      "name": "Fontconfig",
+      "license": "MIT-Modern-Variant",
+      "version": "2.17.1",
+      "texts": ["licenses/Fontconfig.txt"]
+    },
+    {
+      "name": "Expat",
+      "license": "MIT",
+      "version": "2.8.5",
+      "texts": ["licenses/Expat.txt"]
+    },
+    {
+      "name": "zlib",
+      "license": "Zlib",
+      "version": "1.3.2",
+      "texts": ["licenses/zlib.txt"]
+    },
+    {
+      "name": "libuuid",
+      "license": "BSD-3-Clause",
+      "version": "1.0.3",
+      "notice": "Copyright (C) 1996-2007 Theodore Ts'o",
+      "texts": ["licenses/libuuid.txt"]
+    },
+    {
+      "name": "libc++",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "texts": ["licenses/LLVM.txt"]
+    },
+    {
+      "name": "Rust standard library",
+      "license": "MIT OR Apache-2.0",
+      "texts": ["licenses/Rust.txt"]
+    }
+  ],
+  "android": [
+    {
+      "name": "AndroidX",
+      "license": "Apache-2.0",
+      "notice": "Copyright The Android Open Source Project",
+      "texts": ["licenses/Apache-2.0.txt"],
+      "maven": ["androidx."]
+    },
+    {
+      "name": "Kotlin",
+      "license": "Apache-2.0",
+      "notice": "Copyright JetBrains s.r.o. and Kotlin contributors",
+      "texts": ["licenses/Apache-2.0.txt"],
+      "maven": [
+        "org.jetbrains.kotlin:",
+        "org.jetbrains.kotlinx:",
+        "org.jetbrains:annotations:"
+      ]
+    },
+    {
+      "name": "Guava ListenableFuture",
+      "license": "Apache-2.0",
+      "notice": "Copyright The Guava Authors",
+      "texts": ["licenses/Apache-2.0.txt"],
+      "maven": ["com.google.guava:listenablefuture:"]
+    },
+    {
+      "name": "JSpecify",
+      "license": "Apache-2.0",
+      "notice": "Copyright The JSpecify Authors",
+      "texts": ["licenses/Apache-2.0.txt"],
+      "maven": ["org.jspecify:jspecify:"]
+    }
+  ]
+}

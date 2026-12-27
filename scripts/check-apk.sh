@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fails when an APK wants to use the internet or has native code that does not
-# work with 16 KB memory pages: scripts/check-apk.sh <apk>...
+# work with 16 KB memory pages, or when the licenses are missing: scripts/check-apk.sh <apk>...
 set -euo pipefail
 
 tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
@@ -13,6 +13,11 @@ for apk in "$@"; do
   echo "$permissions"
   if grep -q 'android.permission.INTERNET' <<<"$permissions"; then
     echo "The app must work without the INTERNET permission"
+    exit 1
+  fi
+
+  if ! unzip -p "$apk" assets/public/licenses.json | cmp - "$(dirname "$0")/../public/licenses.json"; then
+    echo "The licenses are missing or out of date"
     exit 1
   fi
 

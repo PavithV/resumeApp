@@ -1,0 +1,5 @@
+Computer Modern fonts, hyphen.tex and other files by Donald E. Knuth
+
+Unlimited copying and redistribution of these files are permitted as long as
+they are not modified. Modifications are permitted, but only if the resulting
+file is not named like the original.
