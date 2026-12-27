@@ -4,6 +4,7 @@ package org.example.cvset.compiler
 enum class ErrorCode {
     NOT_READY,
     BUSY,
+    CANCELLED,
     TIMEOUT,
     OUT_OF_SPACE,
     OUT_OF_MEMORY,

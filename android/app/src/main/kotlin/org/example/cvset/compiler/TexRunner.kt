@@ -25,6 +25,7 @@ class TexRunner(
         source: File,
         tex: TexFiles,
         pdf: File,
+        cancellation: Cancellation = Cancellation(),
     ): TexResult {
         val messages = File(pdf.path + ".messages")
         val log = File(pdf.parentFile, pdf.nameWithoutExtension + ".log")
@@ -34,7 +35,7 @@ class TexRunner(
                 listOf("--bundle", tex.bundle.path, "--formats", tex.formats.path) +
                 listOf("--log", log.path, "--time", now.toString())
 
-        val exit = execute(command, messages)
+        val exit = execute(command, messages, cancellation)
         val output = messages.readText()
         if (exit != 0) {
             throw CompilerException(errorCode(exit), "exit code $exit\n$output")
@@ -45,6 +46,7 @@ class TexRunner(
     private fun execute(
         command: List<String>,
         messages: File,
+        cancellation: Cancellation,
     ): Int {
         val process =
             try {
@@ -56,10 +58,15 @@ class TexRunner(
                 throw CompilerException(ErrorCode.NOT_READY, e.toString(), e)
             }
         try {
-            if (!process.waitFor(limitMillis, TimeUnit.MILLISECONDS)) {
-                throw CompilerException(ErrorCode.TIMEOUT, "stopped after $limitMillis ms")
-            }
-            return process.exitValue()
+            cancellation.watch(process)
+            val isFinished = process.waitFor(limitMillis, TimeUnit.MILLISECONDS)
+            val stopped =
+                when {
+                    cancellation.isRequested -> ErrorCode.CANCELLED
+                    !isFinished -> ErrorCode.TIMEOUT
+                    else -> return process.exitValue()
+                }
+            throw CompilerException(stopped, "stopped, the limit is $limitMillis ms")
         } finally {
             process.destroyForcibly()
         }

@@ -9,7 +9,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.File
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.measureTimedValue
 
 /** The native side of src/compiler/native.ts. */
@@ -20,6 +20,9 @@ class CompilerPlugin : Plugin() {
         TexRunner(File(context.applicationInfo.nativeLibraryDir, "libcvsettex.so"))
     }
 
+    private val pdf by lazy { File(context.cacheDir, "resume.pdf") }
+    private val pages by lazy { PdfPages(File(context.cacheDir, "pages")) }
+
     @PluginMethod
     fun prepare(call: PluginCall) =
         inBackground(call) {
@@ -28,15 +31,16 @@ class CompilerPlugin : Plugin() {
         }
 
     @PluginMethod
-    fun compile(call: PluginCall) =
-        inBackground(call) {
+    fun compile(call: PluginCall) {
+        val cancellation = Cancellation()
+        inBackground(call, cancellation) {
             val job = File(context.cacheDir, "job")
-            val pdf = File(context.cacheDir, "resume.pdf")
             val (result, time) =
                 measureTimedValue {
                     val source = writeJob(job, call)
-                    runner.run(source, installer.install(), pdf)
+                    runner.run(source, installer.install(), pdf, cancellation)
                 }
+            pages.clear()
             JSObject()
                 .put("path", pdf.path)
                 .put("pages", result.pages)
@@ -44,6 +48,25 @@ class CompilerPlugin : Plugin() {
                 .put("millis", time.inWholeMilliseconds)
                 .put("peakKb", result.peakKb)
         }
+    }
+
+    /** Capacitor calls the methods one after the other, so this never overtakes [compile]. */
+    @PluginMethod
+    fun cancel(call: PluginCall) {
+        current.get()?.request()
+        call.resolve()
+    }
+
+    /** Draws a page of the last PDF, the first one is 0. */
+    @PluginMethod
+    fun drawPage(call: PluginCall) {
+        worker.execute {
+            runCatching { pages.draw(pdf, requireNotNull(call.getInt("page")) { "no page" }) }
+                .fold({ call.resolve(JSObject().put("path", it.path)) }) { error ->
+                    call.reject(error.toString(), ErrorCode.CRASHED.id)
+                }
+        }
+    }
 
     /** Puts the document and its files into an empty folder. */
     private fun writeJob(
@@ -71,15 +94,16 @@ class CompilerPlugin : Plugin() {
     /** Only one job runs at a time, a second one is refused instead of queued. */
     private fun inBackground(
         call: PluginCall,
+        cancellation: Cancellation = Cancellation(),
         work: () -> JSObject,
     ) {
-        if (!busy.compareAndSet(false, true)) {
+        if (!current.compareAndSet(null, cancellation)) {
             call.reject("another job is running", ErrorCode.BUSY.id)
             return
         }
         worker.execute {
             val outcome = runCatching(work)
-            busy.set(false)
+            current.set(null)
             outcome.fold(call::resolve) { error ->
                 val code = (error as? CompilerException)?.code ?: ErrorCode.CRASHED
                 call.reject(error.message ?: error.toString(), code.id)
@@ -90,6 +114,8 @@ class CompilerPlugin : Plugin() {
     /** Shared, because a job goes on when Android replaces the activity and its plugins. */
     private companion object {
         val worker: ExecutorService = Executors.newSingleThreadExecutor()
-        val busy = AtomicBoolean()
+
+        /** The running job, null when there is none */
+        val current = AtomicReference<Cancellation>()
     }
 }

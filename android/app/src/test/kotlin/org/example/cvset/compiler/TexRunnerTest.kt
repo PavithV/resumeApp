@@ -7,6 +7,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import kotlin.concurrent.thread
 
 /** Shell scripts take the place of the real compiler. */
 class TexRunnerTest {
@@ -16,13 +17,14 @@ class TexRunnerTest {
     private fun run(
         script: String,
         limitMillis: Long = 10_000,
+        cancellation: Cancellation = Cancellation(),
     ): TexResult {
         val program = temporary.newFile("program")
         program.writeText("#!/bin/sh\n$script\n")
         program.setExecutable(true)
         val root = temporary.root
         return TexRunner(program, limitMillis)
-            .run(File(root, "main.tex"), TexFiles(root), File(root, "resume.pdf"))
+            .run(File(root, "main.tex"), TexFiles(root), File(root, "resume.pdf"), cancellation)
     }
 
     private fun failure(
@@ -73,6 +75,35 @@ class TexRunnerTest {
 
         assertEquals(ErrorCode.TIMEOUT, error.code)
         assertTrue(System.nanoTime() - start < 10_000_000_000)
+    }
+
+    @Test
+    fun `stops when the user cancels`() {
+        val cancellation = Cancellation()
+        val started = File(temporary.root, "started")
+        thread {
+            while (!started.exists()) Thread.sleep(10)
+            cancellation.request()
+        }
+        val start = System.nanoTime()
+        val error =
+            assertThrows(CompilerException::class.java) {
+                run("touch '$started'; exec sleep 30", cancellation = cancellation)
+            }
+
+        assertEquals(ErrorCode.CANCELLED, error.code)
+        assertTrue(System.nanoTime() - start < 10_000_000_000)
+    }
+
+    @Test
+    fun `does not go on when the user cancels before the start`() {
+        val cancellation = Cancellation().apply { request() }
+        val error =
+            assertThrows(CompilerException::class.java) {
+                run("exec sleep 30", cancellation = cancellation)
+            }
+
+        assertEquals(ErrorCode.CANCELLED, error.code)
     }
 
     @Test

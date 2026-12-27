@@ -1,5 +1,7 @@
 package org.example.cvset.compiler
 
+import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.os.Build
 import android.system.Os
 import android.system.OsConstants
@@ -8,12 +10,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import kotlin.concurrent.thread
 import kotlin.time.measureTimedValue
 
 /**
@@ -163,7 +167,49 @@ class CompilerOnDeviceTest {
         assertEquals(ErrorCode.TIMEOUT, error.code)
     }
 
+    @Test
+    fun stopsWhenTheUserCancels() {
+        val cancellation = Cancellation()
+        thread {
+            Thread.sleep(CANCEL_MILLIS)
+            cancellation.request()
+        }
+        val (error, time) =
+            measureTimedValue {
+                assertThrows(CompilerException::class.java) {
+                    val pdf = File(app.cacheDir, "cancelled.pdf")
+                    runner.run(document("\\loop\\iftrue\\repeat"), tex, pdf, cancellation)
+                }
+            }
+        assertEquals(ErrorCode.CANCELLED, error.code)
+        assertTrue("took $time", time.inWholeMilliseconds < TexRunner.LIMIT_MILLIS / 2)
+    }
+
+    @Test
+    fun drawsThePages() {
+        val pdf = File(app.cacheDir, "drawn.pdf")
+        runner.run(document("\\rule{5cm}{5cm}\\newpage x"), tex, pdf)
+        val folder = File(app.cacheDir, "drawn")
+        val pages = PdfPages(folder)
+
+        val images = List(2) { BitmapFactory.decodeFile(pages.draw(pdf, it).path) }
+        val dark =
+            images.map { image ->
+                val pixels = IntArray(image.width * image.height)
+                image.getPixels(pixels, 0, image.width, 0, 0, image.width, image.height)
+                assertEquals("the paper is not white", Color.WHITE, pixels.first())
+                pixels.count { it == Color.BLACK }.toFloat() / pixels.size
+            }
+        // The black square covers 4 % of the first page
+        assertTrue("$dark", dark[0] > 0.03f && dark[0] < 0.06f)
+        assertTrue("$dark", dark[1] < 0.01f)
+
+        pages.clear()
+        assertFalse(folder.exists())
+    }
+
     private companion object {
+        const val CANCEL_MILLIS = 1_500L
         const val RUNS = 50
         const val KB_PER_MB = 1024
     }
