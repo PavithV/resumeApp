@@ -1,3 +1,4 @@
+import type { UnsupportedCharacters } from './clean'
 import type { Labels } from './templates/language'
 
 export type Location = {
@@ -149,4 +150,5 @@ export type LaTeXOpts = {
 export type TemplateData = {
   texDoc: string
   opts: LaTeXOpts
+  unsupported: UnsupportedCharacters[]
 }

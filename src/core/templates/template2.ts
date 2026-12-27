@@ -1,9 +1,16 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
+import { splitLetters } from '../escape'
+import { FIT_SETUP } from './fit'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
+
+/** The first three letters have the accent color */
+function section(heading: string) {
+  const [start = '', rest = ''] = splitLetters(heading, 3)
+  return `\\cvsection{\\sectionstart{${start}}${rest}}`
+}
 
 const generator: Generator = {
   profileSection(basics) {
@@ -27,7 +34,7 @@ const generator: Generator = {
     const addressLine = location.address
       ? `{\\faMapMarker\\ ${location.address}}`
       : ''
-    const websiteLine = website ? `{\\faLink\\ ${link(website)}}` : ''
+    const websiteLine = website ? `{\\faLink\\ ${website}}` : ''
     const info = [emailLine, phoneLine, addressLine, websiteLine]
       .filter(Boolean)
       .join(' | ')
@@ -53,7 +60,7 @@ const generator: Generator = {
       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
       %     Education
       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      \\cvsection{${heading}}
+      ${section(heading)}
       \\begin{cventries}
       ${education.map((school) => {
         const { institution, location, area, studyType, score } = school
@@ -90,7 +97,7 @@ const generator: Generator = {
       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
       %     Experience
       %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-      \\cvsection{${heading}}
+      ${section(heading)}
       \\begin{cventries}
       ${work.map((job) => {
         const { name, position, location, highlights } = job
@@ -124,13 +131,15 @@ const generator: Generator = {
     }
 
     return source`
-      \\cvsection{${heading}}
+      ${section(heading)}
       \\vspace{1mm}
       {\\def\\arraystretch{1.15}
       \\begin{tabularx}{\\textwidth}{@{}l>{\\raggedright\\arraybackslash}X@{}}
       ${skills.map((skill) => {
         const { name, keywords = [] } = skill
-        const nameLine = name ? `\\skilltypestyle{${name}:}` : ''
+        const nameLine = name
+          ? `\\cvfit{0.4\\linewidth}{\\skilltypestyle{${name}:}}`
+          : ''
         // Without \\leavevmode, \\color in the style starts the cell on a new line
         const detailsLine = `\\leavevmode\\skillsetstyle{${keywords.join(
           ', '
@@ -148,12 +157,12 @@ const generator: Generator = {
     }
 
     return source`
-      \\cvsection{${heading}}
+      ${section(heading)}
       \\begin{cventries}
       ${projects.map((project) => {
         const { name, description, keywords = [], url } = project
         // A URL is too long for the narrow date column, so it goes below
-        const urlLine = url ? link(url) : ''
+        const urlLine = url || ''
 
         return stripIndent`
           \\cventry
@@ -176,7 +185,7 @@ const generator: Generator = {
     }
 
     return source`
-      \\cvsection{${heading}}
+      ${section(heading)}
       \\begin{cvhonors}
       ${awards.map((award) => {
         const { title, summary, date, awarder } = award
@@ -217,6 +226,7 @@ const generator: Generator = {
     %%% Themes: Awesome-CV
     \\documentclass[a4paper]{awesome-cv}
     ${languageSetup(language)}
+    ${FIT_SETUP}
     \\usepackage{tabularx}
     %%% Override a directory location for fonts(default: 'fonts/')
     \\fontdir[fonts/]

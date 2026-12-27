@@ -1,7 +1,6 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -12,7 +11,6 @@ const generator: Generator = {
     }
 
     const { name, email, phone = '', location = {}, website } = basics
-    const websiteLine = website ? link(website) : ''
 
     let addressLine = ''
     let contactsLine = ''
@@ -24,9 +22,9 @@ const generator: Generator = {
     }
 
     if (email && website) {
-      contactsLine = `\\contacts{${email} \\linebreak ${websiteLine}}`
+      contactsLine = `\\contacts{${email} \\linebreak ${website}}`
     } else if (email || website) {
-      contactsLine = `\\contacts{${email || websiteLine}}`
+      contactsLine = `\\contacts{${email || website}}`
     }
 
     return `
@@ -155,7 +153,7 @@ const generator: Generator = {
         }
 
         if (url) {
-          line += `(${link(url)}) `
+          line += `(${url}) `
         }
 
         if (description) {

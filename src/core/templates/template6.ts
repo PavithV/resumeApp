@@ -1,7 +1,6 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -12,9 +11,8 @@ const generator: Omit<Generator, 'resumeHeader'> = {
     }
 
     const { name = '', email, phone, location = {}, website } = basics
-    const websiteLine = website ? link(website) : ''
 
-    const info = [email, phone, location.address, websiteLine].filter(Boolean)
+    const info = [email, phone, location.address, website].filter(Boolean)
 
     return stripIndent`
       \\begin{center}
@@ -159,13 +157,12 @@ const generator: Omit<Generator, 'resumeHeader'> = {
           const descriptionWithNewline = description
             ? `${description}\\\\`
             : description
-          const urlLine = url ? link(url) : ''
 
           return stripIndent`
             \\project
               {${name}}
               {${keywords.join(', ')}}
-              {${urlLine}}
+              {${url}}
               {${descriptionWithNewline}}
           `
         })}

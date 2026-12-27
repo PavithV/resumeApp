@@ -1,7 +1,7 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
+import { FIT_SETUP } from './fit'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -13,7 +13,7 @@ const generator: Generator = {
 
     const { name, email, phone, location = {}, website } = profile
 
-    const info = [email, phone, location.address, website && link(website)]
+    const info = [email, phone, location.address, website]
       .filter(Boolean)
       .join(' | ')
 
@@ -168,7 +168,7 @@ const generator: Generator = {
       \\begin{tabularx}{\\linewidth}{ l >{\\raggedright\\arraybackslash}X }
       ${skills.map((skill) => {
         const { name = '', keywords = [] } = skill
-        return `\\descript{${name}} & {\\location{${keywords.join(', ')}}} \\\\`
+        return `\\cvfit{0.4\\linewidth}{\\descript{${name}}} & {\\leavevmode\\location{${keywords.join(', ')}}} \\\\`
       })}
       \\end{tabularx}
       \\sectionsep
@@ -204,7 +204,7 @@ const generator: Generator = {
         }
 
         if (url) {
-          line2 += `\\hfill \\location{${link(url)}}`
+          line2 += `\\hfill \\location{${url}}`
         }
 
         if (line2) {
@@ -310,6 +310,7 @@ function template4(values: FormValues, language: Language) {
     \\documentclass[a4paper]{deedy-resume-openfont}
     \\usepackage{tabularx}
     ${languageSetup(language)}
+    ${FIT_SETUP}
 
     \\begin{document}
     ${renderSections(generator, values, LABELS[language]).join('\n')}

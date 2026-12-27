@@ -10,6 +10,11 @@ at commit `05790ca`, which is a fork of
 - Every PDF is A4, and labels and hyphenation follow the language of the resume
   (`templates/language.ts`).
 - Templates 3, 5 and 9 are missing because of their licenses, see `PLAN.md`.
+- `sanitize` cleans the text before it escapes it and reports characters that the
+  template cannot print. `fields.ts` describes every field, so that `parse.ts`,
+  `clean.ts` and `sanitize.ts` treat the same ones. A template gets links ready to print.
+- `templates/characters.json` lists the characters in the fonts. After a font was
+  changed: `npm run characters`.
 - LaTeX classes in `public/templates/` say in their header what was changed.
 - Template 6 uses newer versions of its fonts: in the old Montserrat letters such as Ć
   and Ş were missing, in the old Crimson Text SemiBold the opening quote „ was invisible.

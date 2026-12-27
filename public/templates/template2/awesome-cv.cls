@@ -13,7 +13,8 @@
 % 2) It has been written in such a way that under most circumstances you
 % should not need to edit it.
 %
-% Changed for CVset in 2026: no comma after an award without a summary.
+% Changed for CVset in 2026: no comma after an award without a summary, and
+% \sectionstart colors the first letters of a section title.
 %
 % Class license:
 % LPPL v1.3c (http://www.latex-project.org/lppl)
@@ -230,7 +231,10 @@
 \newcommand*{\headersocialstyle}[1]{{\fontsize{6.8pt}{1em}\headerfont\color{text} #1}}
 \newcommand*{\headerquotestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\itshape\color{darktext} #1}}
 \newcommand*{\footerstyle}[1]{{\fontsize{8pt}{1em}\footerfont\scshape\color{lighttext} #1}}
-\newcommand*{\sectionstyle}[1]{{\fontsize{16pt}{1em}\bodyfont\bfseries\color{text}\@sectioncolor #1}}
+\newcommand*{\sectionstyle}[1]{{\fontsize{16pt}{1em}\bodyfont\bfseries\color{text}#1}}
+% The start of a section title in the accent color. \@sectioncolor took the first
+% three tokens instead, which failed for short titles and lost spaces.
+\newcommand*{\sectionstart}[1]{{\color{awesome}#1}}
 \newcommand*{\subsectionstyle}[1]{{\fontsize{12pt}{1em}\bodyfont\scshape\textcolor{text}{#1}}}
 
 % For elements of entry

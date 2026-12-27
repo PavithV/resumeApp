@@ -4,7 +4,6 @@ import getTemplateData, { TEMPLATE_IDS, TEMPLATE_NAMES } from '.'
 import { DEFAULT_SECTIONS, normalizeResume } from '../sanitize'
 import type { FormValues, Language } from '../types'
 import { dateRange, LABELS, type Labels } from './language'
-import { link } from './link'
 
 /** LaTeX comments never get into the PDF */
 const withoutComments = (texDoc: string) => texDoc.replace(/(?<!\\)%.*$/gm, '')
@@ -156,7 +155,8 @@ for (const id of TEMPLATE_IDS) {
       const { texDoc } = getTemplateData(values, language)
       const body = withoutComments(
         texDoc.slice(texDoc.indexOf('\\begin{document}'))
-      )
+        // Template 2 colors the first letters
+      ).replace(/\\sectionstart\{(\w+)\}/g, '$1')
       const found = (word: string) =>
         new RegExp(`(?<![\\\\\\w])${word}(?!\\w)`).test(body)
       assert.deepEqual(
@@ -188,15 +188,6 @@ test('an entry without an end date goes on until today', () => {
   assert.equal(dateRange({ endDate: '2021' }, LABELS.de), '2021')
   assert.equal(dateRange({}, LABELS.de), '')
   assert.equal(dateRange(dates, LABELS.de, ' | '), '2020 | 2021')
-})
-
-test('links wrap after a slash but not inside ://', () => {
-  const [target, text] = link('https://example.org/a/b').split('}{')
-  assert.equal(target, '\\href{https://example.org/a/b')
-  assert.ok(
-    text?.endsWith(' https://example.org/\\allowbreak{}a/\\allowbreak{}b}'),
-    text
-  )
 })
 
 test('JSON Resume url and city move into website and address once', () => {
@@ -234,6 +225,14 @@ test('resumes without basics or location stay as they are', () => {
   assert.equal(normalizeResume<Partial<FormValues>>({}).basics, undefined)
   const basics = { name: 'Ada', location: { countryCode: 'GB' } }
   assert.deepEqual(normalizeResume({ basics }).basics, basics)
+})
+
+test('keywords of templates 2 and 4 are level with their name', () => {
+  // \\color at the start of a table cell would begin a new line
+  for (const selectedTemplate of [2, 4]) {
+    const { texDoc } = getTemplateData({ ...resume, selectedTemplate }, 'de')
+    assert.match(texDoc, /& \{?\\leavevmode\\(skillsetstyle|location)\{/)
+  }
 })
 
 test('every template has a display name', () => {

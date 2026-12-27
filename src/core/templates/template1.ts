@@ -1,7 +1,7 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
+import { FIT_SETUP } from './fit'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -13,10 +13,9 @@ const generator: Generator = {
 
     const { name, email, phone, location, website } = basics
     const address = location?.address || ''
-    const websiteLine = website ? link(website) : ''
 
     const line1 = name ? `{\\Huge \\scshape ${name}\\par}` : ''
-    let line2 = [address, email, phone, websiteLine]
+    let line2 = [address, email, phone, website]
       .filter(Boolean)
       .join(' $\\cdot$ ')
 
@@ -156,7 +155,7 @@ const generator: Generator = {
       \\begin{tabularx}{\\linewidth}{ l >{\\raggedright\\arraybackslash}X @{} }
       ${skills.map((skill) => {
         const { name, keywords = [] } = skill
-        return `${name || labels.misc}: & ${keywords.join(', ')} \\\\`
+        return `\\cvfit{0.4\\linewidth}{${name || labels.misc}:} & ${keywords.join(', ')} \\\\`
       })}
       \\end{tabularx}
       \\vspace{2mm}
@@ -189,7 +188,7 @@ const generator: Generator = {
         }
 
         if (url) {
-          line1 += `\\hfill ${link(url)}`
+          line1 += `\\hfill ${url}`
         }
 
         if (line1) {
@@ -311,6 +310,7 @@ function template1(values: FormValues, language: Language) {
     \\documentclass[a4paper]{article}
     \\usepackage{tabularx}
     ${languageSetup(language)}
+    ${FIT_SETUP}
     \\textheight=10in
     \\pagestyle{empty}
     \\raggedright

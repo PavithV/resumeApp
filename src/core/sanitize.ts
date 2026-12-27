@@ -1,45 +1,12 @@
+import {
+  cleanResume,
+  type UnsupportedCharacters,
+  type UserInput
+} from './clean'
+import { escapeLink, escapeText, escapeVerbatim } from './escape'
+import { mapFields, RESUME_FIELDS, type FieldKind } from './fields'
+import { supports } from './templates/characters'
 import type { Basics, FormValues, Work } from './types'
-
-const LATEX_SPECIAL_CHARS: Record<string, string> = {
-  '\\': '\\textbackslash{}',
-  '&': '\\&',
-  '%': '\\%',
-  $: '\\$',
-  '#': '\\#',
-  _: '\\_',
-  '{': '\\{',
-  '}': '\\}',
-  '~': '\\textasciitilde{}',
-  '^': '\\textasciicircum{}'
-}
-
-function escapeLatex(text: string) {
-  return text.replace(
-    /[\\&%$#_{}~^]/g,
-    (char) => LATEX_SPECIAL_CHARS[char] ?? ''
-  )
-}
-
-function escapeValue(value: unknown): unknown {
-  if (typeof value === 'string') {
-    return escapeLatex(value)
-  }
-
-  if (Array.isArray(value)) {
-    return value.map(escapeValue)
-  }
-
-  if (value && typeof value === 'object') {
-    // Object.fromEntries is missing in the WebView of Android 9
-    const escaped: Record<string, unknown> = {}
-    for (const [key, item] of Object.entries(value)) {
-      escaped[key] = escapeValue(item)
-    }
-    return escaped
-  }
-
-  return value
-}
 
 export const DEFAULT_SECTIONS: FormValues['sections'] = [
   'profile',
@@ -94,21 +61,6 @@ export function normalizeResume<T extends Partial<FormValues>>(values: T): T {
   }
 }
 
-/**
- * Parses a stored or uploaded resume.
- * Returns null if the text is not a JSON object.
- */
-export function parseResume(text: string): FormValues | null {
-  try {
-    const value = JSON.parse(text) as FormValues | null
-    return value && typeof value === 'object' && !Array.isArray(value)
-      ? normalizeResume(value)
-      : null
-  } catch {
-    return null
-  }
-}
-
 function hasContent(value: unknown): boolean {
   if (Array.isArray(value)) {
     return value.some(hasContent)
@@ -146,25 +98,40 @@ function withoutBlankLists<
   }))
 }
 
-/**
- * Escapes all user-provided text so that it can be safely
- * inserted into a LaTeX document, and drops entries the user left blank.
- */
-export function sanitize(values: FormValues): FormValues {
-  const { headings, sections, selectedTemplate, ...resume } =
-    normalizeResume(values)
+const ESCAPE: Record<FieldKind, (text: string) => string> = {
+  line: escapeText,
+  text: escapeText,
+  address: escapeVerbatim,
+  link: escapeLink
+}
 
-  return {
-    ...(escapeValue({
-      ...resume,
-      education: nonBlank(resume.education),
-      work: withoutBlankLists(resume.work),
-      skills: withoutBlankLists(resume.skills),
-      projects: withoutBlankLists(resume.projects),
-      awards: nonBlank(resume.awards)
-    }) as FormValues),
-    headings: escapeValue(headings) as FormValues['headings'],
-    sections,
-    selectedTemplate
+/**
+ * Turns a resume into what the templates insert into a LaTeX document. It
+ * cleans and escapes all text the user entered and drops entries that are
+ * blank. Fields that no template knows are left out, so no text gets into a
+ * document without being escaped.
+ *
+ * unsupported lists what the fonts of the template cannot print.
+ */
+export function sanitize(values: FormValues): {
+  resume: FormValues
+  unsupported: UnsupportedCharacters[]
+} {
+  const { sections, selectedTemplate, ...entered } = normalizeResume(values)
+  const { resume, unsupported } = cleanResume(entered, (character, field) =>
+    supports(selectedTemplate, character, field)
+  )
+  const kept = {
+    ...resume,
+    education: nonBlank(resume.education),
+    work: withoutBlankLists(resume.work),
+    skills: withoutBlankLists(resume.skills),
+    projects: withoutBlankLists(resume.projects),
+    awards: nonBlank(resume.awards)
   }
+  const escaped = mapFields(kept, RESUME_FIELDS, (text, kind) =>
+    ESCAPE[kind](text)
+  ) as UserInput
+
+  return { resume: { ...escaped, sections, selectedTemplate }, unsupported }
 }

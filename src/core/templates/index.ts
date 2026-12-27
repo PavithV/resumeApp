@@ -150,14 +150,20 @@ export const TEMPLATE_NAMES: Record<number, string> = {
  * @param formData - The resume as the user entered it.
  * @param language - Language of the labels and of the hyphenation.
  *
- * @return The generated LaTeX document as well as its additional opts.
+ * @return The generated LaTeX document, its additional opts and the characters
+ * that the template cannot print and that are missing in the document.
  */
 export default function getTemplateData(
   formData: FormValues,
   language: Language
 ): TemplateData {
-  const data = sanitize(formData)
-  const { render, opts } = templates[data.selectedTemplate] ?? templates[10]
+  const { selectedTemplate } = formData
+  const template = templates[selectedTemplate] ? selectedTemplate : 10
+  const { render, opts } = templates[template] ?? templates[10]
+  const { resume, unsupported } = sanitize({
+    ...formData,
+    selectedTemplate: template
+  })
 
-  return { texDoc: render(data, language), opts }
+  return { texDoc: render(resume, language), opts, unsupported }
 }

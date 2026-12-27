@@ -1,7 +1,6 @@
 import { stripIndent } from 'common-tags'
 import { WHITESPACE } from './constants'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -93,6 +92,10 @@ function preamble(s: SingleColumnStyle, language: Language) {
     \\newcommand{\\cvcontacts}[1]{\\vspace{${s.contacts.gap}}{${
       s.contacts.font
     }${fontsize(s.contacts.size)}\\color{cvmuted}#1\\par}}
+    % Stays on one line if it fits
+    \\newsavebox{\\cvcontactbox}
+    \\newcommand{\\cvcontact}[1]{\\sbox{\\cvcontactbox}{#1}%
+      \\ifdim\\wd\\cvcontactbox>\\linewidth #1\\else\\mbox{#1}\\fi}
     \\newcommand{\\cvcontactsep}{\\hspace{${s.contacts.sep}}\\allowbreak}
 
     \\newcommand{\\cvsection}[1]{\\par\\addvspace{${
@@ -134,8 +137,10 @@ function preamble(s: SingleColumnStyle, language: Language) {
     \\newlength{\\cvlabelnatural}
     \\setlength{\\cvlabelwidth}{${s.rows.labelWidth}}
     % Widens the label column to the longest label, but not below its default
+    % and not so far that the keywords have no room
     \\newcommand{\\cvfitlabels}[1]{\\settowidth{\\cvlabelnatural}{\\bfseries #1}%
-      \\ifdim\\cvlabelnatural>\\cvlabelwidth\\setlength{\\cvlabelwidth}{\\cvlabelnatural}\\fi}
+      \\ifdim\\cvlabelnatural>\\cvlabelwidth\\setlength{\\cvlabelwidth}{\\cvlabelnatural}\\fi
+      \\ifdim\\cvlabelwidth>0.4\\linewidth\\setlength{\\cvlabelwidth}{0.4\\linewidth}\\fi}
     \\newcommand{\\cvrowsep}{\\par\\vspace{${s.rows.gap}}}
     \\newcommand{\\cvrow}[2]{\\par\\parbox[t]{\\cvlabelwidth}{\\raggedright\\bfseries\\leavevmode #1}%
       \\hspace{${s.rows.labelGap}}%
@@ -209,9 +214,9 @@ const generator: Omit<Generator, 'resumeHeader'> = {
     }
 
     const { name, email, phone, location = {}, website } = basics
-    const contacts = [location.address, email, phone, website && link(website)]
+    const contacts = [location.address, email, phone, website]
       .filter(Boolean)
-      .map((contact) => `\\mbox{${contact}}`)
+      .map((contact) => `\\cvcontact{${contact}}`)
 
     return [
       '\\begin{cvheader}',
@@ -297,7 +302,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
         renderEntry({
           title: project.name,
           date: dateRange(project, labels),
-          meta: [project.url && link(project.url)],
+          meta: [project.url],
           text: project.description,
           items: project.highlights,
           tags: project.keywords

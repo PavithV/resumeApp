@@ -1,7 +1,7 @@
 import { stripIndent, source } from 'common-tags'
 import { WHITESPACE } from './constants'
+import { FIT_SETUP } from './fit'
 import { languageSetup, dateRange, LABELS } from './language'
-import { link } from './link'
 import renderSections from './sections'
 import type { FormValues, Generator, Language } from '../types'
 
@@ -14,14 +14,17 @@ function italic(text?: string) {
 const generator: Generator = {
   profileSection(basics = {}) {
     const { name, email, phone, location = {}, website } = basics
+    // The name gets what the contacts leave
+    const contact = (text: string) =>
+      `\\cvfit[\\raggedleft]{0.6\\textwidth}{${text}}`
 
     return stripIndent`
     % Profile
     \\name{${name || ''}}{}
-    \\address{${location.address || ''}}
-    ${phone ? `\\phone[mobile]{${phone}}` : ''}
-    ${email ? `\\email{${email || ''}}` : ''}
-    ${website ? `\\homepage{${link(website)}}` : ''}
+    \\address{${contact(location.address || '')}}
+    ${phone ? `\\phone[mobile]{${contact(phone)}}` : ''}
+    ${email ? `\\email{${contact(email)}}` : ''}
+    ${website ? `\\homepage{${contact(website)}}` : ''}
   `
   },
 
@@ -127,7 +130,7 @@ const generator: Generator = {
         }
 
         if (url) {
-          detailsLine += link(url)
+          detailsLine += url
         }
 
         return stripIndent`
@@ -190,6 +193,7 @@ const generator: Generator = {
 
       \\documentclass[a4paper]{moderncv}        % possible options include font size ('10pt', '11pt' and '12pt'), paper size ('a4paper', 'letterpaper', 'a5paper', 'legalpaper', 'executivepaper' and 'landscape') and font family ('sans' and 'roman')
       ${languageSetup(language)}
+      ${FIT_SETUP}
       % moderncv themes
       \\moderncvstyle{classic}                             % style options are 'casual' (default), 'classic', 'oldstyle' and 'banking'
       \\moderncvcolor{blue}                               % color options 'blue' (default), 'orange', 'green', 'red', 'purple', 'grey' and 'black'

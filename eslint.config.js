@@ -36,5 +36,23 @@ export default defineConfig(
         { allowNumber: true }
       ]
     }
+  },
+  {
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['src/core/templates/index.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '/template\\d+$',
+              message:
+                'Templates do not escape text. Use getTemplateData, which calls sanitize first.'
+            }
+          ]
+        }
+      ]
+    }
   }
 )
