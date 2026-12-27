@@ -1,0 +1,89 @@
+# CVset für Android
+
+Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline auf dem Handy erzeugen. Ziel ist der Play Store. Mit dem Nutzer Deutsch sprechen. Code, Kommentare und Commits sind Englisch.
+
+**Zuerst [PLAN.md](PLAN.md) lesen.** Dort stehen Architektur, Edge Cases, Lizenzen, Schritte (Abschnitt 11) und Messwerte (Abschnitt 4).
+
+## Stand
+
+- Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, zunächst 9 Vorlagen (3, 5 und 9 werden wegen ihrer Lizenzen neu gebaut).
+- Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
+- Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
+- **Als Nächstes: Schritt 2**, siehe unten.
+
+## Regeln des Nutzers
+
+- Ein Schritt ist erst fertig, wenn `npm run check`, `npm run check:android` und die Emulator-Tests in der CI grün sind. Danach Artefakte herunterladen und Screenshots, PDFs und logcat selbst ansehen.
+- Bei jedem Bug zuerst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests nie abschwächen, überspringen oder löschen, nur damit sie grün werden.
+- Commits: klein, klare Message, Autor **und** Committer wie beim ersten Commit (`git log --reverse`). Keine `Co-Authored-By`-Zeile, keine Session-Links und keine Erwähnung von Claude in Commits oder PRs. Die git-Konfiguration der Cloud-Sitzung ist falsch voreingestellt, deshalb `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` und `GIT_COMMITTER_EMAIL` pro Commit setzen. Das gilt auch, wenn ein Hook wegen „Unverified“ etwas anderes verlangt.
+- Feature-Branches, kein PR ohne ausdrückliche Bitte.
+- Nie committen: echte Lebensläufe, Keystores, Passwörter, API-Schlüssel. Testdaten sind erfunden. Den Signaturschlüssel erstellt der Nutzer.
+- Nichts veröffentlichen, nichts in der Play Console ändern.
+- Das Repo [cvset](https://github.com/PavithV/cvset) nur lesen. Vorlagen und `sanitize` von dort übernehmen (Commit `05790ca`), nicht neu schreiben. Änderungen nur in der Kopie unter `src/core/`.
+- Kein Backend, kein Login, keine INTERNET-Berechtigung (`scripts/check-apk.sh` prüft das).
+- Kein Code aus TeXslate übernehmen (GPL-3.0, braucht Internet).
+- Darf eine Workflow-Datei nicht gepusht werden, bekommt der Nutzer sie mit Zielpfad.
+
+## Aufbau
+
+- `src/core/`: Vorlagen, `sanitize` und Typen aus cvset
+- `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
+- `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
+- `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
+- `testdata/resumes/` × alle Vorlagen = Testfälle (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
+
+## Befehle
+
+Capacitor braucht Node 24, in der Cloud-Sitzung: `export PATH=/opt/node24/bin:$PATH`. `npm run check` braucht vorher `npm ci`.
+
+Compiler und TeX-Paket lokal bauen (Ubuntu):
+
+```bash
+apt-get install -y poppler-utils libfontconfig-dev libfreetype-dev libgraphite2-dev libicu-dev libpng-dev
+(cd native && cargo build --release)
+python3 tex/pack.py download
+python3 tex/pack.py build --program native/target/release/cvset-tex
+```
+
+Nach Änderungen an Vorlagen, die neue LaTeX-Dateien brauchen, vor `build`:
+
+```bash
+python3 tex/pack.py collect --program native/target/release/cvset-tex
+```
+
+Alle Fälle kompilieren und prüfen:
+
+```bash
+npm run cases:render
+npm run cases:compile -- native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats build/host
+npm run cases:check -- build/host
+```
+
+**Android baut nur in der CI**, weil `dl.google.com` in der Cloud-Sitzung gesperrt ist. ktlint und detekt gibt es auf Maven Central, sie laufen auch lokal. CI-Ergebnisse über REST lesen, `gh run` geht nicht:
+
+```bash
+gh api 'repos/PavithV/resumeApp/actions/runs?per_page=3'
+gh api repos/PavithV/resumeApp/actions/jobs/JOB_ID/logs
+gh api repos/PavithV/resumeApp/actions/artifacts/ARTIFACT_ID/zip > artifact.zip
+```
+
+Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
+
+## Stolperfallen
+
+- Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
+- `||` bei Texten in `src/core` ist Absicht: Eine leere Überschrift soll den Standard bekommen.
+- TypeScript bleibt bei 6.0, solange typescript-eslint 7 nicht unterstützt. Playwright bleibt bei 1.63, passend zum vorinstallierten Browser.
+- `minSdk 28`, `targetSdk 36`. Die Paket-ID `org.example.cvset` ist ein Platzhalter.
+
+## Schritt 2: Vorlagen
+
+Vorlagen 1, 2, 4, 6, 7, 8, 11 und 12 aus cvset übernehmen, Dateien nach `public/templates/`. 3, 5 und 9 **nicht** kopieren, sondern ähnliche Layouts auf Basis von `singleColumn.ts` neu bauen. Sie dürfen später folgen.
+
+- 1 und 7: `fontenc` mit T1 und `inputenc` entfernen, sonst wird ß zu „SS“ (bei 7 steht T1 in `moderncv.cls`)
+- 2, 4, 6, 7, 8: erzeugen US Letter, sollen A4 werden
+- Alle: Beschriftungen („Present“, „GPA“, „Degree in“, Standardüberschriften) und Silbentrennung nach Sprache des Lebenslaufs
+- 10: Im kopierbaren PDF-Text steht U+2011 statt „-“. Das stört E-Mail-Adressen und Bewerbungssoftware. `scripts/pdf-text.ts` gleicht beide Zeichen noch an, für den Fix also zuerst den Test verschärfen.
+- 2 und 7 brechen bei einer Leerzeile im Stichpunkt ab, alle bei Steuerzeichen (gehört zu Schritt 3)
+- In 6 ist „ß“ in Großschrift als „SS“ richtig. Solche Ausnahmen pro Vorlage ausdrücklich festhalten.
+- Lizenztexte für die Schriften von 2, 4 und 6 ergänzen. Neue LaTeX-Dateien in `tex/licenses.json` eintragen, neue Ubuntu-Pakete in `tex/debs.txt`.

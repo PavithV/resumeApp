@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). In Umsetzung: Schritt 1.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 ist abgeschlossen, als Nächstes folgt Schritt 2.
 
 ## 0. Das Wichtigste zuerst
 
@@ -141,6 +141,7 @@ Oberfläche auf Deutsch und Englisch, Tablet-Layout und Lizenzseite sind Grundan
 | Text, Umlaute, A4, Schriften | ok | ok | ok | ok | offen |
 
 * Die Emulatoren laufen mit `x86_64`. Das `arm64`-Programm ist gebaut und geprüft, startet aber erst auf dem S10+ zum ersten Mal.
+* **Entscheidung:** Die Messung auf dem S10+ entfällt auf Wunsch des Nutzers, es bleibt bei Tectonic. Ob das `arm64`-Programm auf einem echten Gerät läuft und wie schnell, bleibt bis zum letzten Check in Schritt 11 offen.
 * Das am PC erzeugte Format läuft auf Android und wird mitgeliefert.
 * Die älteste WebView ist Chrome 69 (API 28). Sie ist das Build-Ziel, `tsc` lehnt im App-Code neuere JavaScript-Funktionen ab.
 * Maestro erkennt den Knopf in der WebView auf allen Versionen. UI Automator ist nicht nötig.
