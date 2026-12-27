@@ -3,10 +3,11 @@
 Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX direkt auf dem Handy
 erzeugen. Ohne Backend, ohne Login, ohne INTERNET-Berechtigung.
 
-Stand: Schritt 3 aus [PLAN.md](PLAN.md). Neun Vorlagen sind fertig, in A4 und auf
-Deutsch und Englisch, und Eingaben werden geprüft und bereinigt. Die App selbst hat
-noch einen einzigen Knopf, der aus einem erfundenen Lebenslauf und Vorlage 10 ein PDF
-macht und die Zeit misst.
+Stand: Schritt 4 aus [PLAN.md](PLAN.md). Neun Vorlagen sind fertig, in A4 und auf
+Deutsch und Englisch, und Eingaben werden geprüft und bereinigt. In der App lassen sich
+Lebensläufe anlegen, umbenennen, duplizieren und löschen, sie werden laufend auf dem
+Gerät gespeichert. Der Editor für den Inhalt fehlt noch. Ein Knopf zum Testen macht aus
+einem erfundenen Lebenslauf und Vorlage 10 ein PDF und misst die Zeit.
 
 ## Aufbau
 
@@ -14,9 +15,11 @@ macht und die Zeit misst.
 | ------------------------------- | ----------------------------------------------- |
 | `src/core/`                     | Vorlagen und `sanitize` aus cvset               |
 | `src/compiler/`                 | Schnittstelle zum Compiler und Ersatz für Tests |
+| `src/storage/`                  | Lebensläufe verwalten und speichern             |
+| `src/features/`                 | Bildschirme                                     |
 | `native/`                       | Compiler: ein kleines Rust-Programm um Tectonic |
 | `tex/`                          | Skript und Prüfsummen für die LaTeX-Dateien     |
-| `android/`                      | App und Kotlin-Plugin                           |
+| `android/`                      | App und Kotlin-Plugins                          |
 | `e2e/`, `maestro/`, `testdata/` | Tests und erfundene Lebensläufe                 |
 
 ## Befehle

@@ -11,7 +11,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
 - Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen dazu gibt es in der Oberfläche noch nicht, sie kommen mit Schritt 5 und 8.
-- **Als Nächstes: Schritt 4** (Lebensläufe verwalten), siehe PLAN.md, Abschnitte 6 und 11.
+- Schritt 4 ist umgesetzt, die Emulator-Tests in der CI stehen noch aus: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien. Ein Lebenslauf besteht in der Oberfläche bisher nur aus Titel und Sprache. Der Knopf „PDF erstellen“ nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`), bis Schritt 6 ihn ersetzt.
+- **Als Nächstes: Schritt 5** (Editor), siehe PLAN.md, Abschnitte 6, 7 und 11. Er erweitert `src/features/ResumeScreen.tsx`. Nach einem Neustart der Seite soll er auch den offenen Bildschirm wieder zeigen, bisher beginnt die App immer mit der Liste.
 
 ## Regeln des Nutzers
 
@@ -31,7 +32,9 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 
 ## Aufbau
 
-- `src/core/`: Vorlagen, `sanitize` und Typen aus cvset. Weg einer Eingabe: `parse.ts` (Typen, Längen) → `getTemplateData` → `sanitize` (`clean.ts` bereinigt und meldet nicht druckbare Zeichen, `escape.ts` maskiert) → Vorlage. `fields.ts` beschreibt jedes Feld. Ein neues Feld gehört zuerst dorthin, sonst kommt es nicht im PDF an.
+- `src/core/`: Vorlagen, `sanitize` und Typen aus cvset. Weg einer Eingabe: `parse.ts` (`parseResume` für fremde Dateien, `readResume` für eigene) → `getTemplateData` → `sanitize` (`clean.ts` bereinigt und meldet nicht druckbare Zeichen, `escape.ts` maskiert) → Vorlage. `fields.ts` beschreibt jedes Feld. Ein neues Feld gehört zuerst dorthin, sonst kommt es nicht im PDF an.
+- `src/storage/`: `library.ts` hält alle Lebensläufe im Speicher und schreibt Änderungen selbst weg. Die Oberfläche ändert Lebensläufe nur über diese Klasse (`change`) und speichert nie selbst. `document.ts` beschreibt eine Datei (Titel, Sprache, Daten, `schemaVersion`, Lebenslauf). `storage.ts` ist die Schnittstelle zu den Dateien, `native.ts` ruft `StoragePlugin.kt` auf, `fake.ts` nimmt im Browser `localStorage`.
+- `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste funktioniert. Ein neuer Bildschirm oder Dialog gehört dort hinein.
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
@@ -77,10 +80,14 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 ## Stolperfallen
 
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
+- `tsc` erkennt zu neue Browserfunktionen und CSS nicht. In Chrome 69 fehlen zum Beispiel `crypto.randomUUID`, `structuredClone`, `dateStyle` und `gap` in Flex-Layouts.
+- Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity`.
+- `normalizeResume` läuft nur beim Einlesen fremder Dateien. Ein zweites Mal würde es geleerte Felder wieder füllen.
+- Vite startet pro Projekt nur einmal. Läuft noch ein Dev-Server, scheitert Playwright mit „Found another Vite dev process“.
 - `||` bei Texten in `src/core` ist Absicht: Eine leere Überschrift soll den Standard bekommen.
 - TypeScript bleibt bei 6.0, solange typescript-eslint 7 nicht unterstützt. Playwright bleibt bei 1.63, passend zum vorinstallierten Browser.
 - `tex/src/widehyph.tex` nicht entfernen: Ohne dieses Trennmuster liest XeTeX bei seltenen Buchstaben fremden Speicher und stürzt manchmal ab. Prüfen: `scripts/check-hyphenation.sh native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats` (braucht valgrind).
-- Android kann den Prozess der WebView jederzeit beenden. `MainActivity` lädt die Seite dann neu, ihr Zustand ist weg. Eingaben deshalb laufend speichern.
+- Android kann den Prozess der WebView jederzeit beenden. `MainActivity` lädt die Seite dann neu, ihr Zustand ist weg. Eingaben deshalb nie nur in React halten, sondern sofort an `Library.change` geben.
 - `native/src/readable.rs` korrigiert den kopierbaren Text im fertigen PDF („-“ statt U+2011, „ff“ statt Ligatur). `\XeTeXgenerateactualtext` ist keine Alternative, es schreibt in Tectonic falsche Zeichen.
 - Wo eine Vorlage Buchstaben absichtlich ändert (Großschrift, Kapitälchen, SS statt ẞ), steht das pro Feld in `EXCEPTIONS` in `scripts/pdf-text.ts`. Alles andere muss genau wie eingegeben im PDF stehen.
 - Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.

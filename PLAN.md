@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 3 sind abgeschlossen, als Nächstes folgt Schritt 4. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 3 sind abgeschlossen, Schritt 4 ist umgesetzt, seine Emulator-Tests stehen noch aus. Danach folgt Schritt 5. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
 
 ## 0. Das Wichtigste zuerst
 
@@ -188,8 +188,20 @@ Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52
 * **Zusätzlich gefunden und behoben:** Beginnt ein Text mit `[` oder `*`, brachen mehrere Vorlagen ab. Überschriften mit weniger als drei Buchstaben („IT“) brachen Vorlage 2 ab. Sehr lange Wörter, Kontakte und Namen von Kenntnissen liefen aus der Seite. In Vorlage 4 standen Kenntnisse tiefer als ihr Name.
 * **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
 * **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte der Compiler dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
-* **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, das muss Schritt 4 und 5 mit laufendem Speichern abfangen.
+* **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, seit Schritt 4 höchstens die der letzten halben Sekunde.
 * **Noch ohne Oberfläche:** Meldungen, Zähler und die Sperre bei leerem Lebenslauf kommen mit dem Editor (Schritt 5), die Importmeldungen in Schritt 8.
+
+### Ergebnis von Schritt 4
+
+Stand 27.12.2026: umgesetzt, `npm run check` ist grün. Die Emulator-Tests in der CI stehen noch aus.
+
+* **Oberfläche:** Liste (zuletzt geändert zuerst), anlegen, umbenennen, Sprache des PDFs wählen, duplizieren, löschen mit Rückfrage. Die Zurück-Taste führt zur Liste und schließt den Dialog.
+* **Speichern:** Jede Änderung ist spätestens nach 0,5 s in der Datei, auch wenn jemand ohne Pause tippt, und sofort, wenn die App in den Hintergrund geht. Schlägt es fehl, bleibt die Eingabe erhalten, und die App nennt den Grund und bietet einen neuen Versuch an. Wird durch Löschen Platz frei, versucht sie es von selbst noch einmal.
+* **Neustart im Emulator:** Maestro beendet die App zweimal und findet danach alles wieder. Ein Instrumentierungstest schaltet die Zeitgeber der Seite ab und zeigt, dass allein der Wechsel in den Hintergrund speichert.
+* **Beschädigte Dateien** und Dateien einer neueren App-Version stehen als „Nicht lesbarer Lebenslauf“ in der Liste. Die App löscht sie nie von selbst. Lässt sich der Ordner nicht lesen, zeigt sie eine Meldung statt einer leeren Liste.
+* **Eigene Dateien** prüft die App nur auf Typen, nicht auf Längen. Ein zu langer Text sperrt so niemanden aus seinem Lebenslauf aus.
+* **Zusätzlich gefunden und behoben:** Geleerte Felder kamen im PDF zurück, wenn die Datei zusätzlich `url` oder `city` enthielt. `normalizeResume` läuft jetzt nur noch beim Einlesen fremder Dateien.
+* **Für Schritt 5:** Nach einem Neustart beginnt die App mit der Liste, der offene Bildschirm soll erhalten bleiben. Die Texte der Oberfläche stehen noch auf Deutsch direkt in den Bildschirmen.
 
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
@@ -210,7 +222,8 @@ Kern (TypeScript aus cvset): prüfen → sanitize → Vorlage → LaTeX-Text
 | Ordner | Inhalt |
 |---|---|
 | `src/core/` | Vorlagen, sanitize, Abschnittsreihenfolge und Typen aus cvset, mit Herkunft und Commit (`05790ca`) |
-| `src/features/`, `src/i18n/` | Bildschirme und Texte (DE/EN) |
+| `src/storage/` | Lebensläufe verwalten und speichern |
+| `src/features/`, `src/i18n/` | Bildschirme und Texte (DE/EN, ab Schritt 5) |
 | `android/` | App und Compiler-Plugin (Kotlin) |
 | `native/` | dünne Rust-Schicht um Tectonic, Build-Skripte |
 | `tex/` | Skript und Prüfsummenliste für das TeX-Paket |
@@ -238,9 +251,9 @@ Fehler kommen als feste Codes zurück: `not_ready`, `busy`, `cancelled`, `timeou
 ## 6. Datenmodell und Speicherung
 
 * **Grundlage:** Der Typ `FormValues` aus cvset, also JSON Resume plus `headings`, `sections` und `selectedTemplate`. So bleiben Dateien zwischen App und Web-App austauschbar.
-* **Hülle pro Lebenslauf:** interne ID, Titel, Sprache des Lebenslaufs, Erstell- und Änderungsdatum, Schemaversion. Die Sprache des PDFs ist unabhängig von der Sprache der Oberfläche.
+* **Hülle pro Lebenslauf:** Titel, Sprache des Lebenslaufs, Erstell- und Änderungsdatum, Schemaversion. Die interne ID ist der Dateiname. Die Sprache des PDFs ist unabhängig von der Sprache der Oberfläche.
 * **Speicherort:** Eine JSON-Datei pro Lebenslauf im privaten App-Speicher. Geschrieben wird erst in eine temporäre Datei, dann umbenannt. So bleibt bei einem Absturz die letzte gute Fassung erhalten. Eine Datenbank ist für diese Menge unnötig, und WebView-Speicher ist nicht verlässlich genug.
-* **Automatisch speichern:** kurz nach der letzten Eingabe und beim Wechsel in den Hintergrund.
+* **Automatisch speichern:** spätestens 0,5 s nach einer Eingabe und beim Wechsel in den Hintergrund.
 * **Import:** Systemdialog → Größe prüfen (höchstens 2 MB) → JSON lesen → gegen ein Schema prüfen → `normalizeResume` → **immer als neuen Lebenslauf** speichern. Unbekannte JSON-Resume-Felder bleiben erhalten und werden wieder exportiert. Die App nennt, was sie nicht im PDF zeigt.
 * **Export:** JSON Resume mit den CVset-Feldern, über Speicherdialog oder Teilen.
 * **sanitize** läuft nicht beim Speichern, sondern immer direkt vor dem Erzeugen des LaTeX-Texts. Kein Weg führt daran vorbei, ein Test sichert das ab.
