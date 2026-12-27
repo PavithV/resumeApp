@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import androidx.core.graphics.createBitmap
 import java.io.File
 
 /** Draws the pages of a PDF, so that the app can show them without a PDF viewer. */
@@ -33,7 +34,7 @@ class PdfPages(
 
     private fun toBitmap(page: PdfRenderer.Page): Bitmap {
         val height = WIDTH * page.height / page.width
-        val bitmap = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(WIDTH, height)
         // Without this the paper would be transparent
         bitmap.eraseColor(Color.WHITE)
         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
