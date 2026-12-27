@@ -1,4 +1,5 @@
 import template1 from './template1'
+import template2 from './template2'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -12,6 +13,34 @@ type Template = {
 
 const templates: Record<number, Template> & { 10: Template } = {
   1: { render: template1, opts: {} },
+  2: {
+    render: template2,
+    opts: {
+      inputs: [
+        '/templates/template2/awesome-cv.cls',
+        '/templates/template2/fontawesome.sty'
+      ],
+      fonts: [
+        '/templates/template2/fonts/FontAwesome.otf',
+        '/templates/template2/fonts/Roboto-Bold.ttf',
+        '/templates/template2/fonts/Roboto-BoldItalic.ttf',
+        '/templates/template2/fonts/Roboto-Italic.ttf',
+        '/templates/template2/fonts/Roboto-Medium.ttf',
+        '/templates/template2/fonts/Roboto-MediumItalic.ttf',
+        '/templates/template2/fonts/Roboto-Regular.ttf',
+        '/templates/template2/fonts/Roboto-Thin.ttf',
+        '/templates/template2/fonts/Roboto-ThinItalic.ttf',
+        '/templates/template2/fonts/SourceSansPro-Bold.otf',
+        '/templates/template2/fonts/SourceSansPro-BoldIt.otf',
+        '/templates/template2/fonts/SourceSansPro-It.otf',
+        '/templates/template2/fonts/SourceSansPro-Light.otf',
+        '/templates/template2/fonts/SourceSansPro-LightIt.otf',
+        '/templates/template2/fonts/SourceSansPro-Regular.otf',
+        '/templates/template2/fonts/SourceSansPro-Semibold.otf',
+        '/templates/template2/fonts/SourceSansPro-SemiboldIt.otf'
+      ]
+    }
+  },
   10: {
     render: template10,
     opts: {
@@ -51,6 +80,7 @@ export const TEMPLATE_IDS = Object.keys(templates).map(Number)
 // Known origins (document class or JSON Resume theme) where there is one; the rest describe the look
 export const TEMPLATE_NAMES: Record<number, string> = {
   1: 'Small Caps',
+  2: 'Awesome-CV',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'
