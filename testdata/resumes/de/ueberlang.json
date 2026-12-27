@@ -1,0 +1,68 @@
+{
+  "basics": {
+    "name": "Maximiliane-Charlotte Freifrau von Hohenfels-Lichtenberg-Sonnenschein",
+    "email": "maximiliane-charlotte.hohenfels-lichtenberg-sonnenschein@verwaltung.beispiel-universitaet.example.org",
+    "phone": "+49 (0) 30 0000000-0000 / +49 (0) 170 0000000-0000",
+    "website": "https://www.example.org/personen/maximiliane-charlotte-hohenfels?ansicht=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "location": {
+      "address": "Straße des einhundertfünfundzwanzigjährigen Stadtjubiläums 125a, Hinterhaus, 00000 Musterstadt am Beispielsee"
+    }
+  },
+  "education": [
+    {
+      "institution": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "location": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "studyType": "Master of Science",
+      "area": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "score": "1,0 mit Auszeichnung und besonderem Lob",
+      "startDate": "Wintersemester 2015/2016",
+      "endDate": "Sommersemester 2019"
+    }
+  ],
+  "work": [
+    {
+      "name": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "position": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "location": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "startDate": "September 2019",
+      "endDate": "voraussichtlich Dezember 2027",
+      "highlights": [
+        "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "Prüfsumme 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "keywords": [
+        "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "description": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "keywords": [
+        "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      ],
+      "url": "https://example.org/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "date": "September 2019",
+      "awarder": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
+      "summary": "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    }
+  ],
+  "headings": {
+    "work": "Berufliche und ehrenamtliche Erfahrungen im In- und Ausland"
+  },
+  "sections": ["profile", "education", "work", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

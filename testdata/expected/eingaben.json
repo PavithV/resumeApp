@@ -1,0 +1,71 @@
+{
+  "basics": {
+    "name": "Jörg Müller",
+    "email": "jo_rg--post@example.org",
+    "phone": "+49 (0) 30 1234--567",
+    "website": "example.org/~joerg/a--b?x=1&y=50%25#oben",
+    "location": {
+      "address": "Übersee, Straße 5"
+    }
+  },
+  "education": [
+    {
+      "institution": "*Hochschule Musterstadt",
+      "studyType": "B. Sc.",
+      "area": "Technik",
+      "startDate": "2015",
+      "endDate": "2019",
+      "score": "1,3"
+    }
+  ],
+  "work": [
+    {
+      "name": "Beispiel-Werk GmbH",
+      "position": "Entwickler",
+      "location": "[Köln]",
+      "startDate": "2020",
+      "endDate": "",
+      "highlights": [
+        "Erster Absatz\nZweiter Absatz\nDritter Absatz",
+        "Zeile eins und Zeile zwei",
+        "[Intern] mit Klammer",
+        "* mit Stern",
+        "cout << x >> y",
+        "Prüfwert 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Werkzeuge",
+      "keywords": ["Kotlin", "TeX"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Rechner",
+      "description": "Rechnet\nviel",
+      "keywords": ["C++"],
+      "url": "https://example.org/sehr/lange/adresse?kennung=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&sprache=deutsch_und_englisch"
+    },
+    {
+      "name": "Ohne Link",
+      "description": "[1] Adresse auf Anfrage",
+      "url": "auf Anfrage"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Preis",
+      "date": "2021",
+      "awarder": "Verein",
+      "summary": "[Für Fleiß\nund Mühe"
+    }
+  ],
+  "headings": {
+    "skills": "IT",
+    "awards": "#"
+  },
+  "sections": ["profile", "education", "work", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

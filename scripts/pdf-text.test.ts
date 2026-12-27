@@ -111,17 +111,36 @@ test('compares the links with the addresses in the resume', () => {
     ['Page  Type  URL', ...urls.map((u) => `   1  Annotation    ${u}`)].join(
       '\n'
     )
-  const good = [linked.basics.website, 'https://example.org/x_y']
+  const good = [
+    'https://example.org/x_y',
+    linked.basics.website,
+    'mailto:a@example.org'
+  ]
   expect(linkProblems(linked, output(...good))).toEqual([])
-  expect(linkProblems(linked, output(...good, 'mailto:a@example.org'))).toEqual(
-    []
-  )
-  expect(linkProblems(linked, output(good[0] ?? ''))).toEqual([
+  expect(linkProblems(linked, output(...good.slice(1)))).toEqual([
     'link is missing: https://example.org/x_y'
   ])
   expect(
     linkProblems(linked, output(...good, 'http://https://example.org/x_y'))
   ).toEqual(['unexpected link: http://https://example.org/x_y'])
+})
+
+test('expects a link only for addresses, with the scheme added', () => {
+  const linked = {
+    projects: [{ url: 'example.org/~a' }, { url: 'on request' }]
+  }
+  expect(linkProblems(linked, '')).toEqual([
+    'link is missing: https://example.org/~a'
+  ])
+})
+
+test('expects dashes and quotes in texts but not in addresses', () => {
+  const typed = [
+    { field: 'work.highlights', text: `1--2 'a'` },
+    { field: 'projects.url', text: `x--y'z` }
+  ]
+  expect(missingTexts(typed, `1–2 ’a’ x--y'z`, 10)).toEqual([])
+  expect(missingTexts(typed, `1--2 'a' x–y’z`, 10)).toEqual(typed)
 })
 
 test('reports words that leave the page', () => {

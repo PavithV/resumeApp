@@ -1,7 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { parseResume } from '../src/core/sanitize'
+import { parseResume } from '../src/core/parse'
+import { RESUME_FIELDS, isList, type Shape } from '../src/core/fields'
+import { DEFAULT_SECTIONS } from '../src/core/sanitize'
 import { TEMPLATE_IDS } from '../src/core/templates'
+import { supports } from '../src/core/templates/characters'
 import type { FormValues, Language } from '../src/core/types'
 
 export const ROOT = join(import.meta.dirname, '..')
@@ -13,25 +16,76 @@ export interface Case {
   template: number
   language: Language
   resume: FormValues
+  /**
+   * What the PDF has to contain, if that is not exactly what was entered. Null
+   * if only the LaTeX log matters.
+   */
+  expected: FormValues | null
+}
+
+function readResume(path: string): FormValues {
+  const parsed = parseResume(readFileSync(join(ROOT, path), 'utf8'))
+  if (!parsed.ok) {
+    throw new Error(`${path} is not a resume: ${parsed.code}`)
+  }
+  return parsed.resume
+}
+
+/** Every field with every character that the app allows there */
+function everyCharacter(template: number): Case {
+  const fill = (shape: Shape, path: string): unknown => {
+    if (isList(shape)) {
+      return [fill(shape[0], `${path}.0`)]
+    }
+    if (typeof shape !== 'string') {
+      return Object.fromEntries(
+        Object.entries(shape).map(([key, inner]) => [
+          key,
+          fill(inner, path ? `${path}.${key}` : key)
+        ])
+      )
+    }
+    const characters = Array.from({ length: 0xffff }, (_, code) =>
+      String.fromCharCode(code)
+    ).filter(
+      // The app turns some letters into others with the same look
+      (c) => c.trim() && c.normalize('NFC') === c && supports(template, c, path)
+    )
+    // In words, so that the lines can wrap
+    return characters.map((c, i) => (i % 8 ? c : ` ${c}`)).join('')
+  }
+  const resume = {
+    ...(fill(RESUME_FIELDS, '') as FormValues),
+    sections: DEFAULT_SECTIONS,
+    selectedTemplate: template
+  }
+  const name = `every-character-t${template}`
+  return { name, template, language: 'de', resume, expected: null }
 }
 
 /** Every invented resume with every template, one folder per language */
 export function allCases(): Case[] {
+  return [...resumeCases(), ...TEMPLATE_IDS.map(everyCharacter)]
+}
+
+function resumeCases(): Case[] {
   const languages: Language[] = ['de', 'en']
   return languages.flatMap((language) => {
-    const folder = join(ROOT, 'testdata/resumes', language)
-    return readdirSync(folder)
+    const folder = `testdata/resumes/${language}`
+    return readdirSync(join(ROOT, folder))
       .filter((file) => file.endsWith('.json'))
       .flatMap((file) => {
-        const resume = parseResume(readFileSync(join(folder, file), 'utf8'))
-        if (!resume) {
-          throw new Error(`${file} is not a resume`)
-        }
+        const resume = readResume(`${folder}/${file}`)
+        const cleaned = `testdata/expected/${file}`
+        const expected = existsSync(join(ROOT, cleaned))
+          ? readResume(cleaned)
+          : resume
         return TEMPLATE_IDS.map((template) => ({
           name: `${basename(file, '.json')}-t${template}`,
           template,
           language,
-          resume: { ...resume, selectedTemplate: template }
+          resume: { ...resume, selectedTemplate: template },
+          expected
         }))
       })
   })

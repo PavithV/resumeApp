@@ -2,6 +2,7 @@
  * Compares the text of a PDF with the resume it was made from. Line breaks
  * and spaces are ignored because they depend on the layout.
  */
+import { linkTarget } from '../src/core/link-target'
 import type { Labels } from '../src/core/templates/language'
 
 export interface FieldText {
@@ -49,6 +50,14 @@ const EXCEPTIONS: Record<number, Exceptions> = {
   11: { uppercase: ['headings'] },
   12: { uppercase: ['headings'] }
 }
+
+/** Addresses and numbers are printed as typed, see escapeVerbatim */
+const VERBATIM = [
+  'basics.email',
+  'basics.phone',
+  'basics.website',
+  'projects.url'
+]
 
 /** The same replacements TeX makes with Ligatures=TeX */
 function asTypeset(text: string): string {
@@ -150,7 +159,7 @@ export function missingTexts(
   const { uppercase, smallCaps, noCapitalSharpS } = EXCEPTIONS[template] ?? {}
   const actual = squeeze(pdfText)
   return texts.filter(({ field, text }) => {
-    let expected = squeeze(asTypeset(text))
+    let expected = squeeze(VERBATIM.includes(field) ? text : asTypeset(text))
     if (smallCaps?.includes(field)) {
       return !includes(ignoreCase(actual), ignoreCase(expected))
     }
@@ -174,20 +183,18 @@ export function linkProblems(
   { basics = {}, projects = [] }: Linked,
   pdfinfo: string
 ): string[] {
-  const expected = [basics.website, ...projects.map(({ url }) => url)].flatMap(
-    (url) => url || []
-  )
+  const typed = [basics.email, basics.website, ...projects.map((p) => p.url)]
+  const expected = typed.flatMap((text) => linkTarget(text ?? '') ?? [])
   // Columns: page, type, URL
   const actual = pdfinfo
     .split('\n')
     .flatMap((line) => /^\s*\d+\s+\S+\s+(.*\S)\s*$/.exec(line)?.[1] ?? [])
-  const allowed = [...expected, `mailto:${basics.email ?? ''}`]
   return [
     ...expected
       .filter((url) => !actual.includes(url))
       .map((url) => `link is missing: ${url}`),
     ...actual
-      .filter((url) => !allowed.includes(url))
+      .filter((url) => !expected.includes(url))
       .map((url) => `unexpected link: ${url}`)
   ]
 }

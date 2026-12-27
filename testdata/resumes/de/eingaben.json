@@ -1,0 +1,76 @@
+{
+  "basics": {
+    "name": "Jo\u0308rg\u200b Mu\u0308ller\u0007 \ud83d\ude80",
+    "email": "jo_rg--post@example.org",
+    "phone": "\u202a+49 (0)\u00a030 1234--567\u202c",
+    "website": "example.org/~joerg/a--b?x=1&y=50%25#oben",
+    "location": {
+      "address": "\u00dcbersee,\nStra\u00dfe 5"
+    }
+  },
+  "education": [
+    {
+      "institution": "*Hochschule Musterstadt",
+      "studyType": "B.\u202fSc.",
+      "area": "Technik",
+      "startDate": "2015",
+      "endDate": "2019",
+      "score": "1,3"
+    }
+  ],
+  "work": [
+    {
+      "name": "Beispiel\u2011Werk GmbH",
+      "position": "Entwickler",
+      "location": "[K\u00f6ln]",
+      "startDate": "2020",
+      "endDate": "",
+      "highlights": [
+        "Erster Absatz\n\nZweiter Absatz\r\n \r\n\r\nDritter Absatz\n\n",
+        "Zeile eins\nund Zeile zwei\u0000\u001b\u007f",
+        "[Intern] mit Klammer",
+        "* mit Stern",
+        "cout << x >> y",
+        "Pr\u00fcfwert 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Werkzeuge",
+      "keywords": [
+        "Kotlin \ud83d\udc69\u200d\ud83d\udcbb",
+        "\ud83c\udde9\ud83c\uddea",
+        "TeX",
+        "\u200b"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Rechner",
+      "description": "Rechnet\n\nviel",
+      "keywords": ["C++"],
+      "url": "https://example.org/sehr/lange/adresse?kennung=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&sprache=deutsch_und_englisch"
+    },
+    {
+      "name": "Ohne Link",
+      "description": "[1] Adresse auf Anfrage",
+      "url": "auf Anfrage"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Preis",
+      "date": "2021",
+      "awarder": "Verein",
+      "summary": "[F\u00fcr Flei\u00df\n\nund M\u00fche"
+    }
+  ],
+  "headings": {
+    "skills": "IT",
+    "awards": "#"
+  },
+  "sections": ["profile", "education", "work", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}
