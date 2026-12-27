@@ -1,6 +1,7 @@
 import template1 from './template1'
 import template2 from './template2'
 import template4 from './template4'
+import template6 from './template6'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -53,6 +54,24 @@ const templates: Record<number, Template> & { 10: Template } = {
       ]
     }
   },
+  6: {
+    render: template6,
+    opts: {
+      inputs: [
+        '/templates/template6/custom-command.tex',
+        '/templates/template6/minimal-resume-config.tex',
+        '/templates/template6/minimal-resume.sty'
+      ],
+      fonts: [
+        '/templates/template6/fonts/CrimsonText-Italic.ttf',
+        '/templates/template6/fonts/CrimsonText-Regular.ttf',
+        '/templates/template6/fonts/CrimsonText-SemiBold.ttf',
+        '/templates/template6/fonts/Montserrat-Bold.ttf',
+        '/templates/template6/fonts/Montserrat-Light.ttf',
+        '/templates/template6/fonts/Montserrat-Regular.ttf'
+      ]
+    }
+  },
   10: {
     render: template10,
     opts: {
@@ -94,6 +113,7 @@ export const TEMPLATE_NAMES: Record<number, string> = {
   1: 'Small Caps',
   2: 'Awesome-CV',
   4: 'Deedy',
+  6: 'Centered Caps',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'
