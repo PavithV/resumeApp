@@ -85,6 +85,9 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
 - `tsc` erkennt zu neue Browserfunktionen und CSS nicht. In Chrome 69 fehlen zum Beispiel `crypto.randomUUID`, `structuredClone`, `dateStyle` und `gap` in Flex-Layouts.
 - Auf kleinen Bildschirmen lässt die Tastatur nur etwa 320 × 380 Pixel frei. Was beim Tippen sichtbar sein muss, gehört nach oben.
+- Knöpfe bekommen beim Tippen keinen Fokus (`keepFocus` in `src/App.tsx`). Sonst schließt sich die Tastatur, und WebView 91 (API 31) scrollt einen halb sichtbaren Knopf mitten im Tipp weg, der Klick geht verloren. Deshalb auch keine anderen antippbaren Elemente als `button` verwenden, ohne sie dort einzutragen.
+- Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
+- Einen Fehler, der nur im Emulator auftritt, nicht am PC erraten: Auf einem eigenen `chore/`-Branch `console.log` einbauen, Capacitor schreibt es in `logcat.txt` der Artefakte.
 - Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity` mit `history.back()`. `WebView.goBack` wäre falsch: Chrome überspringt dabei Bildschirme, die ohne Berührung geöffnet wurden, zum Beispiel nach einem Neustart.
 - Die Emulatoren laufen auf Englisch, deshalb stehen in `maestro/` und `MainActivityTest.kt` englische Texte. Playwright läuft auf Deutsch, `e2e/language.spec.ts` auch auf Englisch.
 - `maxLength` nicht für Felder des Lebenslaufs verwenden: Es schneidet eingefügten Text stillschweigend ab. Der Editor zeigt stattdessen einen Zähler.
