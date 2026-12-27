@@ -1,5 +1,6 @@
 import template1 from './template1'
 import template2 from './template2'
+import template4 from './template4'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -38,6 +39,17 @@ const templates: Record<number, Template> & { 10: Template } = {
         '/templates/template2/fonts/SourceSansPro-Regular.otf',
         '/templates/template2/fonts/SourceSansPro-Semibold.otf',
         '/templates/template2/fonts/SourceSansPro-SemiboldIt.otf'
+      ]
+    }
+  },
+  4: {
+    render: template4,
+    opts: {
+      inputs: ['/templates/template4/deedy-resume-openfont.cls'],
+      fonts: [
+        '/templates/template4/fonts/Raleway-ExtraLight.otf',
+        '/templates/template4/fonts/Raleway-Medium.otf',
+        '/templates/template4/fonts/Raleway-Regular.otf'
       ]
     }
   },
@@ -81,6 +93,7 @@ export const TEMPLATE_IDS = Object.keys(templates).map(Number)
 export const TEMPLATE_NAMES: Record<number, string> = {
   1: 'Small Caps',
   2: 'Awesome-CV',
+  4: 'Deedy',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'
