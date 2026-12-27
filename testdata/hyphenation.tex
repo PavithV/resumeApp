@@ -1,0 +1,15 @@
+% Words with letters that no hyphenation pattern contains, see tex/src/widehyph.tex
+\documentclass{article}
+\usepackage[ngerman]{babel}
+\begin{document}
+\hsize=3cm \hbadness=10000 \hfuzz=\maxdimen \pretolerance=-1 \tracinglostchars=0
+\newcount\letter
+\def\words#1#2{\letter=#1\relax
+  \loop
+    \edef\high{\Uchar\letter}%
+    Schifffahrts\high gesellschaft Zwischen\high ziel Arbeit\high zeug
+  \ifnum\letter<#2\relax \advance\letter by 7 \repeat\par}
+\words{"0100}{"0580}% Latin, Greek, Cyrillic, Armenian
+\words{"1E00}{"1FFF}% Vietnamese, old Greek
+\words{"FF21}{"FF5A}% letters near the end of the 16-bit range
+\end{document}

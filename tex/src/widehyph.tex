@@ -1,0 +1,12 @@
+% One pattern with the letter U+FFFD.
+%
+% XeTeX looks up every letter of a word in the pattern table without checking
+% the end of the table. Behind it there is only room for the highest letter in
+% any pattern, so a word with a higher one, such as the Vietnamese U+1EA1, was
+% read from foreign memory. It crashes now and then. This pattern makes
+% room for every letter up to U+FFFD, and the fonts of the app have no higher
+% ones. scripts/check-hyphenation.sh tests it.
+\begingroup
+\lccode"FFFD="FFFD
+\patterns{^^^^fffd1^^^^fffd}
+\endgroup

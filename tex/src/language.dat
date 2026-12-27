@@ -7,3 +7,4 @@ german loadhyph-de-1901.tex
 ngerman loadhyph-de-1996.tex
 dumylang dumyhyph.tex
 nohyphenation zerohyph.tex
+widest widehyph.tex

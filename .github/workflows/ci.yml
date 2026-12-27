@@ -59,7 +59,7 @@ jobs:
           key: debs-${{ hashFiles('tex/debs.txt') }}
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq poppler-utils \
+          sudo apt-get install -y -qq poppler-utils valgrind \
             libfontconfig-dev libfreetype-dev libgraphite2-dev libicu-dev libpng-dev
       - name: Compiler checks
         working-directory: native
@@ -72,6 +72,10 @@ jobs:
         run: |
           python3 tex/pack.py download
           python3 tex/pack.py build --program native/target/release/cvset-tex
+      - name: Check the hyphenation table
+        run: |
+          scripts/check-hyphenation.sh native/target/release/cvset-tex \
+            build/tex/pack/bundle build/tex/pack/formats
       - name: Compile and check all cases
         run: |
           npm ci
