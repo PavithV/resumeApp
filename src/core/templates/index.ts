@@ -3,6 +3,7 @@ import template2 from './template2'
 import template4 from './template4'
 import template6 from './template6'
 import template7 from './template7'
+import template8 from './template8'
 import template10 from './template10'
 import template11 from './template11'
 import template12 from './template12'
@@ -88,6 +89,10 @@ const templates: Record<number, Template> & { 10: Template } = {
       ]
     }
   },
+  8: {
+    render: template8,
+    opts: { inputs: ['/templates/template8/mcdowellcv.cls'] }
+  },
   10: {
     render: template10,
     opts: {
@@ -131,6 +136,7 @@ export const TEMPLATE_NAMES: Record<number, string> = {
   4: 'Deedy',
   6: 'Centered Caps',
   7: 'moderncv',
+  8: 'McDowell CV',
   10: 'Pro',
   11: 'Harvard Classic',
   12: 'Jake Technical'

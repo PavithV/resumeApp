@@ -1,0 +1,270 @@
+import { stripIndent, source } from 'common-tags'
+import { WHITESPACE } from './constants'
+import { languageSetup, dateRange, LABELS } from './language'
+import { link } from './link'
+import renderSections from './sections'
+import type { FormValues, Generator, Language } from '../types'
+
+const generator: Generator = {
+  profileSection(basics) {
+    if (!basics) {
+      return ''
+    }
+
+    const { name, email, phone = '', location = {}, website } = basics
+    const websiteLine = website ? link(website) : ''
+
+    let addressLine = ''
+    let contactsLine = ''
+
+    if (location.address && phone) {
+      addressLine = `\\address{${location.address} \\linebreak ${phone}}`
+    } else if (location.address || phone) {
+      addressLine = `\\address{${location.address || phone}}`
+    }
+
+    if (email && website) {
+      contactsLine = `\\contacts{${email} \\linebreak ${websiteLine}}`
+    } else if (email || website) {
+      contactsLine = `\\contacts{${email || websiteLine}}`
+    }
+
+    return `
+      % Set applicant's personal data for header
+      \\name{${name || ''}}
+      ${addressLine}
+      ${contactsLine}
+    `
+  },
+
+  educationSection(education, heading, labels) {
+    if (!education) {
+      return ''
+    }
+
+    return source`
+      \\begin{cvsection}{${heading}}
+      ${education.map((school) => {
+        const {
+          institution,
+          studyType = '',
+          area = '',
+          score,
+          location
+        } = school
+
+        let degreeLine = ''
+
+        if (studyType && area) {
+          degreeLine = `${studyType} in ${area}.`
+        } else if (studyType || area) {
+          degreeLine = (studyType || area) + '.'
+        }
+
+        if (score) {
+          degreeLine += ` ${labels.grade}: ${score}`
+        }
+
+        return stripIndent`
+          \\begin{cvsubsection}{${location || ''}}{${institution || ''}}{${dateRange(
+            school,
+            labels,
+            ' | '
+          )}}
+            \\begin{itemize}
+              \\item ${degreeLine}
+            \\end{itemize}
+          \\end{cvsubsection}
+        `
+      })}
+      \\end{cvsection}
+    `
+  },
+
+  workSection(work, heading, labels) {
+    if (!work) {
+      return ''
+    }
+
+    return source`
+      \\begin{cvsection}{${heading}}
+      ${work.map((job) => {
+        const { name, position, location, highlights } = job
+
+        let highlightLines = ''
+
+        if (highlights) {
+          highlightLines = source`
+            \\begin{itemize}%
+              ${highlights.map((highlight) => `\\item ${highlight}`)}
+            \\end{itemize}
+            `
+        }
+
+        return stripIndent`
+          \\begin{cvsubsection}{${position || ''}}{${name || ''}}{${dateRange(
+            job,
+            labels,
+            ' -- '
+          )}}
+            ${location || ''}
+            ${highlightLines || ''}
+          \\end{cvsubsection}
+        `
+      })}
+      \\end{cvsection}
+    `
+  },
+
+  skillsSection(skills, heading) {
+    if (!skills) {
+      return ''
+    }
+
+    return source`
+      \\begin{cvsection}{${heading}}
+      \\begin{cvsubsection}{}{}{}
+      \\begin{itemize}
+      ${skills.map((skill) => {
+        const { name, keywords = [] } = skill
+        return `\\item ${name ? `${name}: ` : ''} ${keywords.join(', ') || ''}`
+      })}
+      \\end{itemize}
+      \\end{cvsubsection}
+      \\end{cvsection}
+    `
+  },
+
+  projectsSection(projects, heading) {
+    if (!projects) {
+      return ''
+    }
+
+    return source`
+      \\begin{cvsection}{${heading}}
+      \\begin{cvsubsection}{}{}{}
+      \\begin{itemize}
+      \\setlength\\itemsep{3pt}
+      ${projects.map((project) => {
+        const { name, description, keywords = [], url } = project
+
+        let line = ''
+
+        if (name) {
+          line += `\\textbf{${name}} `
+        }
+
+        if (url) {
+          line += `(${link(url)}) `
+        }
+
+        if (description) {
+          line += ` ${description}`
+        }
+
+        if (keywords.length) {
+          line += ` ${keywords.join(', ')}`
+        }
+
+        return `\\item ${line}`
+      })}
+      \\end{itemize}
+      \\end{cvsubsection}
+      \\end{cvsection}
+    `
+  },
+
+  awardsSection(awards, heading) {
+    if (!awards) {
+      return ''
+    }
+
+    return source`
+      \\begin{cvsection}{${heading}}
+      \\begin{cvsubsection}{}{}{}
+      \\begin{itemize}
+      \\setlength\\itemsep{3pt}
+      ${awards.map((award) => {
+        const { title, summary, date, awarder } = award
+
+        let line = ''
+
+        if (title) {
+          line += `\\textbf{${title}} `
+        }
+
+        if (awarder) {
+          line += `(${awarder}) `
+        }
+
+        if (summary) {
+          line += ` ${summary}`
+        }
+
+        if (date) {
+          line += ` ${date}`
+        }
+
+        return `\\item ${line}`
+      })}
+      \\end{itemize}
+      \\end{cvsubsection}
+      \\end{cvsection}
+    `
+  },
+
+  resumeHeader() {
+    return stripIndent`
+      %% The MIT License (MIT)
+      %%
+      %% Copyright (c) 2015 Daniil Belyakov
+      %%
+      %% Permission is hereby granted, free of charge, to any person obtaining a copy
+      %% of this software and associated documentation files (the "Software"), to deal
+      %% in the Software without restriction, including without limitation the rights
+      %% to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+      %% copies of the Software, and to permit persons to whom the Software is
+      %% furnished to do so, subject to the following conditions:
+      %%
+      %% The above copyright notice and this permission notice shall be included in all
+      %% copies or substantial portions of the Software.
+      %%
+      %% THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+      %% IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+      %% FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+      %% AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+      %% LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+      %% OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+      %% SOFTWARE.
+    `
+  }
+}
+
+function template8(values: FormValues, language: Language) {
+  // The profile goes into the preamble, not between the sections
+  const sections = renderSections(
+    { ...generator, profileSection: () => '' },
+    values,
+    LABELS[language]
+  )
+
+  return stripIndent`
+    ${generator.resumeHeader(language)}
+    % The font could be set to Windows-specific Calibri by using the 'calibri' option
+    \\documentclass[]{mcdowellcv}
+
+    ${languageSetup(language)}
+    \\usepackage[hidelinks]{hyperref}
+
+    ${generator.profileSection(values.basics)}
+
+    \\begin{document}
+      % Print the header
+      \\makeheader
+      ${sections.join('\n')}
+      ${WHITESPACE}
+    \\end{document}
+  `
+}
+
+export default template8
