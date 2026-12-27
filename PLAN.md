@@ -1,0 +1,355 @@
+# CVset für Android: Umsetzungsplan
+
+Stand: 27.12.2026. Es gibt noch keinen App-Code. Umgesetzt wird erst nach Freigabe.
+
+## 0. Das Wichtigste zuerst
+
+Ich habe die bekannten Punkte nicht nur nachgelesen. Beide Compiler habe ich auf einem Linux-Rechner gebaut und mit allen 12 Vorlagen und einem erfundenen Lebenslauf getestet. **Auf Android wurde noch nichts getestet.**
+
+| | LaTeX Mobile 0.1.0-alpha.2 (Wahl 1) | Tectonic 0.17.0 (Plan B) |
+|---|---|---|
+| Vorlagen kompiliert | **0 von 12** | **12 von 12** |
+| Mit zusätzlichen Umbauten | 4 von 12 (3, 5, 8, 11), dann ohne klickbare Links | nicht nötig |
+| Lizenz des fertigen Programms | überwiegend MIT und ähnlich | **enthält GPL-2.0-or-later-Code** |
+
+In beiden Tests waren die bekannten Korrekturen schon drin: T1 bei 1, 3, 5, 7 und 9 entfernt, dazu `px` und `expansion` bei 9. Mit Tectonic war der Text in 11 Vorlagen vollständig. Bei Vorlage 9 fehlen noch Umlaute (Abschnitt 1).
+
+Daraus folgen drei Entscheidungen, die ich von dir brauche:
+
+1. **Compiler:** Ich empfehle, direkt mit Tectonic zu starten. Das Kriterium für den Wechsel auf Plan B ist schon erfüllt (Abschnitt 4).
+2. **Lizenz der App:** Mit Tectonic muss die App unter der GPL stehen und ihr Quellcode offen sein. Ist das für dich ausgeschlossen, bleibt nur ein eigener Umbau von LaTeX Mobile.
+3. **Vorlagen 3, 5 und 9:** Ihre Lizenzen verbieten oder gefährden eine kommerzielle Nutzung. Ich empfehle, sie erst nach einem Neubau des Layouts auszuliefern (Abschnitt 9).
+
+## 1. Prüfung der bekannten Punkte
+
+Testaufbau: Ubuntu 24.04, TeX Live 2023, 4 Kerne. Alle Zeiten sind PC-Zeiten und sagen nichts über das Handy aus.
+
+| Aussage | Ergebnis |
+|---|---|
+| Alle 12 Vorlagen laufen am PC | Bestätigt, 0,6 bis 2 s pro PDF |
+| 2, 4, 6, 8, 10, 11, 12 nutzen XeLaTeX, 1, 3, 5, 7, 9 pdfLaTeX | Bestätigt |
+| ß wird unter XeLaTeX mit T1 zu „SS“ | Bestätigt bei 1, 3, 5 und 7, dazu fehlen je 6 Zeichen. Ohne die T1-Zeile stimmt der Text |
+| Vorlage 9: `px` und `expansion` | Bestätigt, **aber unvollständig**: Auch danach fehlen Umlaute und ß im Namen („Jrg Grmann-Wei“), weil dort die Schrift `OT1/phv` fest eingestellt ist. Lösung: TeX Gyre Heros, die Vorlage 11 schon mitbringt |
+| Eigenes Paket mit rund 7 MB | Bestätigt: 4,1 MB TeX-Dateien (263 Stück) plus 3,5 MB Vorlagendateien, komprimiert |
+| Die fertigen LaTeX-Mobile-Pakete reichen nicht | Bestätigt: Selbst in `full` fehlen u. a. hyperref, geometry, enumitem und microtype |
+| LaTeX Mobile ist keine Sandbox | Bestätigt, steht so in der README. Für Tectonic nehme ich dasselbe an |
+
+**Neu gefunden:**
+
+* **LaTeX Mobile** hat einen eigenen PDF-Erzeuger. Er bricht bei allem ab, was er nicht kennt: Links und Metadaten von hyperref, Schriften mit `Path=fonts/`, Schriftfarben (Vorlage 4), Glyphen ohne direkte Unicode-Zuordnung (10 und 12) und fast alle klassischen TeX-Schriften.
+* **Startzeit:** LaTeX braucht ein vorberechnetes „Format“ (33 MB, komprimiert 9,4 MB). LaTeX Mobile berechnet es bei **jedem** PDF neu. Tectonic kann es speichern: am PC 5 bis 7 s beim ersten Mal, danach 0,4 bis 2 s.
+* **Arbeitsspeicher:** Tectonic braucht am PC rund 200 MB, beim Erzeugen des Formats rund 240 MB.
+* **Papierformat:** Vorlagen 2 bis 9 erzeugen **US Letter statt A4**, auch in der Web-App.
+* **Fest eingebautes Englisch:** „Present“, „GPA“, „Degree in“ und die Standardüberschriften stehen direkt im Vorlagencode. Deutsche Texte werden außerdem nach englischen Regeln getrennt.
+* **Lücken in sanitize** (mit Tectonic getestet):
+  * Eine Leerzeile in einem Stichpunkt bricht Vorlage 2 und 7 ab.
+  * Steuerzeichen brechen alle 12 ab.
+  * JSON mit falschen Typen, z. B. Text statt Liste, löst einen JavaScript-Fehler aus.
+  * Emojis und nicht unterstützte Schriften verschwinden ohne Meldung.
+* **TeXslate** steht unter GPL-3.0 und braucht die INTERNET-Berechtigung. Ich übernehme daraus keinen Code.
+
+## 2. Stack
+
+| | Capacitor + React + Kotlin-Plugin | React Native | Reines Kotlin (Compose) |
+|---|---|---|---|
+| Vorlagen und sanitize wiederverwenden | direkt | direkt | nur neu geschrieben oder über eine JS-Engine |
+| React-Wissen und Formularlogik aus cvset | weitgehend | teilweise, neue UI-Bausteine | nein |
+| Playwright-Tests der Oberfläche | ja | nur über Umwege | nein |
+| Anbindung des Compilers | kleines Plugin | natives Modul, ähnlich | am einfachsten |
+| Natives Gefühl | gut, mit Sorgfalt | sehr gut | am besten |
+| Größtes Risiko | alte WebViews | häufige Framework-Updates | zweite Codebasis neben cvset |
+
+**Empfehlung: Capacitor** mit React, Vite und TypeScript strict. Entscheidend sind die wiederverwendbaren Vorlagen und die schnellen Playwright-Tests. Die Rechenarbeit liegt ohnehin im nativen Compiler. Oberfläche, Schriften und Vorlagen liegen in der App, es wird keine Webseite geladen.
+
+* **Versionen:** Capacitor 9.x, `minSdk 28`, `targetSdk 36`. Gebaut wird für `arm64-v8a` und `x86_64`. 32-Bit-Geräte bleiben im MVP außen vor.
+* **Alte WebViews:** Emulator-Images für API 28 bringen vermutlich eine sehr alte WebView mit. Schritt 1 liest die Version aus und legt daraus das Build-Ziel von Vite und eine Mindestversion mit klarer Meldung fest.
+
+**INTERNET-Berechtigung:** Laut Quellcode liefert Capacitor die App-Dateien innerhalb der App aus, ohne Netzwerkverbindung. Die Vorlage von Capacitor trägt die Berechtigung trotzdem ein. Wir entfernen sie im Release-Manifest. Schritt 1 belegt im Emulator, dass die App so läuft. Danach prüft die CI bei jedem Build, dass sie nicht zurückkommt.
+
+## 3. Recherche und MVP
+
+Die Angaben zu den Apps stammen aus Suchauszügen, weil der Play Store hier gesperrt ist. Aufwand (S/M/L) und Nutzen sind meine Einschätzung.
+
+Untersucht wurden 13 Apps, darunter [Intelligent CV](https://play.google.com/store/apps/details?id=icv.resume.curriculumvitae) (50 Mio.+), [mpapps](https://play.google.com/store/apps/details?id=com.mpapps.cvapp) (5 Mio.+), [23apps](https://play.google.com/store/apps/details?id=com.documentfactory.resume) (5 Mio.+), [Desygner](https://play.google.com/store/apps/details?id=com.desygner.resumes), [Gulooloo](https://play.google.com/store/apps/details?id=resumebuilder.cvmaker.resumemaker.resumetemplate), [Trusted PDF Tools](https://play.google.com/store/apps/details?id=com.resume.builder.cv.maker.create.resume), [Kickresume](https://play.google.com/store/apps/details?id=com.kickresume), [ResumeIT](https://play.google.com/store/apps/details?id=com.pixsterstudio.resumebuilder), [wikit](https://play.google.com/store/apps/details?id=nl.wikit.cvmaken) und [Lebenslauf pro](https://play.google.com/store/apps/details?id=app.lebenslauf.cv).
+
+**Häufigste Beschwerden:** Bezahlschranke erst beim Download, Abos mit schwerer Kündigung, Wasserzeichen, Werbung, gesperrte Vorlagen, Datenverlust nach Deinstallation.
+
+| Feature | Welche Apps | Aufwand | Nutzen |
+|---|---|---|---|
+| PDF ohne Wasserzeichen | Desygner, mpapps. Bei 23apps und wikit kostenpflichtig | S, sobald der Compiler läuft | hoch |
+| Speichern und Teilen | fast alle | S | hoch |
+| Vorlage wechseln ohne Neueingabe | alle mit Vorlagen | S bis M | hoch |
+| Offline, ohne Login | Intelligent CV, Trusted PDF Tools | L (Compiler) | hoch |
+| Mehrere Lebensläufe | nur bei kleineren Apps belegt | M | hoch |
+| Import und Export der Daten | mpapps (Drive), ResumeIT (PDF/DOCX) | S bis M | hoch |
+| PDF-Vorschau auf Knopfdruck | – | M | hoch |
+| Live-Vorschau beim Tippen | Gulooloo | L | mittel |
+| Abschnitte umsortieren | Intelligent CV, mpapps | S, Logik kommt aus cvset | mittel bis hoch |
+| Deutsch und Englisch | mpapps (40+ Sprachen) | S bis M | hoch |
+| Foto | Intelligent CV, mpapps | M bis L | mittel, in Deutschland eher hoch |
+| Farben und Schriften | Intelligent CV, mpapps | M | mittel |
+| Anschreiben | Intelligent CV, 23apps, Kickresume, ResumeIT, Lebenslauf pro | M bis L | mittel bis hoch |
+| Zeugnisse anhängen | Lebenslauf pro | M | mittel |
+| KI-Texte | mpapps, Kickresume, ResumeIT | L | mittel, widerspricht „keine Daten verlassen das Gerät“ |
+| ATS-Check | Kickresume | L | niedrig bis mittel |
+| LinkedIn-Import | Kickresume | L | niedrig bis mittel |
+| Cloud-Sync | mpapps | L | niedrig |
+
+### MVP: 5 Funktionen
+
+1. **Lebensläufe bearbeiten und verwalten:** anlegen, duplizieren, löschen, Abschnitte umsortieren. Grund: eine Fassung pro Bewerbung.
+2. **Vorlage wählen und wechseln** ohne neue Eingabe. Grund: Gesperrte Vorlagen sind eine häufige Beschwerde.
+3. **PDF offline auf dem Gerät erzeugen und ansehen.** Grund: Das ist der Kern der App und ihr Unterschied zur Konkurrenz.
+4. **PDF speichern und teilen**, ohne Wasserzeichen, Werbung oder Login. Grund: Hier setzen die häufigsten Beschwerden an.
+5. **JSON importieren und exportieren.** Grund: Schutz vor Datenverlust ohne Cloud und Austausch mit der Web-App.
+
+Oberfläche auf Deutsch und Englisch, Tablet-Layout und Lizenzseite sind Grundanforderungen und zählen nicht als eigene Funktion.
+
+**Später:** Foto (zuerst), Farben und Schriften, Anschreiben, Zeugnisse anhängen, Sprachen, Zertifikate und Ehrenamt als eigene Abschnitte, Live-Vorschau auf Tablets. **Nicht geplant:** KI, LinkedIn-Import, Cloud, ATS-Punktzahl.
+
+## 4. Compiler und Wechselkriterien
+
+### Empfehlung
+
+**Tectonic direkt einbinden.** LaTeX Mobile würde ich nur als MIT-Vorlage für die Android-Build-Skripte nutzen. Diese setzen auch schon die 16-KB-Ausrichtung.
+
+**Kriterium für LaTeX Mobile → Plan B:** Eine Vorlage braucht Änderungen am PDF-Erzeuger von LaTeX Mobile. Das trifft schon wegen der Links auf alle 12 zu, das Kriterium ist also **erfüllt**.
+
+**Falls du die GPL ausschließt**, wird aus LaTeX Mobile ein eigener Fork. Nötig wären: Links und PDF-Metadaten, Schriftpfade, Schriftfarben, Glyphen ohne Unicode-Zuordnung, ein gespeichertes Format und Ersatz für die klassischen Schriften in Vorlage 5, 7 und 9. Der Aufwand ist groß, und die Pflege bliebe dauerhaft bei uns.
+
+### Prüfung nach Schritt 1
+
+| Messwert | Weiter mit Tectonic | Wechsel prüfen |
+|---|---|---|
+| Android-Build in GitHub Actions | läuft für beide Architekturen | nach 10 ernsthaften Build-Versuchen keine lauffähige Bibliothek |
+| PDF im Emulator auf API 28, 31, 36 | Vorlage 10 korrekt, Text vollständig | auf einer Version nicht lösbar |
+| Zeit pro PDF auf dem S10+ (Format vorhanden) | bis 5 s gut, bis 10 s mit Fortschrittsanzeige vertretbar | über 10 s |
+| Erster Start auf dem S10+ | bis 30 s, einmalig | über 60 s, und ein mitgeliefertes Format hilft nicht |
+| Spitzenspeicher des Compiler-Prozesses | bis 400 MB | über 600 MB |
+| Stabilität | 50 PDFs nacheinander ohne Absturz | wiederholte Abstürze ohne Lösung |
+| 16-KB-Seiten | alle nativen Bibliotheken bestehen | nicht lösbar |
+
+Werte zwischen den Spalten lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
+
+**Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
+
+## 5. Architektur
+
+```
+Oberfläche (React)
+   │  Lebenslauf (JSON)
+Kern (TypeScript aus cvset): prüfen → sanitize → Vorlage → LaTeX-Text
+   │  Schnittstelle „Compiler“
+   ├── Fake-Compiler (Vitest, Playwright)
+   └── Kotlin-Plugin → eigener Android-Prozess → Rust-Bibliothek mit Tectonic
+                                                  └── TeX-Dateien und Format
+```
+
+| Ordner | Inhalt |
+|---|---|
+| `src/core/` | Vorlagen, sanitize, Abschnittsreihenfolge und Typen aus cvset, mit Herkunft und Commit (`05790ca`) |
+| `src/features/`, `src/i18n/` | Bildschirme und Texte (DE/EN) |
+| `android/` | App und Compiler-Plugin (Kotlin) |
+| `native/` | dünne Rust-Schicht um Tectonic, Build-Skripte |
+| `tex/` | Skript und Prüfsummenliste für das TeX-Paket |
+| `e2e/`, `maestro/`, `testdata/` | Tests und erfundene Lebensläufe |
+
+**Schnittstelle „Compiler“**
+
+| Aufruf | Zweck |
+|---|---|
+| Vorbereiten | TeX-Dateien entpacken, Format anlegen, Fortschritt melden |
+| Kompilieren | LaTeX-Text und Vorlagendateien rein, PDF-Datei, Seitenzahl, Dauer und Warnungen raus |
+| Abbrechen | laufenden Auftrag beenden |
+
+Fehler kommen als feste Codes zurück: `not_ready`, `busy`, `cancelled`, `timeout`, `out_of_space`, `out_of_memory`, `latex_error`, `crashed`. Die Oberfläche kennt nur diese Codes und nie Tectonic selbst.
+
+**Wichtige Entscheidungen**
+
+* **Eigener Prozess für den Compiler:** Tectonic lässt sich mitten im Lauf nicht sauber anhalten. Abbrechen und Zeitlimit (60 s) beenden deshalb diesen Prozess. Ein nativer Absturz reißt so weder die Oberfläche noch die Eingaben mit.
+* **Kein Netz im Compiler:** Tectonic wird ohne Download-Funktion gebaut, Shell-Escape bleibt aus. Fehlt eine TeX-Datei, gibt es einen Fehler.
+* **TeX-Paket:** Ein Skript kompiliert alle Vorlagen, sammelt die benutzten Dateien und schreibt eine Liste mit Prüfsummen und Lizenzen. Quelle ist TeX Live aus einer festgeschriebenen Ubuntu-Version. Damit wird `data1.fullyjustified.net` nicht gebraucht.
+* **Format:** Zuerst testen wir, ob ein am PC erzeugtes Format auf dem Handy läuft. Das kostet rund 9 MB, spart aber die Wartezeit beim ersten Start. Sonst entsteht es dort einmalig.
+* **Vorschau:** Androids `PdfRenderer` erzeugt die Seiten als Bilder. Eine weitere Bibliothek ist nicht nötig.
+* **Vorlagen anpassen:** Nur in der App-Kopie, cvset bleibt unverändert. Betroffen sind T1 und Schriften (1, 3, 5, 7, 9), A4 (2 bis 9), Beschriftungen und Silbentrennung nach Lebenslaufsprache (alle).
+
+## 6. Datenmodell und Speicherung
+
+* **Grundlage:** Der Typ `FormValues` aus cvset, also JSON Resume plus `headings`, `sections` und `selectedTemplate`. So bleiben Dateien zwischen App und Web-App austauschbar.
+* **Hülle pro Lebenslauf:** interne ID, Titel, Sprache des Lebenslaufs, Erstell- und Änderungsdatum, Schemaversion. Die Sprache des PDFs ist unabhängig von der Sprache der Oberfläche.
+* **Speicherort:** Eine JSON-Datei pro Lebenslauf im privaten App-Speicher. Geschrieben wird erst in eine temporäre Datei, dann umbenannt. So bleibt bei einem Absturz die letzte gute Fassung erhalten. Eine Datenbank ist für diese Menge unnötig, und WebView-Speicher ist nicht verlässlich genug.
+* **Automatisch speichern:** kurz nach der letzten Eingabe und beim Wechsel in den Hintergrund.
+* **Import:** Systemdialog → Größe prüfen (höchstens 2 MB) → JSON lesen → gegen ein Schema prüfen → `normalizeResume` → **immer als neuen Lebenslauf** speichern. Unbekannte JSON-Resume-Felder bleiben erhalten und werden wieder exportiert. Die App nennt, was sie nicht im PDF zeigt.
+* **Export:** JSON Resume mit den CVset-Feldern, über Speicherdialog oder Teilen.
+* **sanitize** läuft nicht beim Speichern, sondern immer direkt vor dem Erzeugen des LaTeX-Texts. Kein Weg führt daran vorbei, ein Test sichert das ab.
+* **Android-Backup:** Cloud-Backup und Geräteübertragung sind ausgeschaltet, damit „keine Daten verlassen das Gerät“ stimmt. Die App weist auf den JSON-Export als Sicherung hin.
+
+## 7. Edge Cases
+
+| Fall | Verhalten |
+|---|---|
+| Umlaute, ß | Müssen in allen Vorlagen erscheinen. In Kapitälchen und Großschrift ist „SS“ für ß korrekt |
+| LaTeX-Sonderzeichen | `sanitize` maskiert sie. Links bekommen eine eigene Behandlung, weil dort `~` heute falsch im Ziel landet. Erlaubt sind nur `http`, `https`, `mailto` und `tel` |
+| Leere Felder, leerer Lebenslauf | Leere Einträge und Abschnitte entfallen. Ganz ohne Inhalt bleibt „PDF erstellen“ gesperrt, mit Hinweis |
+| Leerzeilen und Steuerzeichen | Neuer Schritt vor sanitize: Leerzeilen werden zu Zeilenumbrüchen, Steuer- und Richtungszeichen werden entfernt |
+| Sehr lange Texte | Großzügige Grenzen pro Feld und insgesamt, mit Zähler. Lange Wörter und Links dürfen umbrechen. Vorlage 3 schneidet lange Kontaktzeilen heute ab und wird korrigiert |
+| Mehrere Seiten | Erlaubt, die Seitenzahl steht an der Vorschau. Getestet mit 50 Stationen: 5 bis 7 Seiten ohne Fehler |
+| Emojis, nicht unterstützte Schriften | Prüfung vor dem Erzeugen mit Angabe von Feld und Zeichen. Der Nutzer kann ändern oder ohne diese Zeichen fortfahren. Nichts verschwindet stillschweigend |
+| Kaputtes oder fremdes JSON | Klare Meldung, vorhandene Daten bleiben unberührt |
+| Abbruch beim Erstellen | Knopf beendet den Compiler-Prozess. Das alte PDF bleibt, bis das neue vollständig ist |
+| Doppeltes Tippen | Es läuft immer nur ein Auftrag |
+| Wenig Speicherplatz | Prüfung vor Entpacken und Erstellen. Die Meldung nennt den nötigen Platz. Reste werden beim nächsten Start gelöscht |
+| Wenig Arbeitsspeicher | Wird der Compiler-Prozess beendet, bleibt die App offen und bietet einen neuen Versuch an |
+| App im Hintergrund | Eingaben sind gespeichert. Ein laufender Auftrag darf fertig werden. Beendet Android ihn, bietet die App einen neuen Versuch an |
+| Drehen, Prozessneustart | Eingabe, Bildschirm und Vorlage bleiben erhalten |
+| Erster Start | Einrichtung läuft im Hintergrund, Eingeben geht sofort. Eine unterbrochene Einrichtung wird erkannt und wiederholt |
+| App-Update | Neues TeX-Paket bekommt einen neuen Ordner, der alte wird gelöscht |
+| Compilerfehler | Verständliche Meldung („Diese Vorlage konnte nicht erstellt werden“) mit den Aktionen andere Vorlage und erneut versuchen. Technische Details sind aufklappbar und nur auf Wunsch teilbar, mit Hinweis auf persönliche Daten |
+
+## 8. Teststrategie und Qualität
+
+| Ebene | Werkzeug | Prüft |
+|---|---|---|
+| Logik | Vitest | Vorlagen, sanitize, Import, Datenmodell, Migration. Die bestehenden cvset-Tests werden übernommen. Zufallseingaben prüfen, dass kein unmaskiertes Zeichen durchkommt |
+| Oberfläche | Playwright mit Fake-Compiler | Smartphone- und Tablet-Viewport, DE/EN, Fehlercodes, Barrierefreiheit |
+| Compiler auf dem Host | Tectonic unter Linux in der CI | 12 Vorlagen × Testdaten. Findet Fehler schnell und ohne Emulator |
+| Kotlin | JUnit, Robolectric nur wo nötig | Plugin, Fehlercodes, Dateien |
+| Compiler auf Android | Instrumentierungstest (AndroidX Test) | alle 12 Vorlagen, Abbruch, 50 Läufe nacheinander, Zeit und Speicher |
+| Ganzer Ablauf | Maestro | installieren, ausfüllen, PDF erzeugen, speichern, teilen |
+
+**Warum Maestro:** Der Ablauf verlässt die App für Speicher- und Teilen-Dialog. Espresso ist auf die eigene App ausgelegt und bräuchte dafür zusätzlich UI Automator. Maestro steuert die Oberfläche wie ein Nutzer, die Abläufe sind kurz und lesbar. Risiko: Inhalte in WebViews erkennt es nicht immer zuverlässig. Das prüfen wir früh in Schritt 1. Ausweg ist UI Automator. Alle Bedienelemente bekommen dafür eindeutige Beschriftungen.
+
+**Emulator in GitHub Actions:** `android-emulator-runner` auf `ubuntu-latest` mit KVM.
+
+* API 28, 31 und 36, jeweils `x86_64`.
+* Zusätzlich ein Image mit 16-KB-Seiten.
+* API 37 läuft als Vorschau mit und blockiert nicht.
+
+**PDF-Prüfung:** Die PDFs werden vom Emulator geholt und auf dem CI-Rechner mit Poppler ausgelesen. Geprüft werden Umlaute, ß, €, Sonderzeichen, Anführungszeichen, Seitenzahl, A4, eingebettete Schriften, Links und „Missing character“ im LaTeX-Protokoll. Die Erwartung kommt aus den Testdaten. Ausnahmen wie Großschrift stehen ausdrücklich pro Vorlage fest.
+
+**Artefakte:** Screenshots, logcat, PDFs und Messwerte werden hochgeladen. Ich lade sie nach jedem Lauf herunter, sehe sie an und schreibe das Ergebnis kurz auf.
+
+**Testdaten:** nur erfundene Personen, `example.org` und Fantasienummern.
+
+**Dein S10+:** nur für die Zeitmessung nach Schritt 1 und den letzten Check, per USB mit adb und mobile-mcp. Das geht nur an deinem Rechner, nicht aus dieser Cloud-Sitzung.
+
+| Befehl | Inhalt |
+|---|---|
+| `npm run check` | tsc, eslint, prettier, vitest, playwright |
+| `npm run check:android` | ktlint, detekt, Android Lint, Kotlin-Unit-Tests |
+| CI | beide Befehle, Host-Vorlagentest, Emulator-Tests, 16-KB-Prüfung, Prüfung auf INTERNET-Berechtigung, Lizenzliste vollständig |
+
+## 9. Lizenzen
+
+Das ist eine technische Einschätzung und keine Rechtsberatung.
+
+### Compiler
+
+* Der PDF-Teil von Tectonic (`tectonic_pdf_io`) gibt „MIT“ an. 147 seiner C-Dateien tragen aber einen Kopf mit **GPL-2.0-or-later** (dvipdfmx). LaTeX Mobile hat genau diesen Teil deshalb ersetzt.
+* **Folge:** Eine App mit Tectonic sollte unter **GPL-3.0-or-later** veröffentlicht werden, mit dem genauen Quellcode zu jeder Version. Ein eigener Prozess ändert daran voraussichtlich nichts. Verkaufen wäre erlaubt, andere dürften die App aber ebenfalls weitergeben. Der MIT-Hinweis von Saad Quadri bleibt.
+* XeTeX enthält TECkit. Davon nutzen wir die LGPL-Variante, weil die CPL nicht zur GPL passt.
+* ICU, HarfBuzz, FreeType, Graphite2, libpng, fontconfig und alle Rust-Pakete kommen automatisch in die Lizenzliste.
+
+### Vorlagen
+
+| Nr. | Herkunft | Lizenz | Bewertung |
+|---|---|---|---|
+| 1 Small Caps | resumake.io, ursprünglicher Autor nicht angegeben | MIT über resumake.io | nutzbar, Herkunft noch prüfen |
+| 2 Awesome-CV | Claud D. Park | Klasse LPPL 1.3c, Kopf der Vorlage nennt CC BY-SA 4.0 | nutzbar mit Nennung und Kennzeichnung der Änderungen |
+| 3 Boxed Headings | Boedicker, Grant, Johnston, Clark | **CC BY-NC-SA 2.5** laut Dateikopf | **nicht kommerziell**, nicht mit GPL vereinbar. Ein neueres MIT in Clarks Repo löst die ältere Herkunft nicht |
+| 4 Deedy | Debarghya Das | Apache 2.0 | nutzbar mit Hinweis auf Änderungen |
+| 5 Res | Michael DeCorte | eigene Lizenz: **keine Kopien zum Weiterverkauf** | nicht mit GPL vereinbar. `helvetica.sty` darf nicht verändert unter gleichem Namen verteilt werden |
+| 6 Centered Caps | Ratul Saha | MIT laut Overleaf (nur Suchauszug) | vor Veröffentlichung am Original prüfen |
+| 7 moderncv | Xavier Danaux | LPPL 1.3c | nutzbar, Änderungen kennzeichnen |
+| 8 McDowell CV | Daniil Belyakov | MIT | nutzbar |
+| 9 Ruled Sections | Frits Wenneker | **CC BY-NC-SA** laut LaTeXTemplates (nur Suchauszug) | wie 3 |
+| 10, 11, 12 | JSON Resume Themes | MIT | nutzbar |
+
+**Empfehlung für 3, 5 und 9:** Die alten Dateien werden nicht ausgeliefert. Ich baue ähnliche Layouts neu auf Basis von `singleColumn.ts`, ohne fremden Code zu übernehmen. Bis dahin startet die App mit 9 Vorlagen. Alternativ holst du schriftliche Erlaubnisse ein.
+
+Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest sie aber separat prüfen.
+
+### Schriften und LaTeX-Pakete
+
+* **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6, die ergänze ich in der App.
+* **Nimbus Sans** (GPL mit Ausnahme) aus Vorlage 9 entfällt durch TeX Gyre Heros.
+* **LaTeX-Pakete:** überwiegend LPPL. Das Paket-Skript hält für jede Datei Quelle und Lizenz fest. Ohne geklärte Lizenz schlägt die CI fehl. Trennmuster kommen nur für Deutsch und Englisch mit.
+
+**Lizenzseite in der App:** offline, mit MIT-Hinweis von Saad Quadri, jeder Vorlage einzeln, Schriften, LaTeX-Paketen, Compiler, npm- und Gradle-Paketen und einem Verweis auf den Quellcode.
+
+## 10. Play-Store-Vorgaben
+
+„Gelesen“ heißt: offizielle Seite direkt geöffnet. „Auszug“ heißt: `support.google.com` war hier gesperrt, bitte vor dem Einreichen prüfen.
+
+| Thema | Vorgabe | Quelle |
+|---|---|---|
+| Ziel-API | Seit 31.8.2026 mindestens **API 36**. API 37 erwarte ich ab August 2027 | [Gelesen](https://developer.android.com/google/play/requirements/target-sdk) |
+| App Bundle | Pflicht für neue Apps. Wir planen deutlich unter 200 MB | [Gelesen](https://developer.android.com/guide/app-bundle) |
+| 64 Bit | Pflicht | [Gelesen](https://developer.android.com/google/play/requirements/64-bit) |
+| 16-KB-Seiten | Pflicht für Apps mit Ziel-API 35+. Updates ohne Unterstützung sind ab 1.2.2027 gesperrt. Wir erfüllen es ab Schritt 1 | [Gelesen](https://developer.android.com/guide/practices/page-sizes) |
+| Speicherverbrauch | Neue Grenzwerte ab 15.2.2027, deshalb die Messung in Schritt 1 | [Gelesen](https://developer.android.com/distribute/play-policies) |
+| Layout | Ab Ziel 36 immer randlos, neue Zurück-Geste. Große Bildschirme ignorieren Ausrichtungssperren | [Gelesen](https://developer.android.com/about/versions/16/behavior-changes-16) |
+| Signierung | Play App Signing, du behältst den Upload-Schlüssel | [Gelesen](https://developer.android.com/studio/publish/app-signing) |
+| Entwickler-Verifizierung | Weltweit ab Januar 2027 | [Gelesen](https://developer.android.com/blog/posts/android-developer-verification-2027) |
+| Datensicherheitsformular | Pflicht auch ohne Datenerhebung. Voraussichtlich „keine Daten erhoben oder geteilt“ | [Auszug](https://support.google.com/googleplay/android-developer/answer/10787469) |
+| Datenschutzerklärung | Pflicht, als öffentliche Webseite **und** in der App. Kein PDF | [Auszug](https://support.google.com/googleplay/android-developer/answer/10144311) |
+| Geschlossener Test | Private Konten, die nach dem 13.11.2023 erstellt wurden: mindestens 12 Tester, 14 Tage am Stück angemeldet. Danach Produktionszugriff beantragen, Prüfung meist bis 7 Tage | [Auszug](https://support.google.com/googleplay/android-developer/answer/14151465) |
+| Händlerstatus (EU) | Angabe ist Pflicht. Bei Werbung oder Verkäufen werden Adresse und Telefon wahrscheinlich öffentlich | [Auszug](https://support.google.com/googleplay/android-developer/answer/17594752) |
+
+## 11. Umsetzungsreihenfolge
+
+Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `npm run check`, `npm run check:android` und die Emulator-Tests in der CI grün sind.
+
+| Schritt | Ergebnis | Nachweis |
+|---|---|---|
+| **1a** Compiler bauen | Prüfbefehle und CI-Gerüst, Rust-Bibliothek für beide Architekturen, erstes TeX-Paket | 16-KB-Prüfung, Vorlage 10 auf dem Host |
+| **1b** Minimale App | Ein Knopf, eine Vorlage (10), PDF und Zeit. Ohne INTERNET-Berechtigung | Emulator API 28, 31, 36: PDF-Text, Zeit, Speicher. Maestro findet den Knopf in der WebView |
+| **1c** Entscheidung | Messung auf deinem S10+, Vergleich mit Abschnitt 4 | **Stopp: Bericht an dich, weiter nach deiner Freigabe** |
+| **2** Vorlagen | Alle freigegebenen Vorlagen mit A4, Umlauten und Silbentrennung | Host- und Emulator-Matrix mit Textprüfung |
+| **3** Eingaben absichern | Schema, Zeichenprüfung, Links, Lücken aus Abschnitt 1 | erst Tests, die die Fehler zeigen, dann die Korrektur |
+| **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
+| **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
+| **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
+| **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
+| **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
+| **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
+| **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
+| **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+
+**Arbeitsregeln**
+
+* Kleine Commits mit Autor und Committer des ersten Commits, ohne Co-Authored-By und ohne Erwähnung von Claude.
+* Bei jedem Bug erst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests werden nie abgeschwächt, übersprungen oder gelöscht, nur damit sie grün werden.
+* Keine echten Lebensläufe, Schlüssel oder Passwörter im Repo. `.gitignore` und ein Secret-Scan in der CI sichern das ab.
+* Was hier nicht baut (z. B. das Android-SDK), baut GitHub Actions. Lässt sich eine Workflow-Datei nicht pushen, bekommst du sie mit Zielpfad.
+
+## 12. Risiken
+
+| Risiko | Einschätzung | Gegenmaßnahme |
+|---|---|---|
+| Tectonic baut oder läuft nicht auf Android | mittel, TeXslate zeigt aber, dass es geht | Schritt 1 zuerst, klare Wechselkriterien |
+| Zu langsam auf älteren Geräten | mittel, noch nicht gemessen | S10+-Messung, mitgeliefertes Format |
+| GPL passt nicht zu deinen Plänen | deine Entscheidung | jetzt klären, nicht später |
+| Lizenzen der Vorlagen | hoch bei 3, 5 und 9 | Neubau vor Veröffentlichung |
+| Alte WebViews auf API 28 | mittel | Schritt 1 misst die Version |
+| Maestro und WebView | mittel | UI Automator als Ausweg |
+| Emulator-Tests sind langsam oder wackelig | mittel | schnelle Host-Tests zuerst, Wiederholungen werden sichtbar gemeldet |
+| Zu wenige Tester | mittel | früh 15 bis 20 Personen ansprechen |
+
+## 13. Offene Fragen an dich
+
+**Vor dem Start nötig:**
+
+1. **Compiler und GPL:** Darf die App unter GPL-3.0-or-later mit offenem Quellcode stehen, damit wir direkt mit Tectonic starten? *Empfehlung: ja.*
+2. **Vorlagen 3, 5 und 9:** Neu bauen und zunächst mit 9 Vorlagen starten? *Empfehlung: ja.*
+
+**Bis Schritt 2:**
+
+3. **A4:** Sollen in der App alle Vorlagen A4 nutzen? *Ohne Antwort: ja.*
+
+**Vor der Veröffentlichung:**
+
+4. Bleibt die App kostenlos und ohne Werbung? Davon hängen Händlerstatus und öffentliche Adresse ab.
+5. Welche Paket-ID soll die App bekommen? Sie lässt sich nach der Veröffentlichung nicht mehr ändern. *Bis dahin nutze ich einen Platzhalter.*
+6. Hast du schon ein Play-Entwicklerkonto, und wurde es nach dem 13.11.2023 erstellt? Falls ja: Woher kommen die 12 Tester?
+7. Wo soll die Datenschutzerklärung stehen, z. B. auf deiner CVset-Webseite?
