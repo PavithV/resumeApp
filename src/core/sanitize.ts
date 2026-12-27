@@ -46,7 +46,8 @@ function normalizeBasics({ url, ...rest }: Basics): Basics {
  * Fills in the CVset-specific fields that plain JSON Resume files lack,
  * and migrates resumes created with older versions of resumake.io,
  * which stored the company of a work entry as `company` instead of
- * the JSON Resume standard `name`.
+ * the JSON Resume standard `name`. Only parseResume calls this: done again
+ * later, it would fill in what the user has cleared.
  */
 export function normalizeResume<T extends Partial<FormValues>>(values: T): T {
   return {
@@ -117,7 +118,7 @@ export function sanitize(values: FormValues): {
   resume: FormValues
   unsupported: UnsupportedCharacters[]
 } {
-  const { sections, selectedTemplate, ...entered } = normalizeResume(values)
+  const { sections, selectedTemplate, ...entered } = values
   const { resume, unsupported } = cleanResume(entered, (character, field) =>
     supports(selectedTemplate, character, field)
   )

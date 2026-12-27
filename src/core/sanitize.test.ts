@@ -168,6 +168,32 @@ test('no random input gets a command into the document', () => {
   }
 })
 
+test('fields the user has cleared stay out of the document', () => {
+  const parsed = parseResume(
+    JSON.stringify({
+      basics: {
+        website: 'one.example.org',
+        url: 'two.example.org',
+        location: { address: 'Karlsruhe', city: 'London' }
+      }
+    })
+  )
+  assert.ok(parsed.ok)
+  const { basics } = parsed.resume
+  const { texDoc } = getTemplateData(
+    {
+      ...parsed.resume,
+      basics: {
+        ...basics,
+        website: '',
+        location: { ...basics?.location, address: '' }
+      }
+    },
+    'de'
+  )
+  assert.doesNotMatch(texDoc, /example\.org|London/)
+})
+
 test('random JSON never throws', () => {
   const next = random(2)
   const keys =

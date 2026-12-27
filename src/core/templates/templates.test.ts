@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 import getTemplateData, { TEMPLATE_IDS, TEMPLATE_NAMES } from '.'
+import { parseResume } from '../parse'
 import { DEFAULT_SECTIONS, normalizeResume } from '../sanitize'
 import type { FormValues, Language } from '../types'
 import { dateRange, LABELS, type Labels } from './language'
@@ -75,8 +76,10 @@ for (const id of TEMPLATE_IDS) {
       },
       work: [{ company: 'Analytical Engines' }],
       selectedTemplate: id
-    } as unknown as FormValues
-    const { texDoc } = getTemplateData(plain, 'en')
+    }
+    const parsed = parseResume(JSON.stringify(plain))
+    assert.ok(parsed.ok)
+    const { texDoc } = getTemplateData(parsed.resume, 'en')
     assert.ok(texDoc.includes('Analytical Engines'))
     assert.ok(texDoc.includes('ada.example.org'))
     assert.ok(texDoc.includes('London, England'))
