@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import demo from '../testdata/resumes/demo.json'
+import demo from '../testdata/resumes/de/demo.json'
 import {
   toCompilerError,
   type CompileResult,
@@ -30,7 +30,7 @@ async function createPdf(compiler: Compiler): Promise<State> {
     if (!resume) {
       throw new Error('demo.json is not a resume')
     }
-    const { texDoc, opts } = getTemplateData(resume)
+    const { texDoc, opts } = getTemplateData(resume, 'de')
     const result = await compiler.compile({
       texDoc,
       inputs: opts.inputs ?? [],

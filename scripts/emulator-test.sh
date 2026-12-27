@@ -48,7 +48,7 @@ mv "$out"/pdf/test-output/* "$out/pdf/" && rmdir "$out/pdf/test-output"
 step "Whole app" maestro_flow
 adb exec-out screencap -p >"$out/screenshots/last.png"
 step "Collect the PDF of the app" pull "$out/app" cache resume.pdf resume.log
-# The app shows testdata/resumes/demo.json with template 10
+# The app shows testdata/resumes/de/demo.json with template 10
 for file in "$out"/app/resume.*; do
   mv "$file" "$out/app/demo-t10.${file##*.}"
 done

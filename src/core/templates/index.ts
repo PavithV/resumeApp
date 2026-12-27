@@ -1,18 +1,20 @@
 import template10 from './template10'
-import type { FormValues, LaTeXOpts, TemplateData } from '../types'
+import type { FormValues, Language, LaTeXOpts, TemplateData } from '../types'
 import { sanitize } from '../sanitize'
 
-type Template = { render: (values: FormValues) => string; opts: LaTeXOpts }
+type Template = {
+  render: (values: FormValues, language: Language) => string
+  opts: LaTeXOpts
+}
 
 const templates: Record<number, Template> & { 10: Template } = {
   10: {
     render: template10,
     opts: {
-      cmd: 'xelatex',
       fonts: [
+        '/templates/template10/fonts/SourceSerif4-It.otf',
         '/templates/template10/fonts/SourceSerif4-Regular.otf',
         '/templates/template10/fonts/SourceSerif4-Semibold.otf',
-        '/templates/template10/fonts/SourceSerif4-It.otf',
         '/templates/template10/fonts/SourceSerif4-SemiboldIt.otf'
       ]
     }
@@ -31,13 +33,17 @@ export const TEMPLATE_NAMES: Record<number, string> = {
  * as well as the necessary options needed for it to create a pdf.
  * Unknown templates fall back to template 10.
  *
- * @param formData - The form data from the request body.
+ * @param formData - The resume as the user entered it.
+ * @param language - Language of the labels and of the hyphenation.
  *
  * @return The generated LaTeX document as well as its additional opts.
  */
-export default function getTemplateData(formData: FormValues): TemplateData {
+export default function getTemplateData(
+  formData: FormValues,
+  language: Language
+): TemplateData {
   const data = sanitize(formData)
   const { render, opts } = templates[data.selectedTemplate] ?? templates[10]
 
-  return { texDoc: render(data), opts }
+  return { texDoc: render(data, language), opts }
 }

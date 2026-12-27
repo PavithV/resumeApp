@@ -1,7 +1,9 @@
 import { stripIndent } from 'common-tags'
 import { WHITESPACE } from './constants'
+import { languageSetup, dateRange, LABELS } from './language'
+import { link } from './link'
 import renderSections from './sections'
-import type { FormValues, Generator } from '../types'
+import type { FormValues, Generator, Language } from '../types'
 
 /**
  * Shared layout of the single-column templates modelled on the JSON Resume
@@ -57,7 +59,7 @@ export interface SingleColumnStyle {
 const fontsize = ([size, lead]: Size) =>
   `\\fontsize{${size}pt}{${lead}pt}\\selectfont`
 
-function preamble(s: SingleColumnStyle) {
+function preamble(s: SingleColumnStyle, language: Language) {
   const upper = s.section.uppercase ? '\\MakeUppercase{#1}' : '#1'
   const headerRule = s.headerRule
     ? `\\vspace{${s.headerRule.gap}}{\\color{cvrule}\\hrule height ${s.headerRule.width}}`
@@ -66,6 +68,7 @@ function preamble(s: SingleColumnStyle) {
   return stripIndent`
     \\documentclass[10pt]{article}
     \\usepackage[a4paper,${s.margins}]{geometry}
+    ${languageSetup(language)}
     \\usepackage{fontspec}
     ${s.fonts}
     \\usepackage{xcolor}
@@ -141,20 +144,6 @@ function preamble(s: SingleColumnStyle) {
       }\\relax}{\\raggedright #2}\\par}
     \\newcommand{\\cvrowvaluesep}{${s.rows.sep}}
   `
-}
-
-function dateRange(startDate?: string, endDate?: string) {
-  if (startDate && endDate) {
-    return `${startDate} – ${endDate}`
-  }
-  if (startDate) {
-    return `${startDate} – Present`
-  }
-  return endDate || ''
-}
-
-function link(url: string) {
-  return `\\href{${url}}{${url}}`
 }
 
 interface Entry {
@@ -236,35 +225,38 @@ const generator: Omit<Generator, 'resumeHeader'> = {
       .join('\n')
   },
 
-  educationSection(education, heading) {
+  educationSection(education, heading, labels) {
     if (!education?.length) {
       return ''
     }
 
     return renderSection(
-      heading || 'Education',
+      heading,
       education.map((school) =>
         renderEntry({
           title: school.institution,
-          date: dateRange(school.startDate, school.endDate),
+          date: dateRange(school, labels),
           org: [school.studyType, school.area].filter(Boolean).join(', '),
-          meta: [school.location, school.score && `GPA: ${school.score}`]
+          meta: [
+            school.location,
+            school.score && `${labels.grade}: ${school.score}`
+          ]
         })
       )
     )
   },
 
-  workSection(work, heading) {
+  workSection(work, heading, labels) {
     if (!work?.length) {
       return ''
     }
 
     return renderSection(
-      heading || 'Experience',
+      heading,
       work.map((job) =>
         renderEntry({
           title: job.position || job.name,
-          date: dateRange(job.startDate, job.endDate),
+          date: dateRange(job, labels),
           org: job.position ? job.name : '',
           meta: [job.location],
           items: job.highlights
@@ -288,23 +280,23 @@ const generator: Omit<Generator, 'resumeHeader'> = {
       .reduce((a, b) => (b.length > a.length ? b : a), '')
 
     return [
-      `\\cvsection{${heading || 'Skills'}}`,
+      `\\cvsection{${heading}}`,
       `\\cvfitlabels{${longestName}}`,
       rows.join('\n\\cvrowsep\n')
     ].join('\n')
   },
 
-  projectsSection(projects, heading) {
+  projectsSection(projects, heading, labels) {
     if (!projects?.length) {
       return ''
     }
 
     return renderSection(
-      heading || 'Projects',
+      heading,
       projects.map((project) =>
         renderEntry({
           title: project.name,
-          date: dateRange(project.startDate, project.endDate),
+          date: dateRange(project, labels),
           meta: [project.url && link(project.url)],
           text: project.description,
           items: project.highlights,
@@ -320,7 +312,7 @@ const generator: Omit<Generator, 'resumeHeader'> = {
     }
 
     return renderSection(
-      heading || 'Awards',
+      heading,
       awards.map((award) =>
         renderEntry({
           title: award.title,
@@ -337,11 +329,11 @@ const generator: Omit<Generator, 'resumeHeader'> = {
  * Builds a template function for the given style.
  */
 export function singleColumnTemplate(style: SingleColumnStyle) {
-  return function template(values: FormValues) {
+  return function template(values: FormValues, language: Language) {
     return stripIndent`
-      ${preamble(style)}
+      ${preamble(style, language)}
       \\begin{document}
-      ${renderSections(generator, values).filter(Boolean).join('\n\n')}
+      ${renderSections(generator, values, LABELS[language]).filter(Boolean).join('\n\n')}
       ${WHITESPACE}
       \\end{document}
     `

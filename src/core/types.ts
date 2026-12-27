@@ -1,3 +1,5 @@
+import type { Labels } from './templates/language'
+
 export type Location = {
   address?: string
   postalCode?: string
@@ -31,7 +33,7 @@ export type Work = {
   startDate?: string
   endDate?: string
   summary?: string
-  highlights: string[]
+  highlights?: string[]
 
   // non-standard attribute
   location?: string
@@ -110,18 +112,36 @@ export type FormValues = Resume & {
   selectedTemplate: number
 }
 
+/** Language of the resume, not of the app */
+export type Language = 'de' | 'en'
+
 export type Generator = {
-  resumeHeader: () => string
+  resumeHeader: (language: Language) => string
   profileSection: (basics?: Basics) => string
-  educationSection: (education?: Education[], heading?: string) => string
-  workSection: (work?: Work[], heading?: string) => string
-  skillsSection: (skills?: Skill[], heading?: string) => string
-  projectsSection: (projects?: Project[], heading?: string) => string
-  awardsSection: (awards?: Award[], heading?: string) => string
+  educationSection: (
+    education: Education[] | undefined,
+    heading: string,
+    labels: Labels
+  ) => string
+  workSection: (
+    work: Work[] | undefined,
+    heading: string,
+    labels: Labels
+  ) => string
+  skillsSection: (
+    skills: Skill[] | undefined,
+    heading: string,
+    labels: Labels
+  ) => string
+  projectsSection: (
+    projects: Project[] | undefined,
+    heading: string,
+    labels: Labels
+  ) => string
+  awardsSection: (awards: Award[] | undefined, heading: string) => string
 }
 
 export type LaTeXOpts = {
-  cmd: 'pdflatex' | 'xelatex'
   inputs?: string[]
   fonts?: string[]
 }
