@@ -407,21 +407,24 @@ Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest 
 
 Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `npm run check`, `npm run check:android` und die Emulator-Tests in der CI grün sind.
 
-| Schritt | Ergebnis | Nachweis |
-|---|---|---|
-| **1a** Compiler bauen | Prüfbefehle und CI-Gerüst, Rust-Bibliothek für beide Architekturen, erstes TeX-Paket | 16-KB-Prüfung, Vorlage 10 auf dem Host |
-| **1b** Minimale App | Ein Knopf, eine Vorlage (10), PDF und Zeit. Ohne INTERNET-Berechtigung | Emulator API 28, 31, 36: PDF-Text, Zeit, Speicher. Maestro findet den Knopf in der WebView |
-| **1c** Entscheidung | Messung auf deinem S10+, Vergleich mit Abschnitt 4 | **Stopp: Bericht an dich, weiter nach deiner Freigabe** |
-| **2** Vorlagen | Alle freigegebenen Vorlagen mit A4, Umlauten und Silbentrennung | Host- und Emulator-Matrix mit Textprüfung |
-| **3** Eingaben absichern | Schema, Zeichenprüfung, Links, Lücken aus Abschnitt 1 | erst Tests, die die Fehler zeigen, dann die Korrektur |
-| **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
-| **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
-| **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
-| **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
-| **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
-| **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
-| **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
-| **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+| Stand | Schritt | Ergebnis | Nachweis |
+|---|---|---|---|
+| [x] | **1a** Compiler bauen | Prüfbefehle und CI-Gerüst, Rust-Bibliothek für beide Architekturen, erstes TeX-Paket | 16-KB-Prüfung, Vorlage 10 auf dem Host |
+| [x] | **1b** Minimale App | Ein Knopf, eine Vorlage (10), PDF und Zeit. Ohne INTERNET-Berechtigung | Emulator API 28, 31, 36: PDF-Text, Zeit, Speicher. Maestro findet den Knopf in der WebView |
+| [x] | **1c** Entscheidung | Messung auf deinem S10+, Vergleich mit Abschnitt 4 | **Stopp: Bericht an dich, weiter nach deiner Freigabe** |
+| [x] | **2** Vorlagen | Alle freigegebenen Vorlagen mit A4, Umlauten und Silbentrennung | Host- und Emulator-Matrix mit Textprüfung |
+| [x] | **3** Eingaben absichern | Schema, Zeichenprüfung, Links, Lücken aus Abschnitt 1 | erst Tests, die die Fehler zeigen, dann die Korrektur |
+| [x] | **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
+| [x] | **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
+| **blockiert** | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
+| [ ] | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
+| [ ] | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
+| [ ] | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
+| [ ] | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
+| [ ] | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
+| [ ] | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+
+[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
 **Arbeitsregeln**
 
@@ -460,3 +463,36 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 5. Welche Paket-ID soll die App bekommen? Sie lässt sich nach der Veröffentlichung nicht mehr ändern. *Bis dahin nutze ich einen Platzhalter.*
 6. Hast du schon ein Play-Entwicklerkonto, und wurde es nach dem 13.11.2023 erstellt? Falls ja: Woher kommen die 12 Tester?
 7. Wo soll die Datenschutzerklärung stehen, z. B. auf deiner CVset-Webseite?
+
+## 14. Entscheidungen und Annahmen seit Schritt 6
+
+Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `feature/mvp`, ohne Merge auf `main` und ohne Veröffentlichung. Er baut auf `feat/editor` auf, weil Schritt 5 noch nicht auf `main` ist. Was der Nutzer anders haben möchte, lässt sich hier nachlesen und ändern.
+
+**Schritt 6**
+
+* Vorlagenwahl und PDF sind eigene Bildschirme direkt unter der Übersicht eines Lebenslaufs. Zwischen beiden wechselt man direkt, „Zurück“ führt immer zur Übersicht.
+* Das PDF entsteht nur auf Knopfdruck. Nach einem Neustart zeigt die App wieder den Knopf und startet nicht von selbst. So kann ein Lebenslauf, an dem der Speicher scheitert, die App nicht in eine Endlosschleife bringen.
+* Es gibt immer nur das zuletzt erstellte PDF, im Cache der App. Jede Änderung am Lebenslauf macht es ungültig, ein unveränderter wird nicht noch einmal erstellt.
+* Der Fortschritt ist ein Balken ohne Prozentangabe, weil LaTeX seinen Fortschritt nicht kennt.
+* Kann die Vorlage Zeichen nicht drucken, fragt die App vorher und nennt jedes Feld. Von dort führt ein Knopf zum Feld.
+* Statt Zwei-Finger-Zoom gibt es „Vergrößern“ (doppelte Breite, seitlich verschiebbar).
+* Die Bilder der Vorlagen zeigen erfundene Lebensläufe aus `testdata/sample/`, je nach Sprache des PDFs deutsch oder englisch. Nach Änderungen an Vorlagen: `npm run previews`.
+
+**Schritt 6 ist blockiert** (27.12.2026, nach drei CI-Läufen: 52176284407, 52177579783, 52179492586)
+
+* Grün sind `npm run check`, der TeX-Test, `check:android` und die Emulatoren mit API 28, 36 und 36 mit 16-KB-Seiten. Rot ist nur der Emulator mit API 31, dort die Abläufe `create-pdf` und `change-template`.
+* Laut Screenshots arbeitet die App auch dort richtig: Das PDF ist fertig und zu sehen, die Vorlagenwahl öffnet sich.
+* Der Fehler liegt in dem, was WebView 91 an Bedienungshilfen meldet, also an TalkBack und Maestro. Dort steht weiter „Creating the PDF …“, obwohl der Bildschirm „PDF is ready, 1 page“ zeigt. Auf dem nächsten Bildschirm ist der gemeldete Inhalt ganz leer. Blinde Nutzer mit dieser WebView wären betroffen, es ist also nicht nur ein Problem des Tests.
+* Ausgeschlossen: Der verschwindende `<progress>`-Balken ist nicht die Ursache, ohne ihn bleibt der Fehler gleich.
+* Nächster sinnvoller Versuch: auf einem `chore/`-Branch im Emulator mit API 31 einzeln weglassen, was beim Erstellen passiert (Animation, Laden der Seitenbilder, Statuszeile), und jeweils den gemeldeten Inhalt ansehen.
+* Folge: Der Emulator mit API 31 führt diese Abläufe bei jedem Lauf aus. Solange der Fehler besteht, ist die CI des Branches insgesamt rot, auch wenn ein späterer Schritt selbst fehlerfrei ist.
+
+**Schritt 8** (vorgezogen, weil er nicht von Schritt 6 abhängt)
+
+* Import und Export laufen über die Systemdialoge von Android, ohne Berechtigung. „JSON teilen“ gehört dazu, weil Abschnitt 6 es für den Export vorsieht. Schritt 7 kann Speichern und Teilen für das PDF wiederverwenden.
+* Der Import nimmt jede Datei im Dialog an, nicht nur solche mit dem Typ JSON. Viele Apps melden JSON-Dateien falsch, sie wären sonst ausgegraut.
+* Titel ist der Dateiname. Die Sprache des PDFs steht beim Export in `meta.language`, weil cvset dafür kein Feld in der Datei hat. Fehlt sie, gilt die Sprache der App.
+* Eine JSON-Datei ohne ein einziges Feld eines Lebenslaufs wird abgelehnt. Sonst entstünde aus jeder beliebigen JSON-Datei ein leerer Lebenslauf.
+* Hat der Nutzer Webseite oder Adresse geleert, fehlen im Export auch `url` und `city`. Sonst würde der Import die Felder wieder füllen.
+* Ein Lebenslauf mit zu langen Texten lässt sich exportieren, aber nicht importieren. Die App weist beim Export darauf hin.
+* Beendet Android die App, während der Dialog zum Speichern offen ist, wird die Datei trotzdem geschrieben. Beim Import muss der Nutzer die Datei dann noch einmal wählen.
