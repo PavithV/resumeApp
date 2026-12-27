@@ -4,3 +4,21 @@ Templates, `sanitize` and types come from [cvset](https://github.com/PavithV/cvs
 at commit `05790ca`, which is a fork of
 [resumake.io](https://github.com/saadq/resumake.io) by Saad Quadri (MIT, see
 `LICENSE-MIT` in this folder). Changes for the app are made only here, never in cvset.
+
+## Changes
+
+- Every PDF is A4, and labels and hyphenation follow the language of the resume
+  (`templates/language.ts`).
+- Templates 3, 5 and 9 are missing because of their licenses, see `PLAN.md`.
+- LaTeX classes in `public/templates/` say in their header what was changed.
+- Template 6 uses newer versions of its fonts: in the old Montserrat letters such as Ć
+  and Ş were missing, in the old Crimson Text SemiBold the opening quote „ was invisible.
+
+## JSON Resume themes
+
+The designs of templates 10, 11 and 12 and `singleColumn.ts` are LaTeX adaptations of
+the themes [Pro](https://www.npmjs.com/package/jsonresume-theme-pro),
+[Harvard Classic](https://www.npmjs.com/package/jsonresume-theme-harvard-classic) and
+[Jake Technical](https://www.npmjs.com/package/jsonresume-theme-jake-technical) from
+[jsonresume.org](https://github.com/jsonresume/jsonresume.org) (MIT, see
+`LICENSE-JSON-RESUME` in this folder).
