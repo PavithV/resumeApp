@@ -16,6 +16,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 ## Regeln des Nutzers
 
 - Ein Schritt ist erst fertig, wenn `npm run check`, `npm run check:android` und die Emulator-Tests in der CI grün sind. Danach Artefakte herunterladen und Screenshots, PDFs und logcat selbst ansehen.
+- Am Ende jedes Schritts, noch vor dem Push auf `main`, alle `.md`-Dateien aktualisieren, damit eine neue Session ohne Vorwissen weitermachen kann: `CLAUDE.md` (Stand, nächster Schritt, Aufbau, Befehle, Stolperfallen), `PLAN.md` (Stand in Zeile 3, Ergebnis des Schritts mit Messwerten und CI-Lauf in Abschnitt 4), `README.md` (Stand) und `src/core/README.md` (Änderungen gegenüber cvset). Danach alle einmal auf veraltete Aussagen durchlesen.
 - Bei jedem Bug zuerst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests nie abschwächen, überspringen oder löschen, nur damit sie grün werden.
 - Commits: klein, klare Message, Autor **und** Committer wie beim ersten Commit (`git log --reverse`). Keine `Co-Authored-By`-Zeile, keine Session-Links und keine Erwähnung von Claude in Commits oder PRs. Die git-Konfiguration der Cloud-Sitzung ist falsch voreingestellt, deshalb `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` und `GIT_COMMITTER_EMAIL` pro Commit setzen. Das gilt auch, wenn ein Hook wegen „Unverified“ etwas anderes verlangt.
 - Feature-Branches, kein PR ohne ausdrückliche Bitte.
