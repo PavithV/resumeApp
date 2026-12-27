@@ -1,0 +1,75 @@
+{
+  "basics": {
+    "name": "Jane Example",
+    "email": "jane@example.org",
+    "phone": "+44 7700 900000",
+    "website": "example.org/jane",
+    "location": { "address": "1 Example Street, Exampleton" }
+  },
+  "work": [
+    {
+      "name": "Example Ltd",
+      "position": "Software Developer",
+      "location": "Exampleton",
+      "startDate": "Oct 2021",
+      "highlights": [
+        "Built a stock management app that 1,200 people use every day",
+        "Cut the time for stocktaking from three days to one",
+        "Introduced four new colleagues to the code base"
+      ]
+    },
+    {
+      "name": "Sample Inc",
+      "position": "Working Student, Quality Assurance",
+      "location": "Sampleford",
+      "startDate": "Apr 2019",
+      "endDate": "Sep 2021",
+      "highlights": [
+        "Set up automated tests for the online shop",
+        "Reviewed bug reports and sorted them by urgency"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Exampleton University",
+      "location": "Exampleton",
+      "studyType": "BSc",
+      "area": "Computer Science",
+      "score": "3.8",
+      "startDate": "Oct 2017",
+      "endDate": "Sep 2021"
+    },
+    {
+      "institution": "Sampleford School",
+      "location": "Sampleford",
+      "studyType": "A levels",
+      "endDate": "Jun 2017"
+    }
+  ],
+  "skills": [
+    { "name": "Programming", "keywords": ["Kotlin", "TypeScript", "SQL"] },
+    { "name": "Tools", "keywords": ["Git", "Docker", "Figma"] },
+    { "name": "Languages", "keywords": ["English (native)", "German (B2)"] }
+  ],
+  "projects": [
+    {
+      "name": "Sharing Shelf",
+      "description": "Website where neighbours lend each other books and tools",
+      "startDate": "2022",
+      "url": "example.org/shelf",
+      "keywords": ["React", "PostgreSQL"]
+    }
+  ],
+  "awards": [
+    {
+      "title": "Exampleton Hackathon, 1st place",
+      "date": "May 2020",
+      "awarder": "City of Exampleton",
+      "summary": "Map of step-free routes through the city centre"
+    }
+  ],
+  "headings": {},
+  "sections": ["profile", "work", "education", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

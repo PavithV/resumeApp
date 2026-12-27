@@ -1,0 +1,79 @@
+{
+  "basics": {
+    "name": "Erika Beispiel",
+    "email": "erika@example.org",
+    "phone": "+49 170 0000000",
+    "website": "example.org/erika",
+    "location": { "address": "Musterstraße 1, 12345 Musterstadt" }
+  },
+  "work": [
+    {
+      "name": "Muster GmbH",
+      "position": "Softwareentwicklerin",
+      "location": "Musterstadt",
+      "startDate": "10/2021",
+      "highlights": [
+        "Entwicklung einer App für die Lagerverwaltung mit 1.200 Nutzern",
+        "Dauer der Inventur von drei Tagen auf einen Tag verkürzt",
+        "Einarbeitung von vier neuen Kolleginnen und Kollegen"
+      ]
+    },
+    {
+      "name": "Beispiel AG",
+      "position": "Werkstudentin Qualitätssicherung",
+      "location": "Beispielhausen",
+      "startDate": "04/2019",
+      "endDate": "09/2021",
+      "highlights": [
+        "Automatisierte Tests für den Onlineshop aufgebaut",
+        "Fehlerberichte ausgewertet und nach Dringlichkeit sortiert"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "Hochschule Musterstadt",
+      "location": "Musterstadt",
+      "studyType": "B. Sc.",
+      "area": "Informatik",
+      "score": "1,7",
+      "startDate": "10/2017",
+      "endDate": "09/2021"
+    },
+    {
+      "institution": "Gymnasium Beispielhausen",
+      "location": "Beispielhausen",
+      "studyType": "Abitur",
+      "score": "1,9",
+      "endDate": "06/2017"
+    }
+  ],
+  "skills": [
+    { "name": "Programmierung", "keywords": ["Kotlin", "TypeScript", "SQL"] },
+    { "name": "Werkzeuge", "keywords": ["Git", "Docker", "Figma"] },
+    {
+      "name": "Sprachen",
+      "keywords": ["Deutsch (Muttersprache)", "Englisch (C1)"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Tauschregal",
+      "description": "Webseite, auf der Nachbarn Bücher und Werkzeug verleihen",
+      "startDate": "2022",
+      "url": "example.org/tauschregal",
+      "keywords": ["React", "PostgreSQL"]
+    }
+  ],
+  "awards": [
+    {
+      "title": "Hackathon Musterstadt, 1. Platz",
+      "date": "05/2020",
+      "awarder": "Stadt Musterstadt",
+      "summary": "Karte mit barrierefreien Wegen durch die Innenstadt"
+    }
+  ],
+  "headings": {},
+  "sections": ["profile", "work", "education", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

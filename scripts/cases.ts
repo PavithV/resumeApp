@@ -1,9 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync
+} from 'node:fs'
 import { basename, join } from 'node:path'
 import { parseResume } from '../src/core/parse'
 import { RESUME_FIELDS, isList, type Shape } from '../src/core/fields'
 import { DEFAULT_SECTIONS } from '../src/core/sanitize'
-import { TEMPLATE_IDS } from '../src/core/templates'
+import getTemplateData, { TEMPLATE_IDS } from '../src/core/templates'
 import { supports } from '../src/core/templates/characters'
 import type { FormValues, Language } from '../src/core/types'
 
@@ -89,4 +96,21 @@ function resumeCases(): Case[] {
         }))
       })
   })
+}
+
+/** Writes main.tex and everything it needs into a folder, like the app does */
+export function writeCase(
+  folder: string,
+  resume: FormValues,
+  language: Language
+) {
+  const { texDoc, opts } = getTemplateData(resume, language)
+  mkdirSync(join(folder, 'fonts'), { recursive: true })
+  writeFileSync(join(folder, 'main.tex'), texDoc)
+  for (const file of opts.inputs ?? []) {
+    cpSync(join(ROOT, 'public', file), join(folder, basename(file)))
+  }
+  for (const file of opts.fonts ?? []) {
+    cpSync(join(ROOT, 'public', file), join(folder, 'fonts', basename(file)))
+  }
 }

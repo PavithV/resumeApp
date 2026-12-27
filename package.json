@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "test": "vitest",
     "characters": "tsx scripts/characters.ts",
+    "previews": "tsx scripts/previews.ts",
     "cases:render": "tsx scripts/render-cases.ts",
     "cases:compile": "tsx scripts/compile-cases.ts",
     "cases:check": "tsx scripts/check-pdfs.ts"
