@@ -14,8 +14,82 @@ concurrency:
 env:
   VCPKG_COMMIT: b8b8df2201ad8509b81a830fe0957bcb98e06c27
   NDK_VERSION: 29.0.14206865
+  MAESTRO_VERSION: 2.14.0
 
 jobs:
+  check:
+    name: npm run check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          if-no-files-found: ignore
+
+  tex:
+    name: TeX files and templates on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            native/target
+          key: host-${{ hashFiles('native/Cargo.lock', 'native/rust-toolchain.toml') }}
+      - uses: actions/cache@v4
+        with:
+          path: build/tex/debs
+          key: debs-${{ hashFiles('tex/debs.txt') }}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils \
+            libfontconfig-dev libfreetype-dev libgraphite2-dev libicu-dev libpng-dev
+      - name: Compiler checks
+        working-directory: native
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --release --all-targets
+          cargo test --locked --release
+          cargo build --locked --release
+      - name: Build the TeX files
+        run: |
+          python3 tex/pack.py download
+          python3 tex/pack.py build --program native/target/release/cvset-tex
+      - name: Compile and check all cases
+        run: |
+          npm ci
+          npm run cases:render
+          npm run cases:compile -- native/target/release/cvset-tex \
+            build/tex/pack/bundle build/tex/pack/formats build/host
+          npm run cases:check -- build/host
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tex
+          path: android/app/src/main/assets/tex.*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-linux
+          path: build/host
+
   native:
     name: Compiler ${{ matrix.abi }}
     runs-on: ubuntu-latest
@@ -82,3 +156,118 @@ jobs:
         with:
           name: vcpkg-logs-${{ matrix.abi }}
           path: ${{ runner.temp }}/vcpkg/buildtrees/**/*.log
+
+  android:
+    name: App and npm run check:android
+    needs: [tex, native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: tex
+          path: android/app/src/main/assets
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: program-*
+          path: android/app/src/main/jniLibs
+          merge-multiple: true
+      - run: npm ci
+      - run: npm run build && npx cap sync android && npm run cases:render
+      - run: npm run check:android
+      - name: Build the app
+        working-directory: android
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+      - run: scripts/check-apk.sh android/app/build/outputs/apk/{debug,release}/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/androidTest/debug/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-reports
+          path: android/app/build/reports
+          if-no-files-found: ignore
+
+  emulator:
+    name: Emulator API ${{ matrix.api }} ${{ matrix.target }}
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 28, target: google_apis }
+          - { api: 31, target: google_apis }
+          - { api: 36, target: google_apis }
+          - { api: 36, target: google_apis_ps16k }
+    env:
+      OUT: build/emulator-${{ matrix.api }}-${{ matrix.target }}
+      MAESTRO_CLI_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v5
+        with:
+          name: apk
+          path: build/apk
+      - name: Install Maestro and Poppler
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/maestro.zip" \
+            "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          npm ci
+          find build/apk -name '*.apk' -exec mv {} build/apk/ ';'
+      - name: Allow KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: scripts/emulator-test.sh build/apk "$OUT"
+      - name: Check the PDFs
+        if: always()
+        run: npm run cases:check -- "$OUT/pdf"
+      - name: Show the measurements
+        if: always()
+        run: tail -n +1 "$OUT"/pdf/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-${{ matrix.api }}-${{ matrix.target }}
+          path: ${{ env.OUT }}
