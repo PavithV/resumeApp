@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 und 2 sind abgeschlossen, als Nächstes folgt Schritt 3. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 3 sind abgeschlossen, als Nächstes folgt Schritt 4. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
 
 ## 0. Das Wichtigste zuerst
 
@@ -187,7 +187,7 @@ Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52
 * **Links:** Ziel und sichtbarer Text werden getrennt erzeugt. Text, der keine Adresse ist („auf Anfrage“), wird kein Link. E-Mail-Adressen sind jetzt in allen Vorlagen anklickbar.
 * **Zusätzlich gefunden und behoben:** Beginnt ein Text mit `[` oder `*`, brachen mehrere Vorlagen ab. Überschriften mit weniger als drei Buchstaben („IT“) brachen Vorlage 2 ab. Sehr lange Wörter, Kontakte und Namen von Kenntnissen liefen aus der Seite. In Vorlage 4 standen Kenntnisse tiefer als ihr Name.
 * **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
-* **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte er dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
+* **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte der Compiler dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
 * **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, das muss Schritt 4 und 5 mit laufendem Speichern abfangen.
 * **Noch ohne Oberfläche:** Meldungen, Zähler und die Sperre bei leerem Lebenslauf kommen mit dem Editor (Schritt 5), die Importmeldungen in Schritt 8.
 

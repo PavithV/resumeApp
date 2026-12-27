@@ -34,7 +34,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
-- `testdata/resumes/de/` und `en/` × alle Vorlagen = Testfälle. Weicht das PDF gewollt von der Eingabe ab, steht das Erwartete in `testdata/expected/`. Dazu kommt pro Vorlage `every-character`, jedes Feld mit allen erlaubten Zeichen (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
+- `testdata/resumes/de/` und `en/` × alle Vorlagen = Testfälle. Weicht das PDF gewollt von der Eingabe ab, steht das Erwartete in `testdata/expected/`. Dazu kommt pro Vorlage `every-character`, jedes Feld mit allen erlaubten Zeichen (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft.
 
 ## Befehle
 
@@ -43,7 +43,7 @@ Capacitor braucht Node 24, in der Cloud-Sitzung: `export PATH=/opt/node24/bin:$P
 Compiler und TeX-Paket lokal bauen (Ubuntu):
 
 ```bash
-apt-get install -y poppler-utils libfontconfig-dev libfreetype-dev libgraphite2-dev libicu-dev libpng-dev
+apt-get install -y poppler-utils valgrind libfontconfig-dev libfreetype-dev libgraphite2-dev libicu-dev libpng-dev
 (cd native && cargo build --release)
 python3 tex/pack.py download
 python3 tex/pack.py build --program native/target/release/cvset-tex
