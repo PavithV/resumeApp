@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "check": "tsc && eslint . && prettier --check . && vitest run && playwright test",
-    "check:android": "cd android && ./gradlew ktlintCheck detekt lintDebug testDebugUnitTest",
+    "check:android": "cd android && ./gradlew :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest",
     "format": "prettier --write .",
     "test": "vitest",
     "cases:render": "tsx scripts/render-cases.ts",

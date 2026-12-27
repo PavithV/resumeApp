@@ -1,0 +1,78 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "org.example.cvset"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        // Placeholder, the final ID has to be fixed before the first release
+        applicationId "org.example.cvset"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "0.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+    packaging {
+        jniLibs {
+            // libcvsettex.so is a program. Android can only start it when the
+            // file is unpacked during installation.
+            useLegacyPackaging = true
+            // Already stripped by native/build-android.sh
+            keepDebugSymbols += '**/libcvsettex.so'
+        }
+    }
+    sourceSets {
+        // Written by `npm run cases:render`
+        androidTest.assets.srcDirs += '../../build/test-assets'
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    lint {
+        abortOnError = true
+        warningsAsErrors = true
+        // Newer versions are not a defect, updates are done on purpose
+        disable += ['GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi']
+    }
+}
+
+configurations {
+    ktlint
+    detekt
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test:runner:1.7.0"
+
+    ktlint "com.pinterest.ktlint:ktlint-cli:1.8.0"
+    detekt "io.gitlab.arturbosch.detekt:detekt-cli:1.23.8"
+}
+
+// Both tools run as plain programs, so they do not depend on the Gradle version
+tasks.register('ktlintCheck', JavaExec) {
+    group = 'verification'
+    classpath = configurations.ktlint
+    mainClass = 'com.pinterest.ktlint.Main'
+    args 'src/**/*.kt'
+}
+
+tasks.register('detekt', JavaExec) {
+    group = 'verification'
+    classpath = configurations.detekt
+    mainClass = 'io.gitlab.arturbosch.detekt.cli.Main'
+    args '--input', 'src', '--config', "$rootDir/detekt.yml", '--build-upon-default-config'
+}
+
+apply from: 'capacitor.build.gradle'

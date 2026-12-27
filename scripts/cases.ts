@@ -6,7 +6,7 @@ import type { FormValues } from '../src/core/types'
 
 export const ROOT = join(import.meta.dirname, '..')
 /** One folder per case with main.tex and the files it needs */
-export const CASES_DIR = join(ROOT, 'build/cases')
+export const CASES_DIR = join(ROOT, 'build/test-assets/cases')
 
 export interface Case {
   name: string

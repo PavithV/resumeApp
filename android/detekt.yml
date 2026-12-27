@@ -1,0 +1,8 @@
+# Changes to the default rules
+complexity:
+  TooManyFunctions:
+    ignoreAnnotated: ['CapacitorPlugin']
+naming:
+  # Test names are sentences
+  FunctionNaming:
+    excludes: ['**/test/**', '**/androidTest/**']
