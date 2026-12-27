@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 3 sind abgeschlossen, Schritt 4 ist umgesetzt, seine Emulator-Tests stehen noch aus. Danach folgt Schritt 5. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
+Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 4 sind abgeschlossen, als Nächstes folgt Schritt 5. Offen aus Schritt 2 ist der Neubau von 3, 5 und 9.
 
 ## 0. Das Wichtigste zuerst
 
@@ -193,7 +193,17 @@ Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52
 
 ### Ergebnis von Schritt 4
 
-Stand 27.12.2026: umgesetzt, `npm run check` ist grün. Die Emulator-Tests in der CI stehen noch aus.
+Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52161312069), Commit `82f9c0b`): Alle Tests sind auf allen vier Emulatoren grün. Die 63 PDFs je Emulator stimmen in Text und Bild mit denen vom PC überein.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 63 von 63 | 63 von 63 | 63 von 63 | 63 von 63 |
+| PDF, Median aller Vorlagen | 1,3 s | 1,4 s | 1,1 s | 1,0 s |
+| Vorlage 2 (die langsamste), Median | 2,3 s | 1,7 s | 1,8 s | 1,7 s |
+| PDF, langsamstes | 3,6 s | 3,4 s | 4,4 s | 3,3 s |
+| Spitzenspeicher des Compilers | 189 MB | 193 MB | 193 MB | 193 MB |
+
+Am Compiler hat sich nichts geändert, die Unterschiede zu Schritt 3 liegen vermutlich an den CI-Rechnern.
 
 * **Oberfläche:** Liste (zuletzt geändert zuerst), anlegen, umbenennen, Sprache des PDFs wählen, duplizieren, löschen mit Rückfrage. Die Zurück-Taste führt zur Liste und schließt den Dialog.
 * **Speichern:** Jede Änderung ist spätestens nach 0,5 s in der Datei, auch wenn jemand ohne Pause tippt, und sofort, wenn die App in den Hintergrund geht. Schlägt es fehl, bleibt die Eingabe erhalten, und die App nennt den Grund und bietet einen neuen Versuch an. Wird durch Löschen Platz frei, versucht sie es von selbst noch einmal.
@@ -201,6 +211,7 @@ Stand 27.12.2026: umgesetzt, `npm run check` ist grün. Die Emulator-Tests in de
 * **Beschädigte Dateien** und Dateien einer neueren App-Version stehen als „Nicht lesbarer Lebenslauf“ in der Liste. Die App löscht sie nie von selbst. Lässt sich der Ordner nicht lesen, zeigt sie eine Meldung statt einer leeren Liste.
 * **Eigene Dateien** prüft die App nur auf Typen, nicht auf Längen. Ein zu langer Text sperrt so niemanden aus seinem Lebenslauf aus.
 * **Zusätzlich gefunden und behoben:** Geleerte Felder kamen im PDF zurück, wenn die Datei zusätzlich `url` oder `city` enthielt. `normalizeResume` läuft jetzt nur noch beim Einlesen fremder Dateien.
+* **Tastatur:** Auf kleinen Bildschirmen verdeckte sie die Anzeige „Gespeichert“. Die Anzeige steht jetzt oben neben „Zurück“, ein Playwright-Test mit 320 × 380 Pixeln prüft das.
 * **Für Schritt 5:** Nach einem Neustart beginnt die App mit der Liste, der offene Bildschirm soll erhalten bleiben. Die Texte der Oberfläche stehen noch auf Deutsch direkt in den Bildschirmen.
 
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.

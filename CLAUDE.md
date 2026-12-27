@@ -11,7 +11,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
 - Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen dazu gibt es in der Oberfläche noch nicht, sie kommen mit Schritt 5 und 8.
-- Schritt 4 ist umgesetzt, die Emulator-Tests in der CI stehen noch aus: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien. Ein Lebenslauf besteht in der Oberfläche bisher nur aus Titel und Sprache. Der Knopf „PDF erstellen“ nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`), bis Schritt 6 ihn ersetzt.
+- Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien. Ein Lebenslauf besteht in der Oberfläche bisher nur aus Titel und Sprache. Der Knopf „PDF erstellen“ nutzt weiter den erfundenen Lebenslauf (`src/features/TestPdf.tsx`), bis Schritt 6 ihn ersetzt.
 - **Als Nächstes: Schritt 5** (Editor), siehe PLAN.md, Abschnitte 6, 7 und 11. Er erweitert `src/features/ResumeScreen.tsx`. Nach einem Neustart der Seite soll er auch den offenen Bildschirm wieder zeigen, bisher beginnt die App immer mit der Liste.
 
 ## Regeln des Nutzers
@@ -81,6 +81,7 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
 - `tsc` erkennt zu neue Browserfunktionen und CSS nicht. In Chrome 69 fehlen zum Beispiel `crypto.randomUUID`, `structuredClone`, `dateStyle` und `gap` in Flex-Layouts.
+- Auf kleinen Bildschirmen lässt die Tastatur nur etwa 320 × 380 Pixel frei. Was beim Tippen sichtbar sein muss, gehört nach oben.
 - Capacitor behandelt die Zurück-Taste nicht, das macht `MainActivity`.
 - `normalizeResume` läuft nur beim Einlesen fremder Dateien. Ein zweites Mal würde es geleerte Felder wieder füllen.
 - Vite startet pro Projekt nur einmal. Läuft noch ein Dev-Server, scheitert Playwright mit „Found another Vite dev process“.
