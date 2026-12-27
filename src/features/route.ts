@@ -168,7 +168,13 @@ export function useScreenChange(route: Route) {
   useEffect(() => {
     const before = last.current
     last.current = { address, depth, isQuestion }
-    if (address !== before.address && !isQuestion && !before.isQuestion) {
+    if (
+      address !== before.address &&
+      !isQuestion &&
+      !before.isQuestion &&
+      // Someone who is typing already must not lose the input
+      !document.activeElement?.matches('input, textarea, select')
+    ) {
       const headings = [
         ...document.querySelectorAll<HTMLElement>('[tabindex="-1"]')
       ].filter((heading) => heading.offsetParent)

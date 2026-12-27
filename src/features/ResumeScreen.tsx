@@ -28,7 +28,7 @@ export function ResumeScreen({
   document,
   saved,
   library,
-  section,
+  section: chosen,
   entry
 }: {
   document: ResumeDocument
@@ -43,6 +43,8 @@ export function ResumeScreen({
   const checked = useDeferredValue(resume)
   const check = useMemo(() => checkResume(checked), [checked])
   const [removed, setRemoved] = useState<Removed>()
+  // On a tablet the profile is already open next to the overview
+  const section = chosen ?? 'profile'
   const screen = [id, section, entry].join('/')
 
   const change: Editor['change'] = (changeResume) => {
@@ -90,20 +92,20 @@ export function ResumeScreen({
           )}
         </div>
       </div>
-      <div className={section ? 'editor section-open' : 'editor'}>
+      <div className={chosen ? 'editor section-open' : 'editor'}>
         <div className="overview">
           <Overview
             document={document}
             library={library}
             editor={editor}
-            open={section ?? 'profile'}
+            open={section}
           />
         </div>
         <div className="section">
           <SectionPane
             key={screen}
             editor={editor}
-            section={section ?? 'profile'}
+            section={section}
             entry={entry}
           />
         </div>

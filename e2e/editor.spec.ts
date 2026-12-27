@@ -205,6 +205,29 @@ test('turning the device keeps the input and the screen', async ({ page }) => {
   await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
 })
 
+test('opening a section does not take the focus from an input', async ({
+  page
+}) => {
+  await newResume(page)
+  if (isTablet()) {
+    // Its fields are next to the overview already
+    const name = page.getByLabel('Name', { exact: true })
+    await name.fill('Ada')
+    await page.evaluate(() => {
+      location.hash += '/profile'
+    })
+    await expect(page).toHaveURL(/profile$/)
+    await page.waitForTimeout(200)
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('Ada')
+  } else {
+    await openSection(page, 'Persönliche Daten')
+    await expect(
+      page.getByRole('heading', { name: 'Persönliche Daten' })
+    ).toBeFocused()
+  }
+})
+
 test('shows the sections next to the content only on tablets', async ({
   page
 }) => {
@@ -320,6 +343,8 @@ test('the input is not hidden behind the bar', async ({ page }) => {
   await openSection(page, 'Persönliche Daten')
   for (const label of ['Webseite', 'Telefon', 'Name']) {
     const input = page.getByLabel(label, { exact: true })
+    // Before the screen is open, it cannot get the focus
+    await expect(input).toBeVisible()
     await input.focus()
     const isOnTop = await input.evaluate((element) => {
       const { left, top } = element.getBoundingClientRect()
