@@ -134,7 +134,7 @@ pub fn run(request: &Request) -> Result<Report, Failure> {
         write(path, list.as_bytes())?;
     }
 
-    outcome.map_err(|error| classify(error.into()))?;
+    outcome.map_err(classify)?;
     let pdf = files
         .remove(&format!("{JOB}.pdf"))
         .ok_or_else(|| Failure::Latex("the document has no pages".into()))?;
@@ -192,7 +192,7 @@ fn peak_kb() -> i64 {
     unsafe {
         let mut usage: libc::rusage = mem::zeroed();
         if libc::getrusage(libc::RUSAGE_SELF, &mut usage) == 0 {
-            i64::from(usage.ru_maxrss)
+            usage.ru_maxrss
         } else {
             0
         }
