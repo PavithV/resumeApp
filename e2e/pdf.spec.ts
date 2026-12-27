@@ -97,7 +97,7 @@ test('can be cancelled and started again', async ({ page }) => {
   await start(page, 'Ada', '?fail=slow')
   await button(page, 'PDF erstellen').click()
   await expect(status(page)).toContainText('PDF wird erstellt')
-  await expect(page.getByRole('progressbar')).toBeVisible()
+  await expect(page.locator('.progress')).toBeVisible()
   await button(page, 'Abbrechen').click()
   await expect(status(page)).toHaveText('Das PDF ist noch nicht erstellt.')
   await button(page, 'PDF erstellen').click()

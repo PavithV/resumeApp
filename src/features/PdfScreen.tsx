@@ -4,7 +4,7 @@ import { stateFor, type PdfMaker, type PdfState } from '../compiler/pdf-maker'
 import { checkResume, isBlocked } from '../core/check'
 import type { UnsupportedCharacters } from '../core/clean'
 import { templateName } from '../core/templates'
-import { useTexts } from '../i18n'
+import { useTexts, type Texts } from '../i18n'
 import type { ResumeDocument } from '../storage/document'
 import { describeField, routeTo } from './editor/editor'
 import { goBack, navigate } from './route'
@@ -48,9 +48,12 @@ export function PdfScreen({
       </div>
       <h1 tabIndex={-1}>{texts.pdf}</h1>
       <p>{texts.pdfTemplate(templateName(resume.selectedTemplate))}</p>
-      <div role="status">
-        <Status state={state} />
-      </div>
+      <p role="status">{describe(state, texts)}</p>
+      {/* Not <progress>: when it disappears, WebView 91 no longer tells screen
+          readers about changes of the page */}
+      {state.status === 'working' && (
+        <div className="progress" aria-hidden="true" />
+      )}
       {state.status === 'none' &&
         (isBlocked(check) ? (
           <p>{check.blank ? texts.blankResume : texts.pdfBlocked}</p>
@@ -100,26 +103,16 @@ export function PdfScreen({
   )
 }
 
-function Status({ state }: { state: PdfState }) {
-  const texts = useTexts()
+function describe(state: PdfState, texts: Texts): string {
   switch (state.status) {
     case 'none':
-      return <p>{texts.noPdf}</p>
+      return texts.noPdf
     case 'working':
-      return (
-        <>
-          <p>{texts.creatingPdf}</p>
-          <progress aria-label={texts.creatingPdf} />
-        </>
-      )
+      return texts.creatingPdf
     case 'failed':
-      return (
-        <p>
-          {texts.pdfFailed} {texts.compilerErrors[state.error.code]}
-        </p>
-      )
+      return `${texts.pdfFailed} ${texts.compilerErrors[state.error.code]}`
     case 'done':
-      return <p>{texts.pdfReady(state.pdf.pages)}</p>
+      return texts.pdfReady(state.pdf.pages)
   }
 }
 
