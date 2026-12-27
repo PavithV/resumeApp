@@ -1,8 +1,7 @@
+import { checkLength } from './check'
 import {
   isList,
   isRecord,
-  mapFields,
-  MAX_LENGTH,
   MAX_TOTAL_LENGTH,
   RESUME_FIELDS,
   type Shape
@@ -42,19 +41,11 @@ export function parseResume(text: string): ParseResult {
     return read
   }
 
-  const fields: string[] = []
-  let total = 0
-  mapFields(read.resume, RESUME_FIELDS, (text, kind, path) => {
-    total += text.length
-    if (text.length > MAX_LENGTH[kind]) {
-      fields.push(path)
-    }
-    return text
-  })
-  if (fields.length) {
-    return { ok: false, code: 'too_long', fields }
+  const { length, tooLong } = checkLength(read.resume)
+  if (tooLong.length) {
+    return { ok: false, code: 'too_long', fields: tooLong }
   }
-  if (total > MAX_TOTAL_LENGTH) {
+  if (length > MAX_TOTAL_LENGTH) {
     return { ok: false, code: 'too_large' }
   }
   return { ok: true, resume: normalizeResume(read.resume) }

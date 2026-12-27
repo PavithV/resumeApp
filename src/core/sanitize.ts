@@ -62,7 +62,7 @@ export function normalizeResume<T extends Partial<FormValues>>(values: T): T {
   }
 }
 
-function hasContent(value: unknown): boolean {
+export function hasContent(value: unknown): boolean {
   if (Array.isArray(value)) {
     return value.some(hasContent)
   }
