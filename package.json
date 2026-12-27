@@ -14,6 +14,7 @@
     "check:android": "cd android && ./gradlew :app:ktlintCheck :app:detekt :app:lintDebug :app:testDebugUnitTest",
     "format": "prettier --write .",
     "test": "vitest",
+    "characters": "tsx scripts/characters.ts",
     "cases:render": "tsx scripts/render-cases.ts",
     "cases:compile": "tsx scripts/compile-cases.ts",
     "cases:check": "tsx scripts/check-pdfs.ts"
