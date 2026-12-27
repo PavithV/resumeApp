@@ -171,7 +171,15 @@ Das TeX-Paket hat jetzt 189 Dateien und 12,1 MB samt Format, dazu kommen die Vor
 
 ### Ergebnis von Schritt 3
 
-9 Vorlagen × 6 erfundene Lebensläufe (5 deutsch, 1 englisch), dazu pro Vorlage ein Dokument, in dem jedes Feld alle erlaubten Zeichen enthält: 63 Fälle, auf dem PC alle korrekt.
+Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52153871564), Commit `e99091f`): 9 Vorlagen × 6 erfundene Lebensläufe (5 deutsch, 1 englisch), dazu pro Vorlage ein Dokument, in dem jedes Feld alle erlaubten Zeichen enthält. Das sind 63 Fälle. Die PDFs aus allen Emulatoren stimmen in Text und Bild mit denen vom PC überein.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 63 von 63 | 63 von 63 | 63 von 63 | 63 von 63 |
+| PDF, Median aller Vorlagen | 1,0 s | 0,8 s | 0,8 s | 0,8 s |
+| Vorlage 2 (die langsamste), Median | 1,8 s | 1,4 s | 1,8 s | 1,3 s |
+| PDF, langsamstes | 2,6 s | 2,0 s | 2,1 s | 3,6 s |
+| Spitzenspeicher des Compilers | 189 MB | 193 MB | 193 MB | 193 MB |
 
 * **Prüfung beim Lesen** (`parse.ts`): Falsche Typen, kaputtes JSON und zu lange Texte ergeben einen Fehlercode mit den betroffenen Feldern. Zahlen werden zu Text, `null` gilt als leer, unbekannte Felder bleiben erhalten.
 * **Grenzen** (`fields.ts`): 500 Zeichen pro Zeile, 5.000 pro Stichpunkt oder Beschreibung, 2.000 pro Link, 200 pro Telefonnummer, 100.000 insgesamt, 2 MB pro Datei.
@@ -179,6 +187,8 @@ Das TeX-Paket hat jetzt 189 Dateien und 12,1 MB samt Format, dazu kommen die Vor
 * **Links:** Ziel und sichtbarer Text werden getrennt erzeugt. Text, der keine Adresse ist („auf Anfrage“), wird kein Link. E-Mail-Adressen sind jetzt in allen Vorlagen anklickbar.
 * **Zusätzlich gefunden und behoben:** Beginnt ein Text mit `[` oder `*`, brachen mehrere Vorlagen ab. Überschriften mit weniger als drei Buchstaben („IT“) brachen Vorlage 2 ab. Sehr lange Wörter, Kontakte und Namen von Kenntnissen liefen aus der Seite. In Vorlage 4 standen Kenntnisse tiefer als ihr Name.
 * **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
+* **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte er dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
+* **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, das muss Schritt 4 und 5 mit laufendem Speichern abfangen.
 * **Noch ohne Oberfläche:** Meldungen, Zähler und die Sperre bei leerem Lebenslauf kommen mit dem Editor (Schritt 5), die Importmeldungen in Schritt 8.
 
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.

@@ -78,6 +78,8 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Älteste WebView ist Chrome 69 (API 28). `src/tsconfig.json` erlaubt deshalb nur ES2018, zu neue Funktionen sind Compilerfehler.
 - `||` bei Texten in `src/core` ist Absicht: Eine leere Überschrift soll den Standard bekommen.
 - TypeScript bleibt bei 6.0, solange typescript-eslint 7 nicht unterstützt. Playwright bleibt bei 1.63, passend zum vorinstallierten Browser.
+- `tex/src/widehyph.tex` nicht entfernen: Ohne dieses Trennmuster liest XeTeX bei seltenen Buchstaben fremden Speicher und stürzt manchmal ab. Prüfen: `scripts/check-hyphenation.sh native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats` (braucht valgrind).
+- Android kann den Prozess der WebView jederzeit beenden. `MainActivity` lädt die Seite dann neu, ihr Zustand ist weg. Eingaben deshalb laufend speichern.
 - `native/src/readable.rs` korrigiert den kopierbaren Text im fertigen PDF („-“ statt U+2011, „ff“ statt Ligatur). `\XeTeXgenerateactualtext` ist keine Alternative, es schreibt in Tectonic falsche Zeichen.
 - Wo eine Vorlage Buchstaben absichtlich ändert (Großschrift, Kapitälchen, SS statt ẞ), steht das pro Feld in `EXCEPTIONS` in `scripts/pdf-text.ts`. Alles andere muss genau wie eingegeben im PDF stehen.
 - Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.
