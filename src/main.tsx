@@ -2,15 +2,27 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import type { Compiler } from './compiler/compiler'
+import { startWithList } from './features/route'
+import { Library } from './storage/library'
+import type { ResumeStorage } from './storage/storage'
 import './style.css'
 
-async function loadCompiler(): Promise<Compiler> {
+async function loadDevice(): Promise<{
+  compiler: Compiler
+  storage: ResumeStorage
+}> {
   if (import.meta.env.DEV) {
     const { createFakeCompiler } = await import('./compiler/fake')
-    return createFakeCompiler(new URLSearchParams(location.search).get('fail'))
+    const { createFakeStorage } = await import('./storage/fake')
+    const failing = new URLSearchParams(location.search)
+    return {
+      compiler: createFakeCompiler(failing.get('fail')),
+      storage: createFakeStorage(failing.get('storage'))
+    }
   }
   const { nativeCompiler } = await import('./compiler/native')
-  return nativeCompiler
+  const { nativeStorage } = await import('./storage/native')
+  return { compiler: nativeCompiler, storage: nativeStorage }
 }
 
 const root = document.getElementById('root')
@@ -18,10 +30,22 @@ if (!root) {
   throw new Error('index.html has no #root')
 }
 
-void loadCompiler().then((compiler) => {
+startWithList()
+
+void loadDevice().then(({ compiler, storage }) => {
+  const library = new Library(storage)
+  void library.load()
+
+  // Android may end an app in the background without telling it
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      void library.save()
+    }
+  })
+
   createRoot(root).render(
     <StrictMode>
-      <App compiler={compiler} />
+      <App compiler={compiler} library={library} />
     </StrictMode>
   )
 })

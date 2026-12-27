@@ -15,7 +15,9 @@ test('names the reason when the compiler fails', async ({ page }) => {
   await page.getByRole('button', { name: 'PDF erstellen' }).click()
 
   await expect(page.getByRole('status')).toContainText('out_of_space')
-  await expect(page.getByRole('button')).toBeEnabled()
+  await expect(
+    page.getByRole('button', { name: 'PDF erstellen' })
+  ).toBeEnabled()
 })
 
 test('fits the screen without scrolling sideways', async ({ page }) => {

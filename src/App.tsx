@@ -1,88 +1,88 @@
-import { useState } from 'react'
-import demo from '../testdata/resumes/de/demo.json'
-import {
-  toCompilerError,
-  type CompileResult,
-  type Compiler,
-  type CompilerErrorCode
-} from './compiler/compiler'
-import { parseResume } from './core/parse'
-import getTemplateData from './core/templates'
+import { useSyncExternalStore } from 'react'
+import type { Compiler } from './compiler/compiler'
+import { DeleteDialog } from './features/DeleteDialog'
+import { ResumeList } from './features/ResumeList'
+import { ResumeScreen } from './features/ResumeScreen'
+import { TestPdf } from './features/TestPdf'
+import { useRoute } from './features/route'
+import type { Library, LibraryState } from './storage/library'
 
-/**
- * Step 1 of the plan: one button, one template, one invented resume. This
- * screen only proves that the compiler works and shows what it costs.
- */
+export function App({
+  compiler,
+  library
+}: {
+  compiler: Compiler
+  library: Library
+}) {
+  const state = useSyncExternalStore(library.subscribe, library.getState)
+  const { screen, id } = useRoute()
 
-type State =
-  | { name: 'idle' }
-  | { name: 'working' }
-  | { name: 'done'; prepareMillis: number; result: CompileResult }
-  | { name: 'failed'; code: CompilerErrorCode; details: string }
-
-const seconds = (millis: number) =>
-  `${(millis / 1000).toLocaleString('de', { maximumFractionDigits: 2 })} s`
-
-async function createPdf(compiler: Compiler): Promise<State> {
-  try {
-    const { millis: prepareMillis } = await compiler.prepare()
-    const parsed = parseResume(JSON.stringify(demo))
-    if (!parsed.ok) {
-      throw new Error('demo.json is not a resume')
-    }
-    const { texDoc, opts } = getTemplateData(parsed.resume, 'de')
-    const result = await compiler.compile({
-      texDoc,
-      inputs: opts.inputs ?? [],
-      fonts: opts.fonts ?? []
-    })
-    return { name: 'done', prepareMillis, result }
-  } catch (error) {
-    const { code, details } = toCompilerError(error)
-    return { name: 'failed', code, details }
+  if (state.status === 'loading') {
+    return (
+      <main>
+        <p>Lebensläufe werden geladen …</p>
+      </main>
+    )
   }
-}
-
-export function App({ compiler }: { compiler: Compiler }) {
-  const [state, setState] = useState<State>({ name: 'idle' })
-
-  const start = () => {
-    setState({ name: 'working' })
-    void createPdf(compiler).then(setState)
+  if (state.status === 'failed') {
+    return (
+      <main>
+        <p role="alert">Die Lebensläufe konnten nicht geladen werden.</p>
+        <button type="button" onClick={() => void library.load()}>
+          Erneut versuchen
+        </button>
+      </main>
+    )
   }
 
+  const open = state.documents.find((document) => document.id === id)
   return (
     <main>
-      <h1>CVset</h1>
-      <p>Testversion: Vorlage 10 mit einem erfundenen Lebenslauf.</p>
-      <button type="button" onClick={start} disabled={state.name === 'working'}>
-        PDF erstellen
-      </button>
-      <div role="status">
-        {state.name === 'working' && <p>PDF wird erstellt …</p>}
-        {state.name === 'done' && (
-          <>
-            <p>PDF fertig</p>
-            <dl>
-              <dt>Vorbereitung</dt>
-              <dd>{seconds(state.prepareMillis)}</dd>
-              <dt>PDF</dt>
-              <dd>{seconds(state.result.millis)}</dd>
-              <dt>Seiten</dt>
-              <dd>{state.result.pages}</dd>
-              <dt>Speicher</dt>
-              <dd>{Math.round(state.result.peakKb / 1024)} MB</dd>
-            </dl>
-          </>
-        )}
-        {state.name === 'failed' && (
-          <>
-            <p>PDF konnte nicht erstellt werden ({state.code})</p>
-            <pre>{state.details}</pre>
-          </>
-        )}
-      </div>
-      <footer>{navigator.userAgent}</footer>
+      <Problem state={state} library={library} />
+      {screen === 'edit' && open ? (
+        <ResumeScreen document={open} saved={state.saved} library={library} />
+      ) : (
+        <>
+          <ResumeList state={state} library={library} />
+          <TestPdf compiler={compiler} />
+        </>
+      )}
+      {screen === 'delete' && id && (
+        <DeleteDialog
+          title={open ? open.title : 'Nicht lesbarer Lebenslauf'}
+          onDelete={() => void library.delete(id)}
+        />
+      )}
     </main>
+  )
+}
+
+function Problem({
+  state: { problem },
+  library
+}: {
+  state: LibraryState
+  library: Library
+}) {
+  if (!problem) {
+    return null
+  }
+  const what =
+    problem.action === 'save'
+      ? 'Deine Änderungen konnten nicht gespeichert werden.'
+      : 'Der Lebenslauf konnte nicht gelöscht werden.'
+  return (
+    <div role="alert" className="problem">
+      <p>
+        {what}
+        {problem.code === 'out_of_space' &&
+          ' Auf dem Gerät ist kein Platz mehr frei.'}
+      </p>
+      {problem.action === 'save' && (
+        <button type="button" onClick={() => void library.save()}>
+          Erneut versuchen
+        </button>
+      )}
+    </div>
   )
 }

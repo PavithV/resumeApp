@@ -12,10 +12,13 @@ main {
   padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 1.5rem 1.5rem;
 }
 
+/* Chrome 69 has no `gap` for flex layouts, so margins separate the parts */
+
 button {
   min-height: 3rem;
+  margin: 0.25rem 0.5rem 0.25rem 0;
   padding: 0 1.5rem;
-  border: 0;
+  border: 1px solid #1f4e79;
   border-radius: 0.5rem;
   font: inherit;
   font-weight: 600;
@@ -25,6 +28,109 @@ button {
 
 button:disabled {
   opacity: 0.6;
+}
+
+button.quiet {
+  padding: 0 1rem;
+  color: #1f4e79;
+  background: #fff;
+}
+
+button.danger {
+  border-color: #a4262c;
+  background: #a4262c;
+}
+
+.resumes {
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumes li {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #c4c4c4;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+/* Chrome 69 does not know `anywhere` */
+.resumes li,
+dialog {
+  word-break: break-word;
+}
+
+.resumes p {
+  margin: 0 0 0.5rem;
+  color: #4b4b4b;
+}
+
+.resumes .title {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.125rem;
+  text-align: left;
+  color: #1f4e79;
+  background: none;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid #767676;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  background: #fff;
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  color: #4b4b4b;
+}
+
+.problem {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #a4262c;
+  border-radius: 0.5rem;
+  background: #fdf3f4;
+}
+
+.problem p {
+  margin: 0 0 0.5rem;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: calc(100% - 3rem);
+  max-width: 28rem;
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+dialog p {
+  margin: 0 0 1rem;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
 }
 
 dt {
@@ -40,7 +146,8 @@ pre {
   white-space: pre-wrap;
 }
 
-footer {
+small {
+  display: block;
   margin-top: 2rem;
   font-size: 0.75rem;
   overflow-wrap: anywhere;
