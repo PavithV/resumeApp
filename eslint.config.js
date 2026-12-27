@@ -1,0 +1,40 @@
+import js from '@eslint/js'
+import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig, globalIgnores } from 'eslint/config'
+import tseslint from 'typescript-eslint'
+
+export default defineConfig(
+  globalIgnores([
+    'dist',
+    'build',
+    'android',
+    'native',
+    'playwright-report',
+    'test-results'
+  ]),
+  js.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked,
+      reactHooks.configs.flat.recommended
+    ],
+    languageOptions: {
+      parserOptions: { projectService: true }
+    },
+    rules: {
+      // The code taken over from cvset uses `type` everywhere
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      // `heading || 'Work'` is meant to replace empty texts as well
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } }
+      ],
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        { allowNumber: true }
+      ]
+    }
+  }
+)

@@ -1,0 +1,73 @@
+{
+  "basics": {
+    "name": "Zoë Dvořák-Ångström",
+    "email": "zoe.dvorak@example.org",
+    "phone": "+49 (0) 30 0000-000",
+    "website": "https://example.org/zoe",
+    "location": {
+      "address": "Çeşme-Weg 1½, Köln"
+    }
+  },
+  "education": [
+    {
+      "institution": "École Fictive",
+      "location": "Orléans",
+      "studyType": "M. A.",
+      "area": "Œuvres & Ästhetik",
+      "score": "5 / 6",
+      "startDate": "10/2012",
+      "endDate": "03/2015"
+    }
+  ],
+  "work": [
+    {
+      "name": "Smørrebrød & Co. KG",
+      "position": "C#- und C++-Entwicklung",
+      "location": "Århus",
+      "startDate": "04/2015",
+      "endDate": "heute",
+      "highlights": [
+        "100 % von $1_000 & #1 – {geschweift} [eckig] <spitz> |senkrecht|",
+        "\\textbf{kein Befehl} \\input{/etc/passwd} %kein Kommentar",
+        "Preise: 5 €, 3 £, 2 ¥, 1 ¢ · § 5 Abs. 2 · 20 °C ± 0,5 · 3 × 4 = 12",
+        "»Anführung« ‚einfach‘ „doppelt“ «guillemets» “englisch” – Gedankenstrich — lang … Punkte"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Sprachen",
+      "keywords": [
+        "Čeština",
+        "Polski: ąćęłńóśźż",
+        "Türkçe: ğışİ",
+        "Español: ñ¿¡"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "ẞ und ß",
+      "description": "Großes ẞ, kleines ß, Ä Ö Ü ä ö ü",
+      "keywords": ["a~b", "a^b", "a\\b", "a_b"],
+      "url": "https://example.org/a_b?c=100&d=e"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Preis für „Größe“",
+      "date": "2020",
+      "awarder": "Verein für Übermaß e. V.",
+      "summary": "Für Fleiß, Süßes & Äußeres"
+    }
+  ],
+  "headings": {
+    "education": "Ausbildung",
+    "work": "Berufserfahrung",
+    "skills": "Fähigkeiten & Sprachen",
+    "projects": "Projekte",
+    "awards": "Auszeichnungen"
+  },
+  "sections": ["profile", "education", "work", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

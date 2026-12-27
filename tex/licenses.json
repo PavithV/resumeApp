@@ -1,0 +1,229 @@
+{
+  "fonts/map/dvipdfmx": {
+    "license": "GPL-2.0-or-later",
+    "source": "dvipdfmx",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "fonts/map/glyphlist/glyphlist.txt": {
+    "license": "Apache-2.0",
+    "source": "Adobe Glyph List"
+  },
+  "fonts/map/glyphlist/pdfglyphlist.txt": {
+    "license": "Apache-2.0",
+    "source": "Adobe Glyph List, excerpt"
+  },
+  "fonts/map/glyphlist/texglyphlist.txt": {
+    "license": "GPL-2.0-or-later",
+    "source": "lcdf-typetools",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "fonts/misc/xetex/fontmapping/base": {
+    "license": "MIT",
+    "source": "XeTeX",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "fonts/opentype/public/lm": {
+    "license": "GUST Font License",
+    "source": "Latin Modern"
+  },
+  "fonts/tfm/adobe/zapfding": {
+    "license": "LPPL-1.3c",
+    "source": "PSNFSS metrics",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "fonts/tfm/public/cm": {
+    "license": "Knuth License",
+    "source": "Computer Modern"
+  },
+  "fonts/tfm/public/latex-fonts": {
+    "license": "LPPL-1.3c",
+    "source": "LaTeX fonts",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "tex/generic/atbegshi": {
+    "license": "LPPL-1.3c",
+    "source": "atbegshi"
+  },
+  "tex/generic/babel": {
+    "license": "LPPL-1.3c",
+    "source": "babel"
+  },
+  "tex/generic/bigintcalc": {
+    "license": "LPPL-1.3c",
+    "source": "bigintcalc"
+  },
+  "tex/generic/bitset": {
+    "license": "LPPL-1.3c",
+    "source": "bitset"
+  },
+  "tex/generic/gettitlestring": {
+    "license": "LPPL-1.3c",
+    "source": "gettitlestring"
+  },
+  "tex/generic/hyph-utf8/loadhyph": {
+    "license": "MIT",
+    "source": "hyph-utf8"
+  },
+  "tex/generic/hyph-utf8/patterns/tex": {
+    "license": "MIT",
+    "source": "hyphen-german"
+  },
+  "tex/generic/hyphen/dumyhyph.tex": {
+    "license": "Public Domain",
+    "source": "hyphen-base"
+  },
+  "tex/generic/hyphen/hyphen.tex": {
+    "license": "Knuth License",
+    "source": "hyphen-base"
+  },
+  "tex/generic/hyphen/zerohyph.tex": {
+    "license": "Public Domain",
+    "source": "hyphen-base"
+  },
+  "tex/generic/iftex": {
+    "license": "LPPL-1.3c",
+    "source": "iftex"
+  },
+  "tex/generic/infwarerr": {
+    "license": "LPPL-1.3c",
+    "source": "infwarerr"
+  },
+  "tex/generic/intcalc": {
+    "license": "LPPL-1.3c",
+    "source": "intcalc"
+  },
+  "tex/generic/knuth-lib": {
+    "license": "Knuth License",
+    "source": "knuth-lib"
+  },
+  "tex/generic/kvdefinekeys": {
+    "license": "LPPL-1.3c",
+    "source": "kvdefinekeys"
+  },
+  "tex/generic/ltxcmds": {
+    "license": "LPPL-1.3c",
+    "source": "ltxcmds"
+  },
+  "tex/generic/pdfescape": {
+    "license": "LPPL-1.3c",
+    "source": "pdfescape"
+  },
+  "tex/generic/pdftexcmds": {
+    "license": "LPPL-1.3c",
+    "source": "pdftexcmds"
+  },
+  "tex/generic/stringenc": {
+    "license": "LPPL-1.3c",
+    "source": "stringenc"
+  },
+  "tex/generic/unicode-data": {
+    "license": "Unicode-3.0 and LPPL-1.3c",
+    "source": "unicode-data"
+  },
+  "tex/generic/uniquecounter": {
+    "license": "LPPL-1.3c",
+    "source": "uniquecounter"
+  },
+  "tex/latex/atveryend": {
+    "license": "LPPL-1.3c",
+    "source": "atveryend"
+  },
+  "tex/latex/auxhook": {
+    "license": "LPPL-1.3c",
+    "source": "auxhook"
+  },
+  "tex/latex/base": {
+    "license": "LPPL-1.3c",
+    "source": "LaTeX"
+  },
+  "tex/latex/enumitem": {
+    "license": "MIT",
+    "source": "enumitem"
+  },
+  "tex/latex/etoolbox": {
+    "license": "LPPL-1.3c",
+    "source": "etoolbox"
+  },
+  "tex/latex/firstaid": {
+    "license": "LPPL-1.3c",
+    "source": "latex-firstaid"
+  },
+  "tex/latex/fontspec": {
+    "license": "LPPL-1.3c",
+    "source": "fontspec"
+  },
+  "tex/latex/geometry": {
+    "license": "LPPL-1.3c",
+    "source": "geometry"
+  },
+  "tex/latex/graphics": {
+    "license": "LPPL-1.3c",
+    "source": "graphics"
+  },
+  "tex/latex/graphics-cfg": {
+    "license": "Public Domain",
+    "source": "graphics-cfg"
+  },
+  "tex/latex/graphics-def": {
+    "license": "LPPL-1.3c",
+    "source": "graphics-def"
+  },
+  "tex/latex/hycolor": {
+    "license": "LPPL-1.3c",
+    "source": "hycolor"
+  },
+  "tex/latex/hyperref": {
+    "license": "LPPL-1.3c",
+    "source": "hyperref"
+  },
+  "tex/latex/kvoptions": {
+    "license": "LPPL-1.3c",
+    "source": "kvoptions"
+  },
+  "tex/latex/kvsetkeys": {
+    "license": "LPPL-1.3c",
+    "source": "kvsetkeys"
+  },
+  "tex/latex/l3backend": {
+    "license": "LPPL-1.3c",
+    "source": "l3backend"
+  },
+  "tex/latex/l3kernel": {
+    "license": "LPPL-1.3c",
+    "source": "l3kernel"
+  },
+  "tex/latex/l3packages": {
+    "license": "LPPL-1.3c",
+    "source": "l3packages"
+  },
+  "tex/latex/lm": {
+    "license": "GUST Font License",
+    "source": "Latin Modern"
+  },
+  "tex/latex/needspace": {
+    "license": "LPPL-1.3c",
+    "source": "needspace",
+    "confirm": "Not stated in the file itself, confirm before the first release"
+  },
+  "tex/latex/refcount": {
+    "license": "LPPL-1.3c",
+    "source": "refcount"
+  },
+  "tex/latex/rerunfilecheck": {
+    "license": "LPPL-1.3c",
+    "source": "rerunfilecheck"
+  },
+  "tex/latex/tex-ini-files": {
+    "license": "Public Domain",
+    "source": "tex-ini-files"
+  },
+  "tex/latex/url": {
+    "license": "LPPL-1.3c",
+    "source": "url"
+  },
+  "tex/latex/xcolor": {
+    "license": "LPPL-1.3c",
+    "source": "xcolor",
+    "confirm": "Asks for xcolor.dtx to be offered along with the package, cover this in the source release"
+  }
+}

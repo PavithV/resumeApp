@@ -1,0 +1,211 @@
+{
+  "basics": {
+    "name": "Björn Überläng",
+    "email": "bjoern@example.org",
+    "location": {
+      "address": "Musterstadt"
+    }
+  },
+  "education": [
+    {
+      "institution": "Hochschule Musterstadt",
+      "location": "Musterstadt",
+      "studyType": "B. Sc.",
+      "area": "Größenlehre",
+      "score": "1,3",
+      "startDate": "2015",
+      "endDate": "2019"
+    }
+  ],
+  "work": [
+    {
+      "name": "Beispiel-Werk 1 GmbH",
+      "position": "Fachkraft für Prüfstände 1",
+      "location": "Musterstadt",
+      "startDate": "2023",
+      "endDate": "2024",
+      "highlights": [
+        "Station 1: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 1: Größere Umbauten begleitet und Übergaben für 3 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 2 GmbH",
+      "position": "Fachkraft für Prüfstände 2",
+      "location": "Musterstadt",
+      "startDate": "2022",
+      "endDate": "2023",
+      "highlights": [
+        "Station 2: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 2: Größere Umbauten begleitet und Übergaben für 4 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 3 GmbH",
+      "position": "Fachkraft für Prüfstände 3",
+      "location": "Musterstadt",
+      "startDate": "2021",
+      "endDate": "2022",
+      "highlights": [
+        "Station 3: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 3: Größere Umbauten begleitet und Übergaben für 5 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 4 GmbH",
+      "position": "Fachkraft für Prüfstände 4",
+      "location": "Musterstadt",
+      "startDate": "2020",
+      "endDate": "2021",
+      "highlights": [
+        "Station 4: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 4: Größere Umbauten begleitet und Übergaben für 6 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 5 GmbH",
+      "position": "Fachkraft für Prüfstände 5",
+      "location": "Musterstadt",
+      "startDate": "2019",
+      "endDate": "2020",
+      "highlights": [
+        "Station 5: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 5: Größere Umbauten begleitet und Übergaben für 7 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 6 GmbH",
+      "position": "Fachkraft für Prüfstände 6",
+      "location": "Musterstadt",
+      "startDate": "2018",
+      "endDate": "2019",
+      "highlights": [
+        "Station 6: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 6: Größere Umbauten begleitet und Übergaben für 8 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 7 GmbH",
+      "position": "Fachkraft für Prüfstände 7",
+      "location": "Musterstadt",
+      "startDate": "2017",
+      "endDate": "2018",
+      "highlights": [
+        "Station 7: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 7: Größere Umbauten begleitet und Übergaben für 9 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 8 GmbH",
+      "position": "Fachkraft für Prüfstände 8",
+      "location": "Musterstadt",
+      "startDate": "2016",
+      "endDate": "2017",
+      "highlights": [
+        "Station 8: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 8: Größere Umbauten begleitet und Übergaben für 10 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 9 GmbH",
+      "position": "Fachkraft für Prüfstände 9",
+      "location": "Musterstadt",
+      "startDate": "2015",
+      "endDate": "2016",
+      "highlights": [
+        "Station 9: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 9: Größere Umbauten begleitet und Übergaben für 11 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 10 GmbH",
+      "position": "Fachkraft für Prüfstände 10",
+      "location": "Musterstadt",
+      "startDate": "2014",
+      "endDate": "2015",
+      "highlights": [
+        "Station 10: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 10: Größere Umbauten begleitet und Übergaben für 12 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 11 GmbH",
+      "position": "Fachkraft für Prüfstände 11",
+      "location": "Musterstadt",
+      "startDate": "2013",
+      "endDate": "2014",
+      "highlights": [
+        "Station 11: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 11: Größere Umbauten begleitet und Übergaben für 13 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 12 GmbH",
+      "position": "Fachkraft für Prüfstände 12",
+      "location": "Musterstadt",
+      "startDate": "2012",
+      "endDate": "2013",
+      "highlights": [
+        "Station 12: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 12: Größere Umbauten begleitet und Übergaben für 14 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 13 GmbH",
+      "position": "Fachkraft für Prüfstände 13",
+      "location": "Musterstadt",
+      "startDate": "2011",
+      "endDate": "2012",
+      "highlights": [
+        "Station 13: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 13: Größere Umbauten begleitet und Übergaben für 15 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 14 GmbH",
+      "position": "Fachkraft für Prüfstände 14",
+      "location": "Musterstadt",
+      "startDate": "2010",
+      "endDate": "2011",
+      "highlights": [
+        "Station 14: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 14: Größere Umbauten begleitet und Übergaben für 16 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 15 GmbH",
+      "position": "Fachkraft für Prüfstände 15",
+      "location": "Musterstadt",
+      "startDate": "2009",
+      "endDate": "2010",
+      "highlights": [
+        "Station 15: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 15: Größere Umbauten begleitet und Übergaben für 17 Schichten vorbereitet"
+      ]
+    },
+    {
+      "name": "Beispiel-Werk 16 GmbH",
+      "position": "Fachkraft für Prüfstände 16",
+      "location": "Musterstadt",
+      "startDate": "2008",
+      "endDate": "2009",
+      "highlights": [
+        "Station 16: Prüfabläufe geplant, Messwerte ausgewertet und die Ergebnisse in regelmäßigen Runden mit Entwicklung, Einkauf und Fertigung besprochen, damit Änderungen früh genug ankommen",
+        "Station 16: Größere Umbauten begleitet und Übergaben für 18 Schichten vorbereitet"
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "name": "Programmierung",
+      "keywords": ["Kotlin", "TypeScript", "C++"]
+    },
+    {
+      "name": "Sprachen",
+      "keywords": ["Deutsch", "Englisch"]
+    }
+  ],
+  "headings": {},
+  "sections": ["profile", "education", "work", "skills", "projects", "awards"],
+  "selectedTemplate": 10
+}

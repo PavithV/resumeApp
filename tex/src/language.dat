@@ -1,0 +1,9 @@
+% Hyphenation patterns in the format: only the resume languages of the app
+english hyphen.tex
+=usenglish
+=USenglish
+=american
+german loadhyph-de-1901.tex
+ngerman loadhyph-de-1996.tex
+dumylang dumyhyph.tex
+nohyphenation zerohyph.tex

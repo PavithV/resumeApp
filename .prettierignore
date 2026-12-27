@@ -1,0 +1,10 @@
+dist
+build
+android
+native
+playwright-report
+test-results
+package-lock.json
+public/templates
+# Written by hand in German, tables would only get wider
+PLAN.md
