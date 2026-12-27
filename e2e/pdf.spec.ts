@@ -47,7 +47,7 @@ test('another template needs no new input', async ({ page }) => {
   await start(page)
   await page.getByRole('button', { name: /^Vorlage Pro/ }).click()
   const templates = page.getByRole('list', { name: 'Vorlagen' })
-  await expect(templates.getByRole('img')).toHaveCount(9)
+  await expect(templates.getByRole('img')).toHaveCount(12)
   // Every picture is there
   for (const image of await templates.getByRole('img').all()) {
     await expect

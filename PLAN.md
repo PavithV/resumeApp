@@ -506,3 +506,4 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Es kommen keine neuen Schriften und LaTeX-Pakete dazu. Die Schriften liegen weiter in den Ordnern der Vorlagen 2, 6 und 12.
 * Kyrillisch drucken jetzt 2, 3, 5, 10 und 12. Vorlage 9 druckt wie 1, 4, 6, 7 und 8 „SS“ statt ẞ.
 * Unter Linux bestehen alle Testfälle mit allen zwölf Vorlagen, die Vorlagen 10 bis 12 haben sich nicht geändert.
+* CI-Lauf 52185230947: Alle zwölf Vorlagen sind unter Linux und auf allen vier Emulatoren geprüft. `npm run check` war dort noch rot, weil ein Playwright-Test neun statt zwölf Vorlagen erwartete. Der Test ist angepasst.
