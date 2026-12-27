@@ -39,11 +39,14 @@ appId: org.example.cvset
     timeout: 10000
 - tapOn: 'Employer'
 - inputText: 'Example Ltd'
-# For Maestro a button is visible as soon as one pixel of it is above the
-# keyboard, and the tap would hit the keyboard
-- scrollUntilVisible:
-    element: 'Add point'
-    centerElement: true
+# Not scrollUntilVisible: Old WebViews report a button far below the screen as
+# one visible pixel. The keyboard stays open, so swipe above it.
+- swipe:
+    start: '90%, 50%'
+    end: '90%, 20%'
+- swipe:
+    start: '90%, 50%'
+    end: '90%, 20%'
 - tapOn: 'Add point'
 - extendedWaitUntil:
     visible: 'Point 1'
