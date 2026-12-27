@@ -129,6 +129,23 @@ Oberfläche auf Deutsch und Englisch, Tablet-Layout und Lizenzseite sind Grundan
 | Stabilität | 50 PDFs nacheinander ohne Absturz | wiederholte Abstürze ohne Lösung |
 | 16-KB-Seiten | alle nativen Bibliotheken bestehen | nicht lösbar |
 
+**Ergebnis vom 27.12.2026** ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52138451808), Commit `a080eda`, Vorlage 10):
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB | S10+ |
+|---|---|---|---|---|---|
+| PDF, Median aus 50 | 0,9 s | 1,3 s | 1,1 s | 1,0 s | offen |
+| PDF, langsamstes | 1,2 s | 2,4 s | 2,8 s | 2,1 s | offen |
+| Erster Start: Entpacken | 0,6 s | 1,5 s | 0,5 s | 2,9 s | offen |
+| Zum Vergleich: Format auf dem Gerät erzeugen | 6,3 s | 10,5 s | 15,6 s | 10,4 s | offen |
+| Spitzenspeicher des Compilers | 172 MB | 175 MB | 175 MB | 176 MB | offen |
+| Text, Umlaute, A4, Schriften | ok | ok | ok | ok | offen |
+
+* Die Emulatoren laufen mit `x86_64`. Das `arm64`-Programm ist gebaut und geprüft, startet aber erst auf dem S10+ zum ersten Mal.
+* Das am PC erzeugte Format läuft auf Android und wird mitgeliefert.
+* Die älteste WebView ist Chrome 69 (API 28). Sie ist das Build-Ziel, `tsc` lehnt im App-Code neuere JavaScript-Funktionen ab.
+* Maestro erkennt den Knopf in der WebView auf allen Versionen. UI Automator ist nicht nötig.
+* Für Schritt 2: Vorlage 10 schreibt in den kopierbaren Text statt „-“ das Zeichen U+2011, auch in der Web-App. Das kann beim Kopieren von E-Mail-Adressen und beim Auslesen durch Bewerbungssoftware stören.
+
 Werte zwischen den Spalten lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
