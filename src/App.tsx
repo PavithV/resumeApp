@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore, type MouseEvent } from 'react'
 import type { Compiler } from './compiler/compiler'
 import { DeleteDialog } from './features/DeleteDialog'
 import { ResumeList } from './features/ResumeList'
@@ -47,7 +47,10 @@ export function App({
       ? undefined
       : state.documents.find(({ id }) => id === route.id)
   return (
-    <main className={route.screen === 'edit' ? 'wide' : undefined}>
+    <main
+      className={route.screen === 'edit' ? 'wide' : undefined}
+      onMouseDown={keepFocus}
+    >
       <Problem state={state} library={library} />
       {route.screen === 'edit' && open ? (
         <ResumeScreen
@@ -72,6 +75,17 @@ export function App({
       )}
     </main>
   )
+}
+
+/**
+ * A tap on a button must not move the focus. It would close the keyboard, and
+ * old WebViews scroll a button at the edge of the screen into view before the
+ * click, which then hits something else.
+ */
+function keepFocus(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest('button')) {
+    event.preventDefault()
+  }
 }
 
 function Problem({

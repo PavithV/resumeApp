@@ -354,6 +354,24 @@ test('the input is not hidden behind the bar', async ({ page }) => {
   }
 })
 
+test('a tap on a button leaves the keyboard open', async ({ page }) => {
+  await newResume(page)
+  await openSection(page, 'Berufserfahrung')
+  await button(page, 'Eintrag hinzufügen').click()
+  await page.getByLabel('Arbeitgeber', { exact: true }).fill('Firma GmbH')
+  // When a button got the focus, WebView 91 scrolled during the tap, and the
+  // click hit something else
+  await page.evaluate(() => {
+    document.addEventListener('focusin', ({ target }) => {
+      const focused = document.documentElement.dataset
+      focused.log = `${focused.log ?? ''}${(target as Element).tagName} `
+    })
+  })
+  await button(page, 'Punkt hinzufügen').click()
+  await expect(page.getByLabel('Punkt 1', { exact: true })).toBeFocused()
+  await expect(page.locator('html')).toHaveAttribute('data-log', 'TEXTAREA ')
+})
+
 test('a screen begins at the top, and the one above stays where it was', async ({
   page
 }) => {
