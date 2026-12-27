@@ -7,6 +7,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.File
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.measureTimedValue
@@ -14,9 +15,6 @@ import kotlin.time.measureTimedValue
 /** The native side of src/compiler/native.ts. */
 @CapacitorPlugin(name = "Compiler")
 class CompilerPlugin : Plugin() {
-    private val worker = Executors.newSingleThreadExecutor()
-    private val busy = AtomicBoolean()
-
     private val installer by lazy { TexInstaller.forApp(context) }
     private val runner by lazy {
         TexRunner(File(context.applicationInfo.nativeLibraryDir, "libcvsettex.so"))
@@ -87,5 +85,11 @@ class CompilerPlugin : Plugin() {
                 call.reject(error.message ?: error.toString(), code.id)
             }
         }
+    }
+
+    /** Shared, because a job goes on when Android replaces the activity and its plugins. */
+    private companion object {
+        val worker: ExecutorService = Executors.newSingleThreadExecutor()
+        val busy = AtomicBoolean()
     }
 }
