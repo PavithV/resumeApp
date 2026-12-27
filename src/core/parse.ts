@@ -21,7 +21,7 @@ export type ParseResult =
   | { ok: false; code: 'wrong_type' | 'too_long'; fields: string[] }
 
 /**
- * Reads a stored or imported resume. Fields the app does not know are kept,
+ * Reads a resume from outside the app. Fields the app does not know are kept,
  * so that an export does not lose them.
  */
 export function parseResume(text: string): ParseResult {
@@ -36,6 +36,36 @@ export function parseResume(text: string): ParseResult {
   } catch {
     return { ok: false, code: 'not_json' }
   }
+
+  const read = readResume(value)
+  if (!read.ok) {
+    return read
+  }
+
+  const fields: string[] = []
+  let total = 0
+  mapFields(read.resume, RESUME_FIELDS, (text, kind, path) => {
+    total += text.length
+    if (text.length > MAX_LENGTH[kind]) {
+      fields.push(path)
+    }
+    return text
+  })
+  if (fields.length) {
+    return { ok: false, code: 'too_long', fields }
+  }
+  if (total > MAX_TOTAL_LENGTH) {
+    return { ok: false, code: 'too_large' }
+  }
+  return { ok: true, resume: normalizeResume(read.resume) }
+}
+
+/**
+ * Checks only the types. This is enough for resumes the app stored itself:
+ * a text that got too long must not lock the user out of the resume, and
+ * normalizeResume would fill in again what the user has cleared.
+ */
+export function readResume(value: unknown): ParseResult {
   if (!isRecord(value) || isDeeperThan(value, MAX_DEPTH)) {
     return { ok: false, code: 'not_a_resume' }
   }
@@ -51,21 +81,6 @@ export function parseResume(text: string): ParseResult {
     return { ok: false, code: 'wrong_type', fields }
   }
 
-  let total = 0
-  mapFields(checked, RESUME_FIELDS, (text, kind, path) => {
-    total += text.length
-    if (text.length > MAX_LENGTH[kind]) {
-      fields.push(path)
-    }
-    return text
-  })
-  if (fields.length) {
-    return { ok: false, code: 'too_long', fields }
-  }
-  if (total > MAX_TOTAL_LENGTH) {
-    return { ok: false, code: 'too_large' }
-  }
-
   // Older versions of resumake.io also stored sections that are none, and a
   // section that is listed twice would be printed twice
   const chosen = (sections as FormValues['sections'] | undefined)?.filter(
@@ -75,13 +90,13 @@ export function parseResume(text: string): ParseResult {
   const { selectedTemplate } = checked
   return {
     ok: true,
-    resume: normalizeResume({
+    resume: {
       ...checked,
       headings: checked.headings ?? {},
       sections: chosen ?? DEFAULT_SECTIONS,
       selectedTemplate:
         typeof selectedTemplate === 'number' ? selectedTemplate : 10
-    })
+    }
   }
 }
 
