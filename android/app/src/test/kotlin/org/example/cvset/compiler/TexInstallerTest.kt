@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -32,7 +33,8 @@ class TexInstallerTest {
     private fun installer(
         version: String,
         zip: ByteArray,
-    ) = TexInstaller(home) { name ->
+        reserve: (Long) -> Unit = {},
+    ) = TexInstaller(home, reserve) { name ->
         (if (name == "tex.version") version.toByteArray() else zip).inputStream()
     }
 
@@ -78,6 +80,16 @@ class TexInstallerTest {
 
         assertEquals(ErrorCode.NOT_READY, error.code)
         assertFalse(home.exists())
+    }
+
+    @Test
+    fun `reports a full device before unpacking`() {
+        val error =
+            assertThrows(CompilerException::class.java) {
+                installer("1", zip("bundle/a.sty" to "A")) { throw IOException("full") }.install()
+            }
+
+        assertEquals(ErrorCode.OUT_OF_SPACE, error.code)
     }
 
     @Test

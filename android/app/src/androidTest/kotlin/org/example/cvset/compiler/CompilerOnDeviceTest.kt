@@ -33,11 +33,8 @@ class CompilerOnDeviceTest {
 
     @Before
     fun install() {
-        tex = installer("tex").install()
+        tex = TexInstaller.forApp(app).install()
     }
-
-    private fun installer(folder: String) =
-        TexInstaller(File(app.filesDir, folder)) { app.assets.open(it) }
 
     /** Copies a case that scripts/render-cases.ts prepared. */
     private fun case(name: String): File {
@@ -113,7 +110,7 @@ class CompilerOnDeviceTest {
     @Test
     fun measuresTheFirstStart() {
         File(app.filesDir, "first").deleteRecursively()
-        val (fresh, unpacking) = measureTimedValue { installer("first").install() }
+        val (fresh, unpacking) = measureTimedValue { TexInstaller.forApp(app, "first").install() }
 
         val shipped = fresh.formats.listFiles().orEmpty()
         assertEquals("one format is shipped", 1, shipped.size)

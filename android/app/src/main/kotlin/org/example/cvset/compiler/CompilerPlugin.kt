@@ -17,9 +17,7 @@ class CompilerPlugin : Plugin() {
     private val worker = Executors.newSingleThreadExecutor()
     private val busy = AtomicBoolean()
 
-    private val installer by lazy {
-        TexInstaller(File(context.filesDir, "tex")) { context.assets.open(it) }
-    }
+    private val installer by lazy { TexInstaller.forApp(context) }
     private val runner by lazy {
         TexRunner(File(context.applicationInfo.nativeLibraryDir, "libcvsettex.so"))
     }

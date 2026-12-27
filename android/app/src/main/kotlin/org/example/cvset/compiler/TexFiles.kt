@@ -1,5 +1,7 @@
 package org.example.cvset.compiler
 
+import android.content.Context
+import android.os.storage.StorageManager
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -20,6 +22,8 @@ class TexFiles(
  */
 class TexInstaller(
     private val home: File,
+    /** Makes room for so many bytes or throws an [IOException]. */
+    private val reserve: (Long) -> Unit,
     private val openAsset: (String) -> InputStream,
 ) {
     fun install(): TexFiles {
@@ -36,9 +40,10 @@ class TexInstaller(
         home.deleteRecursively()
         val partial = File(home, "partial")
         partial.mkdirs()
-        val free = home.usableSpace
-        if (free < NEEDED_BYTES) {
-            throw CompilerException(ErrorCode.OUT_OF_SPACE, "$free bytes are free")
+        try {
+            reserve(NEEDED_BYTES)
+        } catch (e: IOException) {
+            throw CompilerException(ErrorCode.OUT_OF_SPACE, e.toString(), e)
         }
         try {
             openAsset("tex.zip").use { copyEntries(it, partial) }
@@ -65,6 +70,19 @@ class TexInstaller(
     }
 
     companion object {
+        fun forApp(
+            context: Context,
+            folder: String = "tex",
+        ): TexInstaller {
+            val storage = context.getSystemService(StorageManager::class.java)
+            return TexInstaller(
+                home = File(context.filesDir, folder),
+                // Counts and clears cached data of other apps when space is short
+                reserve = { storage.allocateBytes(storage.getUuidForPath(context.filesDir), it) },
+                openAsset = context.assets::open,
+            )
+        }
+
         /** The files need about 50 MB */
         const val NEEDED_BYTES = 80L * 1024 * 1024
     }

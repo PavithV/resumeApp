@@ -1,7 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">CVset</string>
-    <string name="title_activity_main">CVset</string>
-    <string name="package_name">org.example.cvset</string>
-    <string name="custom_url_scheme">org.example.cvset</string>
 </resources>

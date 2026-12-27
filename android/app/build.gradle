@@ -31,12 +31,14 @@ android {
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     lint {
         abortOnError = true
         warningsAsErrors = true
+        lintConfig = file('lint.xml')
         // Newer versions are not a defect, updates are done on purpose
         disable += ['GradleDependency', 'AndroidGradlePluginVersion', 'NewerVersionAvailable', 'OldTargetApi']
     }
