@@ -21,6 +21,10 @@ export VCPKG_OVERLAY_TRIPLETS="$PWD/triplets"
 
 export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
 clang="${target}28-clang"
+
+icu_tools="$(dirname "$(find "$VCPKG_ROOT/installed/x64-linux/tools/icu" -name icupkg)")"
+./shrink-icu.sh "$VCPKG_ROOT/installed/$triplet/lib/libicudata.a" "$icu_tools" "$clang"
+
 rustup target add "$target"
 
 # Android 15+ devices may use 16 KB memory pages
