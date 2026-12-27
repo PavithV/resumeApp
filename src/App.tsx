@@ -76,7 +76,12 @@ export function App({
       ) : route.screen === 'template' && open ? (
         <TemplateScreen document={open} library={library} maker={maker} />
       ) : route.screen === 'pdf' && open ? (
-        <PdfScreen document={open} maker={maker} compiler={compiler} />
+        <PdfScreen
+          document={open}
+          maker={maker}
+          compiler={compiler}
+          exchange={exchange}
+        />
       ) : route.screen === 'about' ? (
         <AboutScreen />
       ) : route.screen === 'licenses' ? (

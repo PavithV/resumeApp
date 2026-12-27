@@ -53,6 +53,11 @@ collect_pdf() { # the last PDF of the app, under the name of a case
     mv "$out/app/resume.log" "$out/app/$1.log"
 }
 
+collect_saved_pdf() { # name of the case. The saved file has to be the one of the app.
+  adb exec-out cat /sdcard/Download/Demo.pdf >"$out/exchange/$1.pdf" &&
+    cmp "$out/exchange/$1.pdf" "$out/app/$1.pdf"
+}
+
 collect_export() { # what the user has saved in the folder for downloads
   adb exec-out cat /sdcard/Download/Demo.json >"$out/exported.json" &&
     pull "$out/exchange" files resumes &&
@@ -80,6 +85,9 @@ step "Create a PDF" maestro_flow create-pdf
 step "Collect the PDF" collect_pdf demo-t10
 step "Change the template" maestro_flow change-template
 step "Collect the new PDF" collect_pdf demo-t12
+
+step "Save and share the PDF" maestro_flow save-pdf
+step "Collect the saved PDF" collect_saved_pdf demo-t12
 
 step "Store a resume again" store_demo
 step "Export and import" maestro_flow exchange

@@ -1,0 +1,27 @@
+# Goes on where change-template.yaml has ended. The app still has the PDF.
+appId: org.example.cvset
+---
+- tapOn: 'Create PDF'
+- extendedWaitUntil:
+    visible: 'Share PDF'
+    timeout: 90000
+- tapOn: 'Share PDF'
+- extendedWaitUntil:
+    notVisible: 'Save PDF'
+    timeout: 20000
+- takeScreenshot: 3-share-pdf
+- back
+- extendedWaitUntil:
+    visible: 'Save PDF'
+    timeout: 20000
+
+- tapOn: 'Save PDF'
+- extendedWaitUntil:
+    visible: 'Save'
+    timeout: 20000
+- takeScreenshot: 3-save-pdf
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Saved: Demo.pdf'
+    timeout: 20000
+- takeScreenshot: 3-saved-pdf

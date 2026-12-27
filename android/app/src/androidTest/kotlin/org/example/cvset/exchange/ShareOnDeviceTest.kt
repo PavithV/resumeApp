@@ -16,7 +16,7 @@ class ShareOnDeviceTest {
     @Test
     fun otherAppsMayReadExactlyTheSharedFile() {
         val file = Outbox.forApp(context).put("Bewerbung Köln.json", "Größe")
-        val chooser = shareIntent(context, file, "application/json")
+        val chooser = shareIntent(context, file)
 
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         @Suppress("DEPRECATION") // The other way needs API 33

@@ -8,7 +8,7 @@ Alles, was du eingibst, bleibt auf deinem Gerät. Die App hat keinen Zugriff auf
 
 Deine Lebensläufe liegen im privaten Speicher der App. Andere Apps können sie dort nicht lesen.
 
-Dazu kommen das zuletzt erstellte PDF, die zuletzt gesicherte oder geteilte Datei und der Bildschirm, der zuletzt offen war.
+Dazu kommen das zuletzt erstellte PDF mit seinen Arbeitsdateien, die zuletzt gespeicherte oder geteilte Datei und der Bildschirm, der zuletzt offen war.
 
 Die Sicherung von Android in die Cloud und die Übertragung auf ein neues Gerät sind für diese App ausgeschaltet.
 
@@ -24,4 +24,4 @@ Die App braucht keine. Beim Importieren und Speichern bekommt sie nur Zugriff au
 
 ## Daten löschen
 
-Einen Lebenslauf löschst du in der Liste. Das zuletzt erstellte PDF und die zuletzt geteilte Datei bleiben, bis neue entstehen oder du in den Android-Einstellungen den Cache der App leerst. Mit der App löscht Android alle ihre Daten. Dateien, die du gespeichert oder geteilt hast, bleiben bestehen.
+Einen Lebenslauf löschst du in der Liste. Das zuletzt erstellte PDF und die zuletzt gespeicherte oder geteilte Datei bleiben in der App, bis neue entstehen oder du in den Android-Einstellungen den Cache der App leerst. Mit der App löscht Android alle ihre Daten. Dateien, die du gespeichert oder geteilt hast, bleiben bestehen.

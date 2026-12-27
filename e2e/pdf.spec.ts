@@ -190,3 +190,32 @@ test('offers a new attempt after a restart', async ({ page }) => {
   await page.goBack()
   await expect(page.getByLabel('Titel')).toBeVisible()
 })
+
+test('the PDF can be saved and shared', async ({ page }) => {
+  await start(page)
+  await page.getByLabel('Titel').fill('Bewerbung Köln')
+  await button(page, 'PDF erstellen').click()
+  await expect(button(page, 'PDF speichern')).toBeVisible()
+
+  const saving = page.waitForEvent('download')
+  await button(page, 'PDF speichern').click()
+  expect((await saving).suggestedFilename()).toBe('Bewerbung Köln.pdf')
+  await expect(page.getByText('Gespeichert: Bewerbung Köln.pdf')).toBeVisible()
+
+  const sharing = page.waitForEvent('download')
+  await button(page, 'PDF teilen').click()
+  expect((await sharing).suggestedFilename()).toBe('shared Bewerbung Köln.pdf')
+  await expect(page.getByText('Gespeichert: Bewerbung Köln.pdf')).toBeHidden()
+})
+
+test('says why the PDF cannot be saved or shared', async ({ page }) => {
+  await start(page, 'Ada Beispiel', '?exchange=out_of_space')
+  await button(page, 'PDF erstellen').click()
+  await button(page, 'PDF speichern').click()
+  await expect(page.getByRole('alert')).toContainText('nicht gespeichert')
+  await expect(page.getByRole('alert')).toContainText('kein Platz')
+  await button(page, 'PDF teilen').click()
+  await expect(page.getByRole('alert')).toContainText('nicht geteilt')
+  // The PDF is still there
+  await expect(page.getByRole('img')).toHaveCount(2)
+})

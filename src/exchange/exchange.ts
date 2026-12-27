@@ -3,6 +3,8 @@
  * depends only on this file.
  */
 
+import type { CompileResult } from '../compiler/compiler'
+
 export type ExchangeErrorCode =
   | 'too_large'
   | 'not_text'
@@ -46,12 +48,15 @@ export function toExchangeError(error: unknown): ExchangeError {
 }
 
 export type TextFile = { name: string; text: string }
+/** What the compiler has made last, there is no other PDF in the app */
+export type PdfFile = { name: string; pdf: CompileResult }
+export type OutgoingFile = TextFile | PdfFile
 
 export interface Exchange {
   /** Lets the user choose a file. Undefined when they do not. */
   open(): Promise<TextFile | undefined>
   /** The user chooses the place. False when they do not. */
-  save(file: TextFile): Promise<boolean>
+  save(file: OutgoingFile): Promise<boolean>
   /** Hands the file to another app the user chooses */
-  share(file: TextFile): Promise<void>
+  share(file: OutgoingFile): Promise<void>
 }

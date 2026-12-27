@@ -110,9 +110,10 @@ test('the name of the file becomes the title', () => {
 })
 
 test('every title gives a name that file systems accept', () => {
-  const name = (title: string) => fileName(title, 'Lebenslauf')
+  const name = (title: string) => fileName(title, 'Lebenslauf', 'json')
   assert.equal(name('Bewerbung Köln'), 'Bewerbung Köln.json')
   assert.equal(name('Meier/Söhne: "A*B"?\n2'), 'Meier Söhne A B 2.json')
+  assert.equal(fileName('A.json', '', 'pdf'), 'A.json.pdf')
   assert.equal(name('  '), 'Lebenslauf.json')
   assert.equal(name('../..'), 'Lebenslauf.json')
   assert.equal(name('.versteckt.'), 'versteckt.json')

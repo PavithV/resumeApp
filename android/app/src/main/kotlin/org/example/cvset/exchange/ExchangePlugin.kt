@@ -13,6 +13,7 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.ActivityCallback
 import com.getcapacitor.annotation.CapacitorPlugin
+import org.example.cvset.compiler.lastPdf
 import org.example.cvset.storage.errorCode
 import java.io.File
 import java.io.IOException
@@ -65,15 +66,25 @@ class ExchangePlugin : Plugin() {
             JSObject()
         }
 
+    /** The same for the PDF that the compiler has made last. */
     @PluginMethod
-    fun save(call: PluginCall) {
-        val intent =
-            Intent(Intent.ACTION_CREATE_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE)
-                .setType(JSON)
-                .putExtra(Intent.EXTRA_TITLE, nameIn(call))
-        start(call) { startActivityForResult(call, intent, "saved") }
-    }
+    fun stagePdf(call: PluginCall) =
+        answer(call) {
+            outbox.put(nameIn(call), lastPdf(context))
+            JSObject()
+        }
+
+    @PluginMethod
+    fun save(call: PluginCall) =
+        start(call) {
+            val file = outbox.file(nameIn(call))
+            val intent =
+                Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(typeOf(file))
+                    .putExtra(Intent.EXTRA_TITLE, file.name)
+            startActivityForResult(call, intent, "saved")
+        }
 
     @ActivityCallback
     fun saved(
@@ -90,7 +101,7 @@ class ExchangePlugin : Plugin() {
     @PluginMethod
     fun share(call: PluginCall) =
         start(call) {
-            activity.startActivity(shareIntent(context, outbox.file(nameIn(call)), JSON))
+            activity.startActivity(shareIntent(context, outbox.file(nameIn(call))))
             call.resolve()
         }
 
@@ -151,7 +162,6 @@ class ExchangePlugin : Plugin() {
     }
 
     private companion object {
-        const val JSON = "application/json"
         val worker: ExecutorService = Executors.newSingleThreadExecutor()
     }
 }

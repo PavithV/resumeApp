@@ -2,6 +2,7 @@ import {
   toExchangeError,
   type Exchange,
   type ExchangeErrorCode,
+  type OutgoingFile,
   type TextFile
 } from './exchange'
 
@@ -22,18 +23,18 @@ export function createFakeExchange(outcome: string | null): Exchange {
       refuse()
       return outcome ? undefined : choose()
     },
-    save: ({ name, text }) =>
+    save: (file) =>
       attempt(() => {
         refuse()
         if (!outcome) {
-          download(name, text)
+          download(file)
         }
         return !outcome
       }),
-    share: ({ name, text }) =>
+    share: (file) =>
       attempt(() => {
         refuse()
-        download(`shared ${name}`, text)
+        download({ ...file, name: `shared ${file.name}` })
       })
   }
 }
@@ -64,11 +65,13 @@ function choose() {
   })
 }
 
-function download(name: string, text: string) {
+function download(file: OutgoingFile) {
+  const [content, type] =
+    'text' in file
+      ? [file.text, 'application/json']
+      : [`%PDF ${file.pdf.path}`, 'application/pdf']
   const link = document.createElement('a')
-  link.download = name
-  link.href = URL.createObjectURL(
-    new Blob([text], { type: 'application/json' })
-  )
+  link.download = file.name
+  link.href = URL.createObjectURL(new Blob([content], { type }))
   link.click()
 }

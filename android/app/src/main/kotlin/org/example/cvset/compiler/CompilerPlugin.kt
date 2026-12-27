@@ -1,5 +1,6 @@
 package org.example.cvset.compiler
 
+import android.content.Context
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -12,6 +13,9 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.measureTimedValue
 
+/** Where the compiler leaves its result until the next one is complete. */
+fun lastPdf(context: Context) = File(context.cacheDir, "resume.pdf")
+
 /** The native side of src/compiler/native.ts. */
 @CapacitorPlugin(name = "Compiler")
 class CompilerPlugin : Plugin() {
@@ -20,7 +24,7 @@ class CompilerPlugin : Plugin() {
         TexRunner(File(context.applicationInfo.nativeLibraryDir, "libcvsettex.so"))
     }
 
-    private val pdf by lazy { File(context.cacheDir, "resume.pdf") }
+    private val pdf by lazy { lastPdf(context) }
     private val pages by lazy { PdfPages(File(context.cacheDir, "pages")) }
 
     @PluginMethod

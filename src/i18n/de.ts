@@ -151,7 +151,7 @@ const privacyText: PrivacySection[] = [
     heading: 'Was die App speichert',
     paragraphs: [
       'Deine Lebensläufe liegen im privaten Speicher der App. Andere Apps können sie dort nicht lesen.',
-      'Dazu kommen das zuletzt erstellte PDF, die zuletzt gesicherte oder geteilte Datei und der Bildschirm, der zuletzt offen war.',
+      'Dazu kommen das zuletzt erstellte PDF mit seinen Arbeitsdateien, die zuletzt gespeicherte oder geteilte Datei und der Bildschirm, der zuletzt offen war.',
       'Die Sicherung von Android in die Cloud und die Übertragung auf ein neues Gerät sind für diese App ausgeschaltet.'
     ]
   },
@@ -171,7 +171,7 @@ const privacyText: PrivacySection[] = [
   {
     heading: 'Daten löschen',
     paragraphs: [
-      'Einen Lebenslauf löschst du in der Liste. Das zuletzt erstellte PDF und die zuletzt geteilte Datei bleiben, bis neue entstehen oder du in den Android-Einstellungen den Cache der App leerst. Mit der App löscht Android alle ihre Daten. Dateien, die du gespeichert oder geteilt hast, bleiben bestehen.'
+      'Einen Lebenslauf löschst du in der Liste. Das zuletzt erstellte PDF und die zuletzt gespeicherte oder geteilte Datei bleiben in der App, bis neue entstehen oder du in den Android-Einstellungen den Cache der App leerst. Mit der App löscht Android alle ihre Daten. Dateien, die du gespeichert oder geteilt hast, bleiben bestehen.'
     ]
   }
 ]
@@ -330,6 +330,8 @@ export const de = {
   page: (page: number, pages: number) => `Seite ${page} von ${pages}`,
   pageFailed: (page: number) =>
     `Seite ${page} kann hier nicht angezeigt werden. Das PDF selbst ist in Ordnung.`,
+  savePdf: 'PDF speichern',
+  sharePdf: 'PDF teilen',
   enlarge: 'Vergrößern',
   shrink: 'Ganze Seite',
   missingInPdf: (template: string) =>

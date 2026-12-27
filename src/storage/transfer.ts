@@ -97,7 +97,11 @@ function withoutReplacements(basics: NonNullable<FormValues['basics']>) {
 }
 
 /** A name that every file system accepts */
-export function fileName(title: string, untitled: string): string {
+export function fileName(
+  title: string,
+  untitled: string,
+  extension: 'json' | 'pdf'
+): string {
   const name = title
     // eslint-disable-next-line no-control-regex
     .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]+/g, ' ')
@@ -106,5 +110,5 @@ export function fileName(title: string, untitled: string): string {
     .replace(/^[. ]+|[. ]+$/g, '')
   // File systems allow 255 bytes, and an emoji has 4
   const short = Array.from(name).slice(0, 60).join('').trim()
-  return `${short || untitled}.json`
+  return `${short || untitled}.${extension}`
 }

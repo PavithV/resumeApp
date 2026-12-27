@@ -3,21 +3,26 @@ import type { Compiler, CompileResult } from '../compiler/compiler'
 import { stateFor, type PdfMaker, type PdfState } from '../compiler/pdf-maker'
 import { checkResume, isBlocked } from '../core/check'
 import type { UnsupportedCharacters } from '../core/clean'
+import type { Exchange } from '../exchange/exchange'
 import { templateName } from '../core/templates'
 import { useTexts, type Texts } from '../i18n'
 import type { ResumeDocument } from '../storage/document'
+import { fileName } from '../storage/transfer'
 import { describeField, routeTo } from './editor/editor'
 import { goBack, navigate } from './route'
+import { SaveAndShare } from './SaveAndShare'
 
 /** Makes the PDF and shows its pages */
 export function PdfScreen({
   document,
   maker,
-  compiler
+  compiler,
+  exchange
 }: {
   document: ResumeDocument
   maker: PdfMaker
   compiler: Compiler
+  exchange: Exchange
 }) {
   const texts = useTexts()
   const { id, resume } = document
@@ -92,11 +97,22 @@ export function PdfScreen({
         </>
       )}
       {state.status === 'done' && (
-        <Pages
-          key={state.document.updatedAt}
-          compiler={compiler}
-          pdf={state.pdf}
-        />
+        <>
+          <SaveAndShare
+            exchange={exchange}
+            file={() => ({
+              name: fileName(document.title, texts.resume, 'pdf'),
+              pdf: state.pdf
+            })}
+            save={texts.savePdf}
+            share={texts.sharePdf}
+          />
+          <Pages
+            key={state.document.updatedAt}
+            compiler={compiler}
+            pdf={state.pdf}
+          />
+        </>
       )}
     </>
   )

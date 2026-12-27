@@ -23,6 +23,18 @@ class OutboxTest {
     }
 
     @Test
+    fun `takes a copy of a PDF`() {
+        val pdf = temporary.newFile("resume.pdf").apply { writeText("%PDF") }
+        outbox.put("Köln.json", "one")
+        val copy = outbox.put("Köln.pdf", pdf)
+        assertEquals(listOf("Köln.pdf"), folder.list()?.toList())
+        pdf.writeText("the next one")
+        assertEquals("%PDF", copy.readText())
+        assertEquals("application/pdf", typeOf(copy))
+        assertEquals("application/json", typeOf(outbox.file("a.pdf.json")))
+    }
+
+    @Test
     fun `stays inside its folder`() {
         for (name in listOf("", ".", "..", "../a", "/a", "a/b")) {
             assertThrows(name, IllegalArgumentException::class.java) { outbox.put(name, "x") }
