@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_COMMIT: b8b8df2201ad8509b81a830fe0957bcb98e06c27
+  NDK_VERSION: 29.0.14206865
+
+jobs:
+  native:
+    name: Compiler ${{ matrix.abi }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, x86_64]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Reuse the finished program
+        id: program
+        uses: actions/cache@v4
+        with:
+          path: android/app/src/main/jniLibs
+          key: program-${{ matrix.abi }}-${{ env.VCPKG_COMMIT }}-${{ env.NDK_VERSION }}-${{ hashFiles('native/**') }}
+
+      - name: Reuse the C libraries
+        if: steps.program.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/vcpkg
+          key: vcpkg-${{ matrix.abi }}-${{ env.VCPKG_COMMIT }}-${{ github.run_id }}
+          restore-keys: vcpkg-${{ matrix.abi }}-${{ env.VCPKG_COMMIT }}-
+
+      - name: Install tools
+        if: steps.program.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq autoconf autoconf-archive automake libtool gperf pkg-config
+          ls "$ANDROID_HOME/ndk"
+          [ -d "$ANDROID_HOME/ndk/$NDK_VERSION" ] ||
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+          git init -q "$RUNNER_TEMP/vcpkg"
+          cd "$RUNNER_TEMP/vcpkg"
+          git fetch -q --depth 1 https://github.com/microsoft/vcpkg.git "$VCPKG_COMMIT"
+          git checkout -q FETCH_HEAD
+          ./bootstrap-vcpkg.sh -disableMetrics
+
+      - name: Build
+        if: steps.program.outputs.cache-hit != 'true'
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" VCPKG_ROOT="$RUNNER_TEMP/vcpkg"
+          native/build-android.sh ${{ matrix.abi }}
+
+      # Kept even when the Rust part fails, the C libraries take the longest
+      - name: Keep the C libraries
+        if: always() && steps.program.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/vcpkg
+          key: vcpkg-${{ matrix.abi }}-${{ env.VCPKG_COMMIT }}-${{ github.run_id }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-${{ matrix.abi }}
+          path: android/app/src/main/jniLibs
+          if-no-files-found: error
+
+      - name: Keep vcpkg logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcpkg-logs-${{ matrix.abi }}
+          path: ${{ runner.temp }}/vcpkg/buildtrees/**/*.log
