@@ -7,12 +7,14 @@ import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.WebViewListener
 import org.example.cvset.compiler.CompilerPlugin
+import org.example.cvset.exchange.ExchangePlugin
 import org.example.cvset.storage.StoragePlugin
 
 class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(CompilerPlugin::class.java)
         registerPlugin(StoragePlugin::class.java)
+        registerPlugin(ExchangePlugin::class.java)
         bridgeBuilder.addWebViewListener(RestartWithNewPage())
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, GoBackInsideThePage())
