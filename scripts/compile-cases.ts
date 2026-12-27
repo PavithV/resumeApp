@@ -3,7 +3,7 @@
  * npm run cases:compile -- <program> <bundle> <formats> <output folder>
  */
 import { spawnSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { allCases, CASES_DIR } from './cases'
 
@@ -15,6 +15,8 @@ mkdirSync(output, { recursive: true })
 
 for (const { name } of allCases()) {
   const target = join(output, name)
+  // A failed run must not leave the PDF of an earlier one
+  rmSync(`${target}.pdf`, { force: true })
   const args = {
     '--source': join(CASES_DIR, name, 'main.tex'),
     '--bundle': bundle,

@@ -262,7 +262,9 @@ jobs:
           script: scripts/emulator-test.sh build/apk "$OUT"
       - name: Check the PDFs
         if: always()
-        run: npm run cases:check -- "$OUT/pdf"
+        run: |
+          npm run cases:check -- "$OUT/pdf"
+          npm run cases:check -- "$OUT/app" demo-t10
       - name: Show the measurements
         if: always()
         run: tail -n +1 "$OUT"/pdf/*.json | tee -a "$GITHUB_STEP_SUMMARY"

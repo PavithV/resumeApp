@@ -9,7 +9,7 @@ out="${2:?output folder}"
 app=org.example.cvset
 flow="$(realpath "$(dirname "$0")/../maestro/create-pdf.yaml")"
 failed=0
-mkdir -p "$out/screenshots" "$out/pdf"
+mkdir -p "$out/screenshots" "$out/pdf" "$out/app"
 out="$(realpath "$out")"
 
 step() {
@@ -18,8 +18,10 @@ step() {
   "$@" || { echo "FAILED: $*"; failed=1; }
 }
 
-pull() { # folder inside the app's data, name of the file or folder
-  adb exec-out run-as "$app" tar -c -C "$1" "$2" | tar -x -C "$out/pdf"
+pull() { # local folder, folder inside the app's data, names of files or folders
+  local target="$1" source="$2"
+  shift 2
+  adb exec-out run-as "$app" tar -c -C "$source" "$@" | tar -x -C "$target"
 }
 
 instrument() {
@@ -30,7 +32,8 @@ instrument() {
 }
 
 maestro_flow() {
-  (cd "$out/screenshots" && maestro test --format junit --output report.xml "$flow")
+  maestro test --test-output-dir "$out/screenshots" \
+    --format junit --output "$out/screenshots/report.xml" "$flow"
 }
 
 adb logcat -c
@@ -40,11 +43,15 @@ logcat=$!
 step "Install" adb install -r -t "$apks/app-debug.apk"
 step "Install tests" adb install -r -t "$apks/app-debug-androidTest.apk"
 step "Compiler tests" instrument
-step "Collect PDFs" pull files test-output
+step "Collect PDFs" pull "$out/pdf" files test-output
 mv "$out"/pdf/test-output/* "$out/pdf/" && rmdir "$out/pdf/test-output"
 step "Whole app" maestro_flow
 adb exec-out screencap -p >"$out/screenshots/last.png"
-step "Collect the PDF of the app" pull cache resume.pdf
+step "Collect the PDF of the app" pull "$out/app" cache resume.pdf resume.log
+# The app shows testdata/resumes/demo.json with template 10
+for file in "$out"/app/resume.*; do
+  mv "$file" "$out/app/demo-t10.${file##*.}"
+done
 
 kill "$logcat"
 exit "$failed"

@@ -1,5 +1,6 @@
 /**
- * Checks the PDFs of all cases with Poppler: npm run cases:check -- <folder>
+ * Checks PDFs with Poppler, all cases or only one:
+ * npm run cases:check -- <folder> [case]
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -7,7 +8,7 @@ import { join } from 'node:path'
 import { allCases } from './cases'
 import { missingTexts } from './pdf-text'
 
-const folder = process.argv[2]
+const [folder, only] = process.argv.slice(2)
 if (!folder) {
   throw new Error('usage: <folder with PDFs>')
 }
@@ -52,7 +53,11 @@ function problems(name: string, resume: object): string[] {
   return found
 }
 
-for (const { name, resume } of allCases()) {
+const cases = allCases().filter(({ name }) => !only || name === only)
+if (!cases.length) {
+  throw new Error(`unknown case ${only ?? ''}`)
+}
+for (const { name, resume } of cases) {
   const found = problems(name, resume)
   console.log(found.length ? `FAIL ${name}` : `ok   ${name}`)
   for (const problem of found) {
