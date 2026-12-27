@@ -10,7 +10,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 fehlen noch, sie werden später auf Basis von `singleColumn.ts` neu gebaut.
-- **Als Nächstes: Schritt 3**, siehe unten.
+- Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen dazu gibt es in der Oberfläche noch nicht, sie kommen mit Schritt 5 und 8.
+- **Als Nächstes: Schritt 4** (Lebensläufe verwalten), siehe PLAN.md, Abschnitte 6 und 11.
 
 ## Regeln des Nutzers
 
@@ -29,11 +30,11 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 
 ## Aufbau
 
-- `src/core/`: Vorlagen, `sanitize` und Typen aus cvset
+- `src/core/`: Vorlagen, `sanitize` und Typen aus cvset. Weg einer Eingabe: `parse.ts` (Typen, Längen) → `getTemplateData` → `sanitize` (`clean.ts` bereinigt und meldet nicht druckbare Zeichen, `escape.ts` maskiert) → Vorlage. `fields.ts` beschreibt jedes Feld. Ein neues Feld gehört zuerst dorthin, sonst kommt es nicht im PDF an.
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
 - `tex/`: `pack.py` baut `tex.zip` (LaTeX-Dateien und fertiges Format) aus festgeschriebenen Ubuntu-Paketen. `files.json` enthält die Prüfsummen, `licenses.json` die Lizenzen. Eine Datei ohne Lizenzeintrag bricht den Build ab.
-- `testdata/resumes/de/` und `en/` × alle Vorlagen = Testfälle (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
+- `testdata/resumes/de/` und `en/` × alle Vorlagen = Testfälle. Weicht das PDF gewollt von der Eingabe ab, steht das Erwartete in `testdata/expected/`. Dazu kommt pro Vorlage `every-character`, jedes Feld mit allen erlaubten Zeichen (`scripts/cases.ts`), auf Linux und im Emulator kompiliert und mit Poppler geprüft
 
 ## Befehle
 
@@ -80,15 +81,6 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - `native/src/readable.rs` korrigiert den kopierbaren Text im fertigen PDF („-“ statt U+2011, „ff“ statt Ligatur). `\XeTeXgenerateactualtext` ist keine Alternative, es schreibt in Tectonic falsche Zeichen.
 - Wo eine Vorlage Buchstaben absichtlich ändert (Großschrift, Kapitälchen, SS statt ẞ), steht das pro Feld in `EXCEPTIONS` in `scripts/pdf-text.ts`. Alles andere muss genau wie eingegeben im PDF stehen.
 - Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.
-- Beschriftungen gehören in `src/core/templates/language.ts`, Links nur über `link()` in `link.ts`.
+- Beschriftungen gehören in `src/core/templates/language.ts`. Links kommen fertig aus `sanitize`, Vorlagen setzen sie nur ein.
+- Druckt eine Vorlage ein Feld in anderer Schrift oder in Großbuchstaben, muss das in `src/core/templates/characters.ts` stehen. Nach dem Tausch einer Schrift: `npm run characters`.
 - `minSdk 28`, `targetSdk 36`. Die Paket-ID `org.example.cvset` ist ein Platzhalter.
-
-## Schritt 3: Eingaben absichern
-
-Umfang siehe PLAN.md, Abschnitt 1 („Lücken in sanitize“) und Abschnitt 11. Erst Tests, die den Fehler zeigen, dann der Fix.
-
-- 2 und 7 brechen bei einer Leerzeile im Stichpunkt ab, alle bei Steuerzeichen
-- JSON mit falschen Typen löst einen JavaScript-Fehler aus
-- Emojis und nicht unterstützte Schriften verschwinden ohne Meldung. Welche Zeichen gehen, hängt von der Vorlage ab: Griechisch und Kyrillisch gibt es nur in 2 und 10, Kyrillisch auch in 12. Im Namen fehlen in Vorlage 2 Ț und ț (Roboto)
-- Links: Aus `~` wird im Linkziel `~{}`, der Link ist kaputt. Adressen ohne `https://` werden kein Web-Link
-- Eingegebenes `--`, `<<` und ähnliches wird zu „–“ und „«“. In sichtbaren Adressen ist das falsch

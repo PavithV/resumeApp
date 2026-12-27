@@ -41,7 +41,7 @@ Testaufbau: Ubuntu 24.04, TeX Live 2023, 4 Kerne. Alle Zeiten sind PC-Zeiten und
 * **Arbeitsspeicher:** Tectonic braucht am PC rund 200 MB, beim Erzeugen des Formats rund 240 MB.
 * **Papierformat:** Vorlagen 2 bis 9 erzeugen **US Letter statt A4**, auch in der Web-App.
 * **Fest eingebautes Englisch:** „Present“, „GPA“, „Degree in“ und die Standardüberschriften stehen direkt im Vorlagencode. Deutsche Texte werden außerdem nach englischen Regeln getrennt.
-* **Lücken in sanitize** (mit Tectonic getestet):
+* **Lücken in sanitize** (mit Tectonic getestet, seit Schritt 3 behoben):
   * Eine Leerzeile in einem Stichpunkt bricht Vorlage 2 und 7 ab.
   * Steuerzeichen brechen alle 12 ab.
   * JSON mit falschen Typen, z. B. Text statt Liste, löst einen JavaScript-Fehler aus.
@@ -169,6 +169,18 @@ Das TeX-Paket hat jetzt 189 Dateien und 12,1 MB samt Format, dazu kommen die Vor
 * **ß in Großschrift** wird in den Vorlagen 4, 6, 11 und 12 zu „SS“. Schriften ohne ẞ (1, 4, 7, 8 und der Text von 6) drucken stattdessen „SS“.
 * **Für Schritt 3 gefunden:** `~` in Adressen macht den Link kaputt, Adressen ohne `https://` werden kein Web-Link.
 
+### Ergebnis von Schritt 3
+
+9 Vorlagen × 6 erfundene Lebensläufe (5 deutsch, 1 englisch), dazu pro Vorlage ein Dokument, in dem jedes Feld alle erlaubten Zeichen enthält: 63 Fälle, auf dem PC alle korrekt.
+
+* **Prüfung beim Lesen** (`parse.ts`): Falsche Typen, kaputtes JSON und zu lange Texte ergeben einen Fehlercode mit den betroffenen Feldern. Zahlen werden zu Text, `null` gilt als leer, unbekannte Felder bleiben erhalten.
+* **Grenzen** (`fields.ts`): 500 Zeichen pro Zeile, 5.000 pro Stichpunkt oder Beschreibung, 2.000 pro Link, 200 pro Telefonnummer, 100.000 insgesamt, 2 MB pro Datei.
+* **Zeichen** (`characters.ts`): `getTemplateData` meldet unter `unsupported`, was die Vorlage nicht drucken kann, mit Feld. Vorlage 2 druckt Kyrillisch und Griechisch nur in aufrechtem Text, also nicht in Orten, Daten und Kontaktzeile.
+* **Links:** Ziel und sichtbarer Text werden getrennt erzeugt. Text, der keine Adresse ist („auf Anfrage“), wird kein Link. E-Mail-Adressen sind jetzt in allen Vorlagen anklickbar.
+* **Zusätzlich gefunden und behoben:** Beginnt ein Text mit `[` oder `*`, brachen mehrere Vorlagen ab. Überschriften mit weniger als drei Buchstaben („IT“) brachen Vorlage 2 ab. Sehr lange Wörter, Kontakte und Namen von Kenntnissen liefen aus der Seite. In Vorlage 4 standen Kenntnisse tiefer als ihr Name.
+* **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
+* **Noch ohne Oberfläche:** Meldungen, Zähler und die Sperre bei leerem Lebenslauf kommen mit dem Editor (Schritt 5), die Importmeldungen in Schritt 8.
+
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
@@ -229,7 +241,7 @@ Fehler kommen als feste Codes zurück: `not_ready`, `busy`, `cancelled`, `timeou
 | Fall | Verhalten |
 |---|---|
 | Umlaute, ß | Müssen in allen Vorlagen erscheinen. In Kapitälchen und Großschrift ist „SS“ für ß korrekt |
-| LaTeX-Sonderzeichen | `sanitize` maskiert sie. Links bekommen eine eigene Behandlung, weil dort `~` heute falsch im Ziel landet. Erlaubt sind nur `http`, `https`, `mailto` und `tel` |
+| LaTeX-Sonderzeichen | `sanitize` maskiert sie. Links bekommen eine eigene Behandlung, weil dort sonst Zeichen wie `~` falsch im Ziel landen. Erlaubt sind nur `http`, `https`, `mailto` und `tel` |
 | Leere Felder, leerer Lebenslauf | Leere Einträge und Abschnitte entfallen. Ganz ohne Inhalt bleibt „PDF erstellen“ gesperrt, mit Hinweis |
 | Leerzeilen und Steuerzeichen | Neuer Schritt vor sanitize: Leerzeilen werden zu Zeilenumbrüchen, Steuer- und Richtungszeichen werden entfernt |
 | Sehr lange Texte | Großzügige Grenzen pro Feld und insgesamt, mit Zähler. Lange Wörter und Links dürfen umbrechen. Vorlage 3 schneidet lange Kontaktzeilen heute ab und wird korrigiert |
