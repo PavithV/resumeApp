@@ -39,8 +39,11 @@ appId: org.example.cvset
     timeout: 10000
 - tapOn: 'Employer'
 - inputText: 'Example Ltd'
+# For Maestro a button is visible as soon as one pixel of it is above the
+# keyboard, and the tap would hit the keyboard
 - scrollUntilVisible:
     element: 'Add point'
+    centerElement: true
 - tapOn: 'Add point'
 - extendedWaitUntil:
     visible: 'Point 1'
