@@ -34,6 +34,15 @@ test('creates a resume that is still there after a restart', async ({
   await expect(page.getByLabel('Titel')).toHaveValue('Bewerbung Grüße & Söhne')
 })
 
+test('opens a resume with a tap on any part of its line', async ({ page }) => {
+  await page.goto('/')
+  await create(page, 'Bewerbung')
+  // A plain click, because the details are below the button
+  const box = await items(page).getByText('geändert am').boundingBox()
+  await page.mouse.click((box?.x ?? 0) + 4, (box?.y ?? 0) + 4)
+  await expect(page.getByLabel('Titel')).toHaveValue('Bewerbung')
+})
+
 test('saves at once when the app goes to the background', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Neuer Lebenslauf' }).click()

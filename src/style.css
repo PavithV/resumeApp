@@ -571,8 +571,7 @@ button.item {
   padding-bottom: 0;
 }
 
-.titled-item > .item::after {
-  content: '';
+.titled-item .cover {
   position: absolute;
   top: 0;
   right: 0;
@@ -590,7 +589,7 @@ button.item {
   outline: 0;
 }
 
-[data-keyboard] .titled-item > .item:focus::after {
+[data-keyboard] .titled-item > .item:focus > .cover {
   outline: 2px solid var(--text);
   outline-offset: -2px;
 }

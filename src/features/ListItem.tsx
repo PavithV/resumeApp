@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { Icon } from './Icon'
 
 /** A line of a list that opens something */
@@ -8,6 +8,7 @@ export function ListItem({
   details,
   warning,
   isOpen,
+  children,
   onOpen
 }: {
   icon?: ComponentProps<typeof Icon>['name']
@@ -16,6 +17,7 @@ export function ListItem({
   warning?: string | undefined
   /** next to the list on a tablet */
   isOpen?: boolean
+  children?: ReactNode
   onOpen: () => void
 }) {
   return (
@@ -26,6 +28,7 @@ export function ListItem({
         {details && <small>{details}</small>}
         {warning && <small className="warning">{warning}</small>}
       </span>
+      {children}
       <Icon name="next" isSmall />
     </button>
   )
@@ -46,7 +49,9 @@ export function TitledItem({
 }) {
   return (
     <div className="titled-item">
-      <ListItem name={name} onOpen={onOpen} />
+      <ListItem name={name} onOpen={onOpen}>
+        <span className="cover" aria-hidden />
+      </ListItem>
       <p>{details}</p>
     </div>
   )

@@ -31,6 +31,12 @@ test('has all sizes of text, corners and distances in one place', () => {
   expect(fixed).toEqual([])
 })
 
+test('adds nothing to the name of a button', () => {
+  // Chrome 69 puts a space next to it, screen readers and Maestro then get
+  // another name
+  expect(rules.match(/(?:button|\.item)[^\s,{]*::(?:before|after)/g)).toBeNull()
+})
+
 test('keeps empty messages in the page', () => {
   // Android 16 does not tell screen readers about a text that appears in an
   // element that was hidden before
