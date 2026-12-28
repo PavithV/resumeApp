@@ -7,6 +7,8 @@ const button = (page: Page, name: string) =>
 /** Opens every screen once and calls `check` on each of them */
 async function everyScreen(page: Page, check: (name: string) => Promise<void>) {
   await page.goto('/')
+  // Before that there is nothing on the page
+  await expect(button(page, 'Neuer Lebenslauf')).toBeVisible()
   await check('empty list')
   await button(page, 'Neuer Lebenslauf').click()
   await expect(page.getByLabel('Titel')).toBeVisible()
