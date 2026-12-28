@@ -123,6 +123,10 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Knöpfe bekommen beim Tippen keinen Fokus (`keepFocus` in `src/App.tsx`). Sonst schließt sich die Tastatur, und WebView 91 (API 31) scrollt einen halb sichtbaren Knopf mitten im Tipp weg, der Klick geht verloren. Deshalb auch keine anderen antippbaren Elemente als `button` verwenden, ohne sie dort einzutragen.
 - Breite nie mit `window.innerWidth` vergleichen: Ragt etwas heraus, wächst der Wert auf dem Handy mit, und der Test merkt nichts. `documentElement.clientWidth` nehmen, ESLint prüft das in `e2e/`.
 - Meldungen (`role="status"`) nie mit `display: none` ausblenden, solange sie leer sind: Auf API 36 erfahren Bedienungshilfen sonst nichts vom neuen Text. `src/style.test.ts` prüft das.
+- Jedes Icon bekommt mit `will-change: transform` seine eigene Zeichenfläche. Ohne das verlieren WebView 69 und 91 Ränder und auf API 28 die ganze Kopfleiste, sobald mehrere verschiedene Icons zu sehen sind. Kein Test außer den Screenshots der Emulatoren zeigt das.
+- Chrome vor 122 gibt CSS-Variablen von `:root` nicht an `::backdrop` weiter, deshalb stehen sie an beiden.
+- Kein `::before` oder `::after` an Knöpfen: Chrome 69 hängt dem Namen ein Leerzeichen an, und Maestro findet ihn nicht mehr.
+- Für Fehler in Chrome 69 hilft Chromium 69 für Linux (Snapshot 576753). Zeichenfehler zeigt es nicht, dafür braucht es den Emulator: auf einem `chore/`-Branch über die DevTools der WebView CSS-Varianten einspielen und Screenshots vergleichen.
 - Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
 - Maestro: Nach „Zurück“ ist ein Bildschirm noch so weit gescrollt wie vorher. Auf etwas warten, das dort zu sehen ist, nicht auf die Überschrift.
 - Maestro: Liegt ein Knopf nach dem Scrollen unter der festen Leiste, gilt er als sichtbar, und das Tippen trifft „Zurück“. Vorher nach oben wischen, siehe `maestro/store-version.yaml`.

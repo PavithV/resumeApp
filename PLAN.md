@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen, 3, 5 und 9 sind inzwischen neu gebaut. Alle Schritte (1 bis 11 und 2b) sind abgeschlossen. Offen ist, was in [docs/release.md](docs/release.md) steht: vor allem die Veröffentlichung.
+Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen, 3, 5 und 9 sind inzwischen neu gebaut. Alle Schritte (1 bis 11 und 2b) sind abgeschlossen. Seit dem 28.12.2026 hat die App ein neues Aussehen (Abschnitt 14). Offen ist, was in [docs/release.md](docs/release.md) steht: vor allem die Veröffentlichung.
 
 ## 0. Das Wichtigste zuerst
 
@@ -395,7 +395,7 @@ Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest 
 
 ### Schriften und LaTeX-Pakete
 
-* **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6. In der App liegen sie neben den Schriften, ein Test prüft das.
+* **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. Die Oberfläche nutzt Geist, ebenfalls OFL. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6. In der App liegen sie neben den Schriften, ein Test prüft das.
 * **Nimbus Sans** (GPL mit Ausnahme) aus Vorlage 9 entfällt durch TeX Gyre Heros.
 * **LaTeX-Pakete:** überwiegend LPPL. Das Paket-Skript hält für jede Datei Quelle und Lizenz fest. Ohne geklärte Lizenz schlägt die CI fehl. Seit dem 28.12.2026 ist jeder Eintrag an der Quelle geprüft, die Belege stehen als `evidence` in `tex/licenses.json`. `texglyphlist.txt` (lcdf-typetools) steht unter GPL **nur Version 2** und passt nicht zur GPL-3.0 der App. Eine leere Datei (`tex/src/texglyphlist.txt`) ersetzt sie. In den PDFs ändert das nur den kopierbaren Text von drei Zeichen aus dem privaten Unicode-Bereich, sie kommen jetzt so heraus wie eingegeben. Ein Test verbietet unpassende und unbestätigte Lizenzen. Trennmuster kommen nur für Deutsch und Englisch mit.
 
@@ -571,3 +571,21 @@ Drei Versuche am 27.12.2026 waren rot. Mit Erlaubnis des Nutzers folgte ein Verg
 * Lizenzen an den Quellen geprüft (Abschnitt 9). Vorlage 1 hat eine eigene Überschrift, alle 84 PDFs bestehen die Prüfung.
 * CI: [Paket-ID](https://github.com/PavithV/resumeApp/actions/runs/52279323221) und [Lizenzen](https://github.com/PavithV/resumeApp/actions/runs/52280308687). Der letzte Stand läuft auf dem Branch `feat/app-icon`.
 * CI-Lauf 52327448444 (nur README geändert) war auf API 31 rot: `saysWhenTheDeviceIsFull` erwartete einen Fehler, das PDF gelang aber. Der Compiler ist in Ordnung: Auf einem Laufwerk mit 0 bis 60 KB freiem Platz meldet er unter Linux entweder „voll“ oder liefert ein vollständiges PDF, schon ein freier Block von 4 KB kann reichen. Der Test hält das Gerät jetzt während des ganzen Laufs voll.
+
+**Neues Aussehen** (28.12.2026, Branch `feat/modern-look`)
+
+Gewünscht war ein schlichtes, modernes Aussehen im Stil von shadcn/ui, nur mit eigenem CSS. Funktionen, Daten und PDFs sind gleich geblieben, neu ist nur der Schalter „Sortieren“.
+
+* Farben, Abstände, Radien und Schriftgrößen stehen als Variablen oben in `src/style.css`. `src/style.test.ts` meldet feste Werte und CSS, das Chrome 69 nicht kennt.
+* Schrift: Geist aus dem npm-Paket `@fontsource-variable/geist` (OFL-1.1), sie liegt in der App. ä, ö, ü, ß, ẞ, € und polnische Buchstaben sind geprüft.
+* „PDF erstellen“ steht unten fest, in der Übersicht und in der Vorlagenwahl. Bei offener Tastatur, in niedrigen Fenstern und bei sehr großer Schrift steht die Leiste am Ende der Seite, damit mindestens 400 Pixel frei bleiben.
+* Die Pfeile zum Umsortieren erscheinen erst nach „Sortieren“ und nur ab zwei Elementen. Der Fokus bleibt beim verschobenen Element.
+* Auf dem Bildschirm des PDFs ist „PDF speichern“ der Hauptknopf. „Vorlage wechseln“ steht bei der Vorlage statt in der Kopfleiste.
+* In der Liste sind „Duplizieren“ und „Löschen“ Icons mit den bisherigen Beschriftungen für Bedienungshilfen. Bei 320 Pixeln Breite stehen sie unter dem Titel.
+* Die Icons für Duplizieren und Speichern waren nicht vorgegeben, sie sind im selben Stil gezeichnet.
+* Eine Meldung wie „Gespeichert: …“ scrollt sich selbst ins Bild, sonst läge sie hinter der Leiste.
+* Gefunden und behoben, waagerechtes Scrollen: Bei 320 Pixeln und doppelter Schrift ragten lange Wörter heraus. Die alten Tests merkten das nicht, weil `window.innerWidth` auf dem Handy mitwächst.
+* Gefunden und behoben, Meldung für Bedienungshilfen: Auf API 36 fehlte „Saved: …“, weil die leere Meldung vorher mit `display: none` ausgeblendet war.
+* Gefunden und behoben, fehlende Kopfleiste: Auf API 28 war die Kopfleiste der Übersicht oft schwarz oder leer, auf API 28 und 31 fehlten Ränder von Feldern und Knöpfen. Das alte Chromium verzeichnet sich, wenn der Grafikchip mehrere verschiedene Icons in eine Fläche malt. Ohne Icons oder ohne Grafikchip war alles richtig, auch ein zweiter Grafiktreiber zeigte die schwarze Leiste. Jedes Icon hat jetzt eine eigene Fläche. Gefunden durch Vergleiche auf dem Branch `chore/webview-drawing` (Läufe 52346989769, 52351960734 und 52353230562, nicht gemergt).
+* Gefunden und behoben, Dialog: In alten WebViews war der Hintergrund nicht abgedunkelt. `::backdrop` bekommt Variablen von `:root` erst seit Chrome 122.
+* Gefunden und behoben, Name eines Lebenslaufs: Chrome 69 hängt durch `::after` ein Leerzeichen an den Namen eines Knopfs.
