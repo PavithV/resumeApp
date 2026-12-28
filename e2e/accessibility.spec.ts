@@ -92,7 +92,9 @@ test('nothing is cut off with large text', async ({ page }) => {
       document.documentElement.style.fontSize = '200%'
     })
     const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
     )
     expect.soft(overflow, name).toBeLessThanOrEqual(0)
     await page.evaluate(() => {

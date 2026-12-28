@@ -144,7 +144,9 @@ test('shows files it cannot read and long titles without breaking', async ({
   await expect(items(page).nth(1)).toContainText('beschädigt')
   await expect(items(page).nth(2)).toContainText('neueren Version')
   const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
   )
   expect(overflow).toBeLessThanOrEqual(0)
 

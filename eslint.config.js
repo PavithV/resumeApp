@@ -62,6 +62,15 @@ export default defineConfig(
       'no-restricted-imports': [
         'error',
         { name: '@playwright/test', message: 'Import from ./test instead.' }
+      ],
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'window',
+          property: 'innerWidth',
+          message:
+            'On phones it grows with what sticks out. Use clientWidth of the document.'
+        }
       ]
     }
   },

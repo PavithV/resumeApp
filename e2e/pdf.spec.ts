@@ -19,7 +19,11 @@ async function start(page: Page, name = 'Ada Beispiel', query = '') {
 }
 
 const overflow = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
+  )
 
 test('creates a PDF and shows its pages', async ({ page }) => {
   await start(page)
