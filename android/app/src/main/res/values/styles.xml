@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Only visible while the app starts, Capacitor sets its own theme afterwards -->
     <style name="AppTheme.Launch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand</item>
+    </style>
+    <!--
+        Replaces the theme of Capacitor, which is dark. Its background is behind
+        the status bar, and the page is always bright. See also SystemBars in
+        capacitor.config.ts.
+    -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar" tools:ignore="UnusedResources">
+        <item name="android:windowBackground">@android:color/white</item>
     </style>
 </resources>
