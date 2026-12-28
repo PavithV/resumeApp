@@ -134,6 +134,8 @@ test('asks before it leaves out characters', async ({ page }) => {
   await expect(page.getByText('Sie fehlen dann im PDF')).toBeVisible()
   const field = page.getByRole('listitem')
   await expect(field).toContainText('Persönliche Daten › Name😀')
+  // On a line of its own
+  expect(await field.innerText()).toContain('Name\n😀')
   await button(page, 'Persönliche Daten › Name ändern').click()
   await page.getByLabel('Name', { exact: true }).fill('Ada 日')
   await button(page, 'Zurück').click()
