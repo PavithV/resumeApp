@@ -37,6 +37,11 @@ test('adds nothing to the name of a button', () => {
   expect(rules.match(/(?:button|\.item)[^\s,{]*::(?:before|after)/g)).toBeNull()
 })
 
+test('has the variables also behind dialogs', () => {
+  // ::backdrop does not get them from :root before Chrome 122
+  expect(css.trimStart()).toMatch(/^:root,\s*::backdrop\s*\{/)
+})
+
 test('keeps empty messages in the page', () => {
   // Android 16 does not tell screen readers about a text that appears in an
   // element that was hidden before
