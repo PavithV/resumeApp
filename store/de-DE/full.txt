@@ -1,0 +1,20 @@
+CVset macht aus deinen Angaben einen sauber gesetzten Lebenslauf als PDF. Das PDF entsteht mit LaTeX direkt auf deinem Gerät, ganz ohne Internet.
+
+SO GEHT ES
+• Angaben eintragen: persönliche Daten, Berufserfahrung, Ausbildung, Kenntnisse, Projekte und Auszeichnungen
+• Eine von zwölf Vorlagen in A4 wählen und jederzeit wechseln, ohne etwas neu einzugeben
+• PDF ansehen, speichern oder teilen
+
+GUT ZU WISSEN
+• Lebenslauf auf Deutsch oder Englisch, unabhängig von der Sprache der App
+• Mehrere Lebensläufe, die du kopieren und für jede Bewerbung anpassen kannst
+• Abschnitte, Einträge und Stichpunkte umsortieren, Überschriften ändern
+• Der Text im PDF lässt sich markieren, kopieren und durchsuchen
+• Sicherung als JSON-Datei, die auch die Web-App CVset lesen kann
+
+DEINE DATEN BLEIBEN BEI DIR
+• Kein Konto, keine Werbung, keine Statistik
+• Die App hat keinen Zugriff auf das Internet
+• Daten verlassen die App nur, wenn du selbst eine Datei speicherst oder teilst
+
+CVset ist freie Software unter der GNU GPL, Version 3 oder neuer. Der Quellcode ist öffentlich.

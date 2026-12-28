@@ -1,0 +1,20 @@
+CVset turns your details into a neatly typeset resume as a PDF. The PDF is made with LaTeX right on your device, without the internet.
+
+HOW IT WORKS
+• Enter your details: personal data, work experience, education, skills, projects and awards
+• Choose one of twelve A4 templates and switch at any time without typing anything again
+• View, save or share the PDF
+
+GOOD TO KNOW
+• Resumes in English or German, independent of the language of the app
+• Several resumes that you can copy and adapt for each application
+• Reorder sections, entries and points, and change headings
+• The text in the PDF can be selected, copied and searched
+• Backup as a JSON file, which the CVset web app can read as well
+
+YOUR DATA STAYS WITH YOU
+• No account, no ads, no statistics
+• The app has no access to the internet
+• Data only leaves the app when you save or share a file yourself
+
+CVset is free software under the GNU GPL, version 3 or later. The source code is public.

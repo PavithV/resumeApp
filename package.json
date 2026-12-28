@@ -17,6 +17,7 @@
     "characters": "tsx scripts/characters.ts",
     "licenses": "tsx scripts/licenses.ts",
     "previews": "tsx scripts/previews.ts",
+    "store:images": "tsx scripts/store-images.ts",
     "cases:render": "tsx scripts/render-cases.ts",
     "cases:compile": "tsx scripts/compile-cases.ts",
     "cases:check": "tsx scripts/check-pdfs.ts"
