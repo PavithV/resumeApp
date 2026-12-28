@@ -601,9 +601,8 @@ button.item {
   padding: var(--small) var(--medium);
 }
 
-.fixed-item > strong {
-  display: block;
-  font-weight: 600;
+.fixed-item > .hint {
+  margin-top: 0;
 }
 
 /* The name on the left and the details on the right, or below without space.
