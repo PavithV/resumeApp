@@ -25,3 +25,6 @@ unused = "deny"
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }
+# They end the program when the device is full, see src/messages.rs
+print_stdout = "deny"
+print_stderr = "deny"

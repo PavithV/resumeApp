@@ -11,7 +11,7 @@ use tectonic::driver::{OutputFormat, ProcessingSessionBuilder};
 use tectonic_bridge_core::{SecuritySettings, SecurityStance};
 use tectonic_status_base::{MessageKind, StatusBackend};
 
-use crate::{args::Request, bundle::TracingBundle, readable};
+use crate::{args::Request, bundle::TracingBundle, messages::note, readable};
 
 const JOB: &str = "main";
 
@@ -42,7 +42,7 @@ impl Failure {
         }
     }
 
-    fn io(path: &Path, error: &io::Error) -> Self {
+    pub fn io(path: &Path, error: &io::Error) -> Self {
         if is_full(error) {
             Failure::OutOfSpace
         } else {
@@ -79,15 +79,15 @@ impl StatusBackend for Messages {
         err: Option<&tectonic_errors::Error>,
     ) {
         if kind != MessageKind::Note {
-            eprintln!("{kind:?}: {args}");
+            note(format_args!("{kind:?}: {args}"));
         }
         if let Some(err) = err {
-            eprintln!("  {err:#}");
+            note(format_args!("  {err:#}"));
         }
     }
 
     fn dump_error_logs(&mut self, output: &[u8]) {
-        eprintln!("{}", String::from_utf8_lossy(output));
+        note(format_args!("{}", String::from_utf8_lossy(output)));
     }
 }
 
@@ -140,7 +140,9 @@ pub fn run(request: &Request) -> Result<Report, Failure> {
         .ok_or_else(|| Failure::Latex("the document has no pages".into()))?;
     // A PDF whose text is harder to copy is still better than none
     let readable = readable::fix_text(&pdf.data).unwrap_or_else(|error| {
-        eprintln!("Warning: the text of the PDF stays as it is: {error}");
+        note(format_args!(
+            "Warning: the text of the PDF stays as it is: {error}"
+        ));
         None
     });
     write(&request.output, readable.as_ref().unwrap_or(&pdf.data))?;

@@ -11,11 +11,12 @@
 mod args;
 mod bundle;
 mod compile;
+mod messages;
 mod readable;
 
-use std::process::ExitCode;
+use std::{io, path::Path, process::ExitCode};
 
-use compile::Failure;
+use compile::{Failure, Report};
 
 const USAGE: u8 = 2;
 
@@ -23,22 +24,24 @@ fn main() -> ExitCode {
     let request = match args::parse(std::env::args().skip(1)) {
         Ok(request) => request,
         Err(message) => {
-            eprintln!("{message}\n\n{}", args::HELP);
+            messages::note(format_args!("{message}\n\n{}", args::HELP));
             return ExitCode::from(USAGE);
         }
     };
 
-    match compile::run(&request) {
-        Ok(report) => {
-            println!(
-                "result pages={} missing={} millis={} peak_kb={}",
-                report.pages, report.missing_characters, report.millis, report.peak_kb
-            );
-            ExitCode::SUCCESS
-        }
+    match compile::run(&request).and_then(|report| finish(&report)) {
+        Ok(()) => ExitCode::SUCCESS,
         Err(failure) => {
-            eprintln!("{failure}");
-            ExitCode::from(Failure::exit_code(&failure))
+            messages::note(format_args!("{failure}"));
+            ExitCode::from(failure.exit_code())
         }
     }
+}
+
+fn finish(report: &Report) -> Result<(), Failure> {
+    let line = format!(
+        "result pages={} missing={} millis={} peak_kb={}",
+        report.pages, report.missing_characters, report.millis, report.peak_kb
+    );
+    messages::result(&line, io::stdout()).map_err(|e| Failure::io(Path::new("result"), &e))
 }
