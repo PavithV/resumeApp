@@ -4,25 +4,27 @@ Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX direkt auf dem Handy
 erzeugen. Ohne Backend, ohne Login, ohne INTERNET-Berechtigung.
 
 Stand: Zwölf Vorlagen in A4, auf Deutsch und Englisch. In der App lassen sich Lebensläufe
-verwalten, vollständig ausfüllen, als JSON-Datei importieren, exportieren und teilen. Aus
-jedem entsteht ein PDF, das die App anzeigt. Es fehlen noch: das PDF speichern und teilen,
-Lizenzseite, Datenschutztext und die Vorbereitung für den Play Store. Unter Android 12
-(API 31) schlagen zwei Tests fehl, siehe [PLAN.md](PLAN.md), Abschnitt 14.
+verwalten, vollständig ausfüllen und als JSON-Datei austauschen. Aus jedem entsteht ein PDF,
+das die App anzeigt, speichert und teilt. Unter Android 12 (API 31) schlagen Tests fehl, siehe
+[PLAN.md](PLAN.md), Abschnitt 14. Was vor der Veröffentlichung noch zu tun ist, steht in
+[docs/release.md](docs/release.md).
 
 ## Aufbau
 
-| Ordner                          | Inhalt                                          |
-| ------------------------------- | ----------------------------------------------- |
-| `src/core/`                     | Vorlagen und `sanitize` aus cvset               |
-| `src/compiler/`                 | Schnittstelle zum Compiler und Ersatz für Tests |
-| `src/storage/`                  | Lebensläufe verwalten und speichern             |
-| `src/exchange/`                 | Dateien öffnen, speichern und teilen            |
-| `src/features/`                 | Bildschirme und Editor                          |
-| `src/i18n/`                     | Texte der Oberfläche auf Deutsch und Englisch   |
-| `native/`                       | Compiler: ein kleines Rust-Programm um Tectonic |
-| `tex/`                          | Skript und Prüfsummen für die LaTeX-Dateien     |
-| `android/`                      | App und Kotlin-Plugins                          |
-| `e2e/`, `maestro/`, `testdata/` | Tests und erfundene Lebensläufe                 |
+| Ordner                          | Inhalt                                                      |
+| ------------------------------- | ----------------------------------------------------------- |
+| `src/core/`                     | Vorlagen und `sanitize` aus cvset                           |
+| `src/compiler/`                 | Schnittstelle zum Compiler und Ersatz für Tests             |
+| `src/storage/`                  | Lebensläufe verwalten und speichern                         |
+| `src/exchange/`                 | Dateien öffnen, speichern und teilen                        |
+| `src/features/`                 | Bildschirme und Editor                                      |
+| `src/i18n/`                     | Texte der Oberfläche auf Deutsch und Englisch               |
+| `native/`                       | Compiler: ein kleines Rust-Programm um Tectonic             |
+| `tex/`                          | Skript und Prüfsummen für die LaTeX-Dateien                 |
+| `android/`                      | App und Kotlin-Plugins                                      |
+| `licenses/`                     | Lizenztexte und die Liste der Teile, die kein Skript findet |
+| `store/`, `docs/`               | Texte und Bilder für den Store, Datenschutz, Checkliste     |
+| `e2e/`, `maestro/`, `testdata/` | Tests und erfundene Lebensläufe                             |
 
 ## Befehle
 

@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 27.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert, Schritt 8 und 2b sind umgesetzt, aber wegen Schritt 6 noch nicht abgehakt (Abschnitt 14).
+Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert. Die Schritte 7 bis 11 und 2b sind umgesetzt, aber wegen Schritt 6 noch nicht abgehakt (Abschnitt 14).
 
 ## 0. Das Wichtigste zuerst
 
@@ -269,7 +269,7 @@ Kern (TypeScript aus cvset): prüfen → sanitize → Vorlage → LaTeX-Text
 | Kompilieren | LaTeX-Text und Vorlagendateien rein, PDF-Datei, Seitenzahl, Dauer und Warnungen raus |
 | Abbrechen | laufenden Auftrag beenden |
 
-Fehler kommen als feste Codes zurück: `not_ready`, `busy`, `cancelled`, `timeout`, `out_of_space`, `out_of_memory`, `latex_error`, `crashed`. Die Oberfläche kennt nur diese Codes und nie Tectonic selbst.
+Fehler kommen als feste Codes zurück: `not_ready`, `cancelled`, `timeout`, `out_of_space`, `out_of_memory`, `latex_error`, `crashed`. Die Oberfläche kennt nur diese Codes und nie Tectonic selbst.
 
 **Wichtige Entscheidungen**
 
@@ -417,12 +417,12 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 | [x] | **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
 | [x] | **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
 | **blockiert** | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
-| [ ] | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
+| umgesetzt | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
 | umgesetzt | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
-| [ ] | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
+| umgesetzt | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
 | umgesetzt | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
-| [ ] | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
-| [ ] | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+| umgesetzt | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
+| umgesetzt | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
 
 [x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. „Umgesetzt“ heißt: Die eigenen Prüfungen sind grün, die CI insgesamt aber nicht, weil Schritt 6 blockiert ist. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
@@ -507,3 +507,42 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Kyrillisch drucken jetzt 2, 3, 5, 10 und 12. Vorlage 9 druckt wie 1, 4, 6, 7 und 8 „SS“ statt ẞ.
 * Unter Linux bestehen alle Testfälle mit allen zwölf Vorlagen, die Vorlagen 10 bis 12 haben sich nicht geändert.
 * CI-Lauf 52185230947: Alle zwölf Vorlagen sind unter Linux und auf allen vier Emulatoren geprüft. `npm run check` war dort noch rot, weil ein Playwright-Test neun statt zwölf Vorlagen erwartete. Der Test ist angepasst.
+
+**Schritt 10** (vorgezogen, weil er nicht von Schritt 6 abhängt)
+
+* Die App hat neue Bildschirme: „Über die App“ mit Version, GPL-Hinweis und Quellcode, „Lizenzen“ und „Datenschutz“. Erreichbar sind sie unten in der Liste.
+* `npm run licenses` schreibt `public/licenses.json` mit 397 Teilen und ihren Lizenztexten: App, Vorlagen, Schriften, Compiler, 277 Rust-Pakete, LaTeX-Pakete, Android-Bibliotheken und npm-Pakete. Rust-, npm- und TeX-Pakete findet das Skript selbst, der Rest steht in `licenses/parts.json`. Es ist eine technische Zusammenstellung, keine Rechtsberatung.
+* Die CI schlägt fehl, wenn die Liste veraltet ist, eine Android-Bibliothek keinen Eintrag hat oder die Datei in der App fehlt.
+* Die WebView meldet Abstürze und Nutzung sonst an Google. Das ist jetzt abgeschaltet (`MetricsOptOut`), sonst wäre der Datenschutztext falsch.
+* `docs/privacy.de.md` und `privacy.en.md` entstehen aus den Texten der App. Name und Kontakt für die Webseite musst du ergänzen.
+* Barrierefreiheit: `axe` prüft jeden Bildschirm auf Handy und Tablet, ein zweiter Test prüft doppelt so große Schrift. Gefunden und behoben: Das vergrößerte PDF ließ sich nicht mit der Tastatur verschieben. Das Problem aus Schritt 6 unter API 31 betrifft TalkBack weiterhin.
+* CI-Lauf 52190243310: Lizenzseite und Datenschutztext sind auf allen vier Emulatoren grün. Rot sind nur die beiden Abläufe aus Schritt 6.
+
+**Schritt 7**
+
+* „PDF speichern“ und „PDF teilen“ stehen auf dem Bildschirm des PDFs. Der Dateiname ist der Titel des Lebenslaufs. Gespeichert wird eine Kopie, ein neues PDF ändert sie nicht mehr.
+* Der Emulator speichert nach „Downloads“ und vergleicht die Datei Byte für Byte mit dem PDF der App.
+* CI-Lauf 52193129786: grün auf API 28, 36 und 36 mit 16-KB-Seiten. Auf API 31 kommt der Ablauf nicht bis zum Speichern, weil er auf Schritt 6 aufbaut.
+
+**Schritt 9**
+
+* Die LaTeX-Dateien werden beim Start im Hintergrund eingerichtet. Schlägt das fehl, nennt erst der nächste Versuch, ein PDF zu erstellen, den Grund.
+* Ein neuer Auftrag beendet den alten, statt abgelehnt zu werden. Vorher konnte ein Auftrag, dessen Seite Android beendet hat, bis zu 60 Sekunden lang jedes neue PDF verhindern. Der Fehlercode `busy` ist entfallen.
+* Android gibt Apps schon bei 500 MB freiem Platz keinen Speicher mehr reserviert. Die App prüft deshalb selbst nach und lehnt erst ab, wenn wirklich weniger als 80 MB frei sind.
+* Volles Gerät: getestet beim Einrichten und beim Erstellen. Das letzte PDF bleibt erhalten, danach klappt es wieder.
+* Beendet Android den Compiler, meldet die App zu wenig Arbeitsspeicher, bei einem Absturz ein unerwartetes Problem. Danach klappt der nächste Versuch.
+* Technische Details weisen darauf hin, dass sie Teile des Lebenslaufs enthalten können. Einen Knopf zum Teilen gibt es nicht, der Text lässt sich kopieren.
+
+**Schritt 11**
+
+* Die CI baut das App Bundle (unsigniert, Artefakt `store`) und daraus die App, die Google Play ausliefern würde. Der Ablauf `store-version` testet sie mit einem Wegwerf-Schlüssel, weil der gekürzte Code andere Fehler haben kann als die Testversion.
+* `store/` enthält Texte und Bilder auf Deutsch und Englisch, ein Test prüft Längen und Größen. Die Bilder zeigen echte Bildschirme und ein echtes PDF mit erfundenen Daten.
+* Alles, was nur du tun kannst, steht in `docs/release.md`: Paket-ID, Icon, Schlüssel, Webseite für den Datenschutz, Play Console und der Check auf einem echten Gerät.
+* Die Version steht nur noch in `package.json`.
+
+**CI-Lauf 52195904471** mit allen Schritten:
+
+* Grün: `npm run check`, TeX-Test, beide Compiler, `check:android` mit App Bundle und die Emulatoren mit API 28, 36 und 36 mit 16-KB-Seiten. Alle 15 Instrumentierungstests laufen auch auf API 31 durch.
+* Rot: nur API 31 mit `create-pdf`, `change-template` und dem darauf aufbauenden `save-pdf`.
+* Ein PDF dauert auf den Emulatoren im Mittel 0,7 bis 1,1 s und braucht 173 bis 177 MB. Das sind Werte vom `x86_64`-Emulator, nicht von einem Handy.
+* **Neuer Hinweis zu Schritt 6:** `store-version` geht auf API 31 durch, obwohl der Ablauf dort ebenfalls ein PDF erstellt und danach „Page 1 of 1“ und „Save PDF“ findet. Der Fehler tritt also nicht bei jedem PDF auf. Die Unterschiede sind ein Ansatzpunkt: Dieser Ablauf füllt den Lebenslauf selbst aus, wischt vorher in der Übersicht, der Lebenslauf ist sehr kurz, und die App ist die gekürzte Version.

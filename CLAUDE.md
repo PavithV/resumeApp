@@ -15,8 +15,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
 - Schritte 6 bis 11 entstehen auf dem Branch `feature/mvp`, auf Wunsch des Nutzers ohne Merge auf `main`. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
 - **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die Einzelheiten und der nächste sinnvolle Versuch stehen in PLAN.md, Abschnitt 14.
-- Schritt 8 (Import und Export) und Schritt 2b (Vorlagen 3, 5 und 9) sind umgesetzt, aber nicht abgehakt: Die CI bleibt rot, solange Schritt 6 blockiert ist.
-- **Als Nächstes:** den Fehler aus Schritt 6 klären, danach Schritt 7 (PDF speichern und teilen, `src/exchange/` und `ExchangePlugin.kt` können das schon für JSON), 9, 10 und 11.
+- Schritte 7 bis 11 und 2b sind umgesetzt, aber nicht abgehakt: Die CI bleibt rot, solange Schritt 6 blockiert ist. Schritt 7 lässt sich auf API 31 deshalb nicht bis zum Ende testen.
+- **Als Nächstes:** den Fehler aus Schritt 6 klären, wenn der Nutzer es erlaubt (die drei Versuche sind verbraucht). Danach ist `docs/release.md` an der Reihe, das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers
 
@@ -42,6 +42,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/features/editor/`: `form.ts` listet die Eingaben pro Abschnitt, die Art des Felds kommt aus `fields.ts`. Ein neues Feld gehört in beide Dateien und in die Texte, ein Test und `tsc` melden, was fehlt. `edit.ts` ändert den Lebenslauf über Pfade wie `work.0.name`. Handy oder Tablet entscheidet nur `style.css`.
 - `src/i18n/`: alle Texte der Oberfläche, `de.ts` gibt die Form vor. Die Sprache kommt vom Gerät (Deutsch oder sonst Englisch) und ist unabhängig von der Sprache des PDFs. ESLint verbietet feste Texte in `.tsx`-Dateien.
 - `src/exchange/`: Dateien außerhalb der App über die Systemdialoge (öffnen, speichern, teilen), `native.ts` ruft `ExchangePlugin.kt` auf. Den Inhalt der Dateien schreibt und liest `src/storage/transfer.ts`.
+- `src/features/licenses.ts` beschreibt `public/licenses.json`. Die Datei schreibt `scripts/licenses.ts`, von Hand gepflegt wird nur `licenses/parts.json`.
+- `store/`: Texte und Bilder für den Play Store. `docs/release.md` ist die Checkliste, `docs/privacy.*.md` entsteht aus `src/i18n/`.
 - `src/compiler/pdf-maker.ts`: hält das zuletzt erstellte PDF und den laufenden Auftrag. Die Bildschirme starten und beenden ein PDF nur darüber.
 - `src/compiler/compiler.ts`: Schnittstelle und Fehlercodes. Die Oberfläche kennt nur diese Datei. `native.ts` ruft das Kotlin-Plugin auf, `fake.ts` ersetzt es im Dev-Server und in Playwright.
 - `native/`: Rust-Programm `cvset-tex` um Tectonic. Es liegt als `libcvsettex.so` in der App und startet für jedes PDF als neuer Prozess, weil TeX globalen Zustand behält. Die Exit-Codes in `compile.rs` und `TexRunner.kt` müssen übereinstimmen.
@@ -73,6 +75,19 @@ Nach Änderungen am Aussehen einer Vorlage die Bilder für die Vorlagenwahl neu 
 npm run previews -- native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats
 ```
 
+Nach Änderungen an Paketen (npm, Rust, Gradle, TeX) die Lizenzliste neu schreiben, nach Änderungen am Datenschutztext `docs/`:
+
+```bash
+npm run licenses
+npx vitest run scripts/privacy.test.ts -u
+```
+
+Nach Änderungen an Icon oder Oberfläche die Store-Bilder neu erzeugen:
+
+```bash
+npm run store:images -- native/target/release/cvset-tex build/tex/pack/bundle build/tex/pack/formats
+```
+
 Alle Fälle kompilieren und prüfen:
 
 ```bash
@@ -99,6 +114,9 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Knöpfe bekommen beim Tippen keinen Fokus (`keepFocus` in `src/App.tsx`). Sonst schließt sich die Tastatur, und WebView 91 (API 31) scrollt einen halb sichtbaren Knopf mitten im Tipp weg, der Klick geht verloren. Deshalb auch keine anderen antippbaren Elemente als `button` verwenden, ohne sie dort einzutragen.
 - Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
 - Maestro: Nach „Zurück“ ist ein Bildschirm noch so weit gescrollt wie vorher. Auf etwas warten, das dort zu sehen ist, nicht auf die Überschrift.
+- Maestro: Liegt ein Knopf nach dem Scrollen unter der festen Leiste, gilt er als sichtbar, und das Tippen trifft „Zurück“. Vorher nach oben wischen, siehe `maestro/store-version.yaml`.
+- In Instrumentierungstests startet `startActivitySync` nur eine Activity, die es noch nicht gibt. Ist sie schon offen, wartet es vergeblich.
+- Der Compiler läuft in einer Warteschlange (`JobQueue.kt`): Ein neuer Auftrag beendet den alten.
 - Der Dev-Server ersetzt auch die Dialoge: `?exchange=cancel` oder `?exchange=<Fehlercode>`, `?fail=…` für den Compiler, `?storage=…` für den Speicher.
 - Argumente eines Plugin-Aufrufs, der einen Dialog öffnet, müssen klein sein: Capacitor gibt sie Android zum Aufbewahren, zu lange beenden die App. Deshalb legt `stage` den Text vorher ab.
 - Einen Fehler, der nur im Emulator auftritt, nicht am PC erraten: Auf einem eigenen `chore/`-Branch `console.log` einbauen, Capacitor schreibt es in `logcat.txt` der Artefakte.
