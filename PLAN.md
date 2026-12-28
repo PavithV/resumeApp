@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert. Die Schritte 7 bis 11 und 2b sind umgesetzt, aber wegen Schritt 6 noch nicht abgehakt (Abschnitt 14).
+Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert. Die Schritte 7 bis 11 und 2b sind umgesetzt, aber durch Schritt 6 blockiert (Abschnitt 14). Damit ist kein Schritt mehr offen, an dem sich ohne Schritt 6 weiterarbeiten lässt.
 
 ## 0. Das Wichtigste zuerst
 
@@ -417,14 +417,14 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 | [x] | **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
 | [x] | **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
 | **blockiert** | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
-| umgesetzt | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
-| umgesetzt | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
-| umgesetzt | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
-| umgesetzt | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
-| umgesetzt | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
-| umgesetzt | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+| **blockiert** durch 6 | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
+| **blockiert** durch 6 | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
+| **blockiert** durch 6 | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
+| **blockiert** durch 6 | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
+| **blockiert** durch 6 | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
+| **blockiert** durch 6 | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
 
-[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. „Umgesetzt“ heißt: Die eigenen Prüfungen sind grün, die CI insgesamt aber nicht, weil Schritt 6 blockiert ist. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
+[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. „Blockiert durch 6“ heißt: umgesetzt und getestet, aber auch nach mindestens drei CI-Läufen nicht abhakbar, weil die CI wegen Schritt 6 auf API 31 rot bleibt. Bei Schritt 7 scheitert dort auch der eigene Ablauf, weil er auf Schritt 6 aufbaut. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
 **Arbeitsregeln**
 

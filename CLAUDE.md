@@ -15,7 +15,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
 - Schritte 6 bis 11 entstehen auf dem Branch `feature/mvp`, auf Wunsch des Nutzers ohne Merge auf `main`. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
 - **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die Einzelheiten und der nächste sinnvolle Versuch stehen in PLAN.md, Abschnitt 14.
-- Schritte 7 bis 11 und 2b sind umgesetzt, aber nicht abgehakt: Die CI bleibt rot, solange Schritt 6 blockiert ist. Schritt 7 lässt sich auf API 31 deshalb nicht bis zum Ende testen.
+- Schritte 7 bis 11 und 2b sind umgesetzt, aber durch Schritt 6 blockiert: Die CI bleibt rot, solange Schritt 6 blockiert ist. Schritt 7 lässt sich auf API 31 deshalb nicht bis zum Ende testen.
 - **Als Nächstes:** den Fehler aus Schritt 6 klären, wenn der Nutzer es erlaubt (die drei Versuche sind verbraucht). Danach ist `docs/release.md` an der Reihe, das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers
