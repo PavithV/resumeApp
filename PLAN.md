@@ -556,13 +556,6 @@ Drei Versuche am 27.12.2026 waren rot. Mit Erlaubnis des Nutzers folgte ein Verg
 * Die CI baut das App Bundle (unsigniert, Artefakt `store`) und daraus die App, die Google Play ausliefern würde. Der Ablauf `store-version` testet sie mit einem Wegwerf-Schlüssel, weil der gekürzte Code andere Fehler haben kann als die Testversion.
 * `store/` enthält Texte und Bilder auf Deutsch und Englisch, ein Test prüft Längen und Größen. Die Bilder zeigen echte Bildschirme und ein echtes PDF mit erfundenen Daten.
 * Alles, was nur du tun kannst, steht in `docs/release.md`: Schlüssel und Play Console. Icon und die Webseite für den Datenschutz (`https://pavith.runs-on.dev/app/privacy`) sind seit dem 28.12.2026 fertig.
-
-**Nach dem Test auf dem Handy (28.12.2026)**
-
-* Paket-ID `de.pavith.cvset`. Die Testversion davor (`org.example.cvset`) ist für Android eine andere App.
-* Icon: „CV“ mit einem Haken als V, vom Nutzer aus sechs Vorschlägen gewählt. Farben wie auf der Website (`#14171D`, `#22D7A6`). `npm run store:images` liest Formen und Hintergrund aus den Android-Dateien.
-* Lizenzen an den Quellen geprüft (Abschnitt 9). Vorlage 1 hat eine eigene Überschrift, alle 84 PDFs bestehen die Prüfung.
-* CI: [Paket-ID](https://github.com/PavithV/resumeApp/actions/runs/52279323221) und [Lizenzen](https://github.com/PavithV/resumeApp/actions/runs/52280308687). Der letzte Stand läuft auf dem Branch `feat/app-icon`.
 * Die Version steht nur noch in `package.json`.
 
 **CI-Lauf 52195904471** mit allen Schritten, noch vor der Lösung für API 31:
@@ -570,3 +563,10 @@ Drei Versuche am 27.12.2026 waren rot. Mit Erlaubnis des Nutzers folgte ein Verg
 * Grün: `npm run check`, TeX-Test, beide Compiler, `check:android` mit App Bundle und die Emulatoren mit API 28, 36 und 36 mit 16-KB-Seiten. Alle 15 Instrumentierungstests laufen auch auf API 31 durch.
 * Rot: nur API 31 mit `create-pdf`, `change-template` und dem darauf aufbauenden `save-pdf`.
 * Ein PDF dauert auf den Emulatoren im Mittel 0,7 bis 1,1 s und braucht 173 bis 177 MB. Das sind Werte vom `x86_64`-Emulator, nicht von einem Handy.
+
+**Nach dem Test auf dem Handy (28.12.2026)**
+
+* Paket-ID `de.pavith.cvset`. Die Testversion davor (`org.example.cvset`) ist für Android eine andere App.
+* Icon: „CV“ mit einem Haken als V, vom Nutzer aus sechs Vorschlägen gewählt. Farben wie auf der Website (`#14171D`, `#22D7A6`). `npm run store:images` liest Formen und Hintergrund aus den Android-Dateien.
+* Lizenzen an den Quellen geprüft (Abschnitt 9). Vorlage 1 hat eine eigene Überschrift, alle 84 PDFs bestehen die Prüfung.
+* CI: [Paket-ID](https://github.com/PavithV/resumeApp/actions/runs/52279323221) und [Lizenzen](https://github.com/PavithV/resumeApp/actions/runs/52280308687). Der letzte Stand läuft auf dem Branch `feat/app-icon`.
