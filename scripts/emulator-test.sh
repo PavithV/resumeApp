@@ -6,7 +6,7 @@ set -uo pipefail
 
 apks="$(realpath "${1:?folder with the APKs}")"
 out="${2:?output folder}"
-app=org.example.cvset
+app=de.pavith.cvset
 scripts="$(realpath "$(dirname "$0")")"
 flows="$scripts/../maestro"
 failed=0

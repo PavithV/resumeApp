@@ -6,7 +6,7 @@ erzeugen. Ohne Backend, ohne Login, ohne INTERNET-Berechtigung.
 Stand: Zwölf Vorlagen in A4, auf Deutsch und Englisch. In der App lassen sich Lebensläufe
 verwalten, vollständig ausfüllen und als JSON-Datei austauschen. Aus jedem entsteht ein PDF,
 das die App anzeigt, speichert und teilt. Alle geplanten Schritte sind
-fertig. Auf einem echten Gerät lief die App noch nicht. Was vor der Veröffentlichung noch zu
+fertig. Ein erster Test auf einem Handy lief gut. Was vor der Veröffentlichung noch zu
 tun ist, steht in [docs/release.md](docs/release.md).
 
 ## Aufbau

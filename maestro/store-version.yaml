@@ -1,5 +1,5 @@
 # Everything native once: storing, compiling, drawing and the dialogs
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - launchApp
 - extendedWaitUntil:

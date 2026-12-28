@@ -1,5 +1,5 @@
 # The licenses are a file inside the app, which the browser tests cannot check
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - launchApp:
     clearState: true

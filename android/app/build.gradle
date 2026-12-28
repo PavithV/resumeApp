@@ -7,8 +7,8 @@ android {
     namespace = "org.example.cvset"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        // Placeholder, the final ID has to be fixed before the first release
-        applicationId "org.example.cvset"
+        // Can never change after the first release. The namespace may differ from it.
+        applicationId "de.pavith.cvset"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

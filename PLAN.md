@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen, 3, 5 und 9 sind inzwischen neu gebaut. Alle Schritte (1 bis 11 und 2b) sind abgeschlossen. Offen ist, was in [docs/release.md](docs/release.md) steht: der Test auf einem echten Gerät und die Veröffentlichung.
+Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen, 3, 5 und 9 sind inzwischen neu gebaut. Alle Schritte (1 bis 11 und 2b) sind abgeschlossen. Offen ist, was in [docs/release.md](docs/release.md) steht: vor allem die Veröffentlichung.
 
 ## 0. Das Wichtigste zuerst
 
@@ -141,7 +141,7 @@ Oberfläche auf Deutsch und Englisch, Tablet-Layout und Lizenzseite sind Grundan
 | Text, Umlaute, A4, Schriften | ok | ok | ok | ok | offen |
 
 * Die Emulatoren laufen mit `x86_64`. Das `arm64`-Programm ist gebaut und geprüft, startet aber erst auf dem S10+ zum ersten Mal.
-* **Entscheidung:** Die Messung auf dem S10+ entfällt auf Wunsch des Nutzers, es bleibt bei Tectonic. Ob das `arm64`-Programm auf einem echten Gerät läuft und wie schnell, bleibt bis zum letzten Check in Schritt 11 offen.
+* **Entscheidung:** Die Messung auf dem S10+ entfällt auf Wunsch des Nutzers, es bleibt bei Tectonic. Der Nutzer hat die App am 28.12.2026 auf seinem Handy getestet, sie lief gut. Zeiten sind dabei nicht gemessen worden.
 * Das am PC erzeugte Format läuft auf Android und wird mitgeliefert.
 * Die älteste WebView ist Chrome 69 (API 28). Sie ist das Build-Ziel, `tsc` lehnt im App-Code neuere JavaScript-Funktionen ab.
 * Maestro erkennt den Knopf in der WebView auf allen Versionen. UI Automator ist nicht nötig.
@@ -441,7 +441,7 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 | [x] | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
 | [x] | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
 
-[x] heißt: Der Schritt ist in der CI grün. Der letzte Check auf einem echten Gerät aus Schritt 11 steht noch aus, er ist Teil von `docs/release.md`. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
+[x] heißt: Der Schritt ist in der CI grün. Den letzten Check auf einem echten Gerät aus Schritt 11 hat der Nutzer am 28.12.2026 gemacht. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
 **Arbeitsregeln**
 
@@ -477,7 +477,7 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 **Vor der Veröffentlichung:**
 
 4. Bleibt die App kostenlos und ohne Werbung? Davon hängen Händlerstatus und öffentliche Adresse ab.
-5. Welche Paket-ID soll die App bekommen? Sie lässt sich nach der Veröffentlichung nicht mehr ändern. *Bis dahin nutze ich einen Platzhalter.*
+5. Welche Paket-ID soll die App bekommen? Sie lässt sich nach der Veröffentlichung nicht mehr ändern. *Entschieden am 28.12.2026: `de.pavith.cvset`. `namespace` und Kotlin-Pakete bleiben `org.example.cvset`.*
 6. Hast du schon ein Play-Entwicklerkonto, und wurde es nach dem 13.11.2023 erstellt? Falls ja: Woher kommen die 12 Tester?
 7. Wo soll die Datenschutzerklärung stehen, z. B. auf deiner CVset-Webseite?
 
@@ -555,7 +555,7 @@ Drei Versuche am 27.12.2026 waren rot. Mit Erlaubnis des Nutzers folgte ein Verg
 
 * Die CI baut das App Bundle (unsigniert, Artefakt `store`) und daraus die App, die Google Play ausliefern würde. Der Ablauf `store-version` testet sie mit einem Wegwerf-Schlüssel, weil der gekürzte Code andere Fehler haben kann als die Testversion.
 * `store/` enthält Texte und Bilder auf Deutsch und Englisch, ein Test prüft Längen und Größen. Die Bilder zeigen echte Bildschirme und ein echtes PDF mit erfundenen Daten.
-* Alles, was nur du tun kannst, steht in `docs/release.md`: Paket-ID, Icon, Schlüssel, Webseite für den Datenschutz, Play Console und der Check auf einem echten Gerät.
+* Alles, was nur du tun kannst, steht in `docs/release.md`: Icon, Schlüssel, Webseite für den Datenschutz und Play Console.
 * Die Version steht nur noch in `package.json`.
 
 **CI-Lauf 52195904471** mit allen Schritten, noch vor der Lösung für API 31:

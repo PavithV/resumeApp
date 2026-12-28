@@ -9,14 +9,14 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Alle Schritte aus PLAN.md (1 bis 11 und 2b) sind fertig und in der CI grün. Der aktuelle Stand liegt auf `main`.
 - Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, alle zwölf Vorlagen.
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
-- Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
+- Der Nutzer will keine Messung auf dem S10+. Er hat die App am 28.12.2026 auf seinem Handy getestet, sie lief gut. Zeiten auf einem Gerät mit `arm64` sind nicht gemessen, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 sind neu gebaut (Schritt 2b, `singleColumn.ts`), ohne den alten Code.
 - Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import gibt es seit Schritt 8.
 - Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien.
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
 - Schritte 6 bis 11 sind fertig: Vorlagenwahl und PDF-Ansicht, Speichern und Teilen, Import und Export, Robustheit, Lizenzen und Datenschutz, App Bundle und Store-Material. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
 - Bekannte Einschränkung unter Android 12 mit WebView 91: Verbindet sich eine Bedienungshilfe neu, während die App offen ist, bekommt sie nach dem nächsten Bildschirmwechsel eine leere Seite, bis die App neu startet. Ein Fehler von WebView 91, PLAN.md, Abschnitt 14.
-- **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer, zuerst der Test auf einem echten Gerät.
+- **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers
 
@@ -140,4 +140,4 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Beschriftungen gehören in `src/core/templates/language.ts`. Links kommen fertig aus `sanitize`, Vorlagen setzen sie nur ein.
 - Druckt eine Vorlage ein Feld in anderer Schrift oder in Großbuchstaben, muss das in `src/core/templates/characters.ts` stehen. Nach dem Tausch einer Schrift: `npm run characters`.
 - Die Oberfläche ist immer hell, auch im Dunkelmodus. `styles.xml` ersetzt deshalb das dunkle Theme von Capacitor, und `SystemBars` in `capacitor.config.ts` legt dunkle Symbole fest. Beides gehört zusammen.
-- `minSdk 28`, `targetSdk 36`. Die Paket-ID `org.example.cvset` ist ein Platzhalter.
+- `minSdk 28`, `targetSdk 36`. Die Paket-ID ist `de.pavith.cvset` und nach der ersten Veröffentlichung nicht mehr änderbar. `namespace` und Kotlin-Pakete heißen weiter `org.example.cvset`, das sieht kein Nutzer.

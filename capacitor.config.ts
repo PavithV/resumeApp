@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  // Placeholder, the final ID has to be fixed before the first release
-  appId: 'org.example.cvset',
+  // Can never change after the first release, see android/app/build.gradle
+  appId: 'de.pavith.cvset',
   appName: 'CVset',
   webDir: 'dist',
   plugins: {

@@ -1,5 +1,5 @@
 # Fills in two sections. scripts/emulator-test.sh checks the stored file.
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - launchApp:
     clearState: true

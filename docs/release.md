@@ -5,11 +5,7 @@ Schlüssel oder Passwort gehört ins Repository.
 
 ## 1. Vorher entscheiden
 
-- [ ] **Paket-ID.** `org.example.cvset` ist ein Platzhalter und nach der ersten
-      Veröffentlichung nicht mehr änderbar. Zu ändern sind `applicationId` in
-      `android/app/build.gradle`, `appId` in `capacitor.config.ts`, `app=` in
-      `scripts/emulator-test.sh` und `appId` in allen Dateien unter `maestro/`. Der `namespace`
-      und die Kotlin-Pakete dürfen bleiben.
+- [x] **Paket-ID:** `de.pavith.cvset`. Nach der ersten Veröffentlichung nicht mehr änderbar.
 - [ ] **Icon.** Das Blatt mit Linien ist ein Platzhalter
       (`android/app/src/main/res/drawable/ic_launcher_foreground.xml`). Nach einer Änderung die
       Store-Bilder neu erzeugen, siehe unten.
@@ -18,9 +14,8 @@ Schlüssel oder Passwort gehört ins Repository.
 
 ## 2. Noch offen in der App
 
-- [ ] **Echtes Gerät:** Das Programm für `arm64` lief noch nie auf einem Gerät, die Emulatoren
-      sind `x86_64`. Vor der Veröffentlichung einmal auf einem Handy ein PDF erstellen, speichern
-      und teilen (Artefakt `apk` des CI-Laufs, Datei `app-debug.apk`).
+- [x] **Echtes Gerät:** am 28.12.2026 auf einem Handy getestet. Eine Testversion von davor heißt
+      `org.example.cvset` und bleibt als zweite App installiert, bis man sie entfernt.
 - [ ] **TalkBack unter Android 12, falls ein Gerät da ist:** Mit der alten WebView 91 muss man die
       App vermutlich neu starten, wenn man TalkBack bei offener App einschaltet. Das ist ein Fehler
       der WebView, siehe PLAN.md, Abschnitt 14. Unter

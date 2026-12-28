@@ -1,5 +1,5 @@
 # The app is stopped twice, everything has to be there afterwards
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - launchApp:
     clearState: true

@@ -1,7 +1,7 @@
 # scripts/emulator-test.sh has stored a resume with the title Demo and checks
 # the files afterwards. The dialogs belong to Android and look different in
 # every version.
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - launchApp:
     stopApp: false

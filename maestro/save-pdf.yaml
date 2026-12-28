@@ -1,6 +1,6 @@
 # Goes on where change-template.yaml ends, in the same run for the reason given
 # there. The app still has the PDF.
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - runFlow: change-template.yaml
 - tapOn: 'Create PDF'

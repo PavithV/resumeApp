@@ -1,7 +1,7 @@
 # Goes on where create-pdf.yaml ends, in the same run: every run of Maestro is
 # a new accessibility service. When a second one connects to the open app,
 # WebView 91 (API 31) shows it an empty page after the next change of screen.
-appId: org.example.cvset
+appId: de.pavith.cvset
 ---
 - runFlow: create-pdf.yaml
 - tapOn: 'Change template'
