@@ -40,7 +40,7 @@ const generator: Generator = {
 
     return source`
       %==== Education ====%
-      \\header{${heading}}
+      \\cvheading{${heading}}
       ${education.map((school) => {
         const { institution, location, studyType, area, score } = school
 
@@ -97,7 +97,7 @@ const generator: Generator = {
 
     return source`
       %==== Experience ====%
-      \\header{${heading}}
+      \\cvheading{${heading}}
       \\vspace{1mm}
 
       ${work.map((job) => {
@@ -151,7 +151,7 @@ const generator: Generator = {
     }
 
     return source`
-      \\header{${heading}}
+      \\cvheading{${heading}}
       \\begin{tabularx}{\\linewidth}{ l >{\\raggedright\\arraybackslash}X @{} }
       ${skills.map((skill) => {
         const { name, keywords = [] } = skill
@@ -168,7 +168,7 @@ const generator: Generator = {
     }
 
     return source`
-      \\header{${heading}}
+      \\cvheading{${heading}}
       ${projects.map((project) => {
         if (Object.keys(project).length === 0) {
           return ''
@@ -214,7 +214,7 @@ const generator: Generator = {
     }
 
     return source`
-      \\header{${heading}}
+      \\cvheading{${heading}}
       ${awards.map((award) => {
         const { title, summary, date, awarder } = award
 
@@ -247,60 +247,12 @@ const generator: Generator = {
 
   resumeHeader() {
     return stripIndent`
-      %\\renewcommand{\\encodingdefault}{cg}
-      %\\renewcommand{\\rmdefault}{lgrcmr}
-
-      \\def\\bull{\\vrule height 0.8ex width .7ex depth -.1ex }
-
-      % DEFINITIONS FOR RESUME %%%%%%%%%%%%%%%%%%%%%%%
-
-      \\newcommand{\\area} [2] {
-          \\vspace*{-9pt}
-          \\begin{verse}
-              \\textbf{#1}   #2
-          \\end{verse}
-      }
-
-      \\newcommand{\\lineunder} {
-          \\vspace*{-8pt} \\\\
-          \\hspace*{-18pt} \\hrulefill \\\\
-      }
-
-      \\newcommand{\\header} [1] {
-          {\\hspace*{-18pt}\\vspace*{6pt} \\textsc{#1}}
-          \\vspace*{-6pt} \\lineunder
-      }
-
-      \\newcommand{\\employer} [3] {
-          { \\textbf{#1} (#2)\\\\ \\underline{\\textbf{\\emph{#3}}}\\\\  }
-      }
-
-      \\newcommand{\\contact} [3] {
-          \\vspace*{-10pt}
-          \\begin{center}
-              {\\Huge \\scshape {#1}}\\\\
-              #2 \\\\ #3
-          \\end{center}
-          \\vspace*{-8pt}
-      }
-
-      \\newenvironment{achievements}{
-          \\begin{list}
-              {$\\bullet$}{\\topsep 0pt \\itemsep -2pt}}{\\vspace*{4pt}
-          \\end{list}
-      }
-
-      \\newcommand{\\schoolwithcourses} [4] {
-          \\textbf{#1} #2 $\\bullet$ #3\\\\
-          #4 \\\\
-          \\vspace*{5pt}
-      }
-
-      \\newcommand{\\school} [4] {
-          \\textbf{#1} #2 $\\bullet$ #3\\\\
-          #4 \\\\
-      }
-      % END RESUME DEFINITIONS %%%%%%%%%%%%%%%%%%%%%%%
+      % A heading in small caps on a rule. Both start left of the text and stay
+      % together at a page break.
+      \\newcommand{\\cvheading}[1]{%
+        \\leavevmode\\hspace*{-18pt}%
+        \\parbox[b]{\\dimexpr\\linewidth+18pt\\relax}{%
+          \\raggedright\\textsc{#1}\\par\\kern4pt\\hrule height0.4pt}\\\\}
     `
   }
 }

@@ -11,6 +11,8 @@ at commit `05790ca`, which is a fork of
   (`templates/language.ts`).
 - Templates 3, 5 and 9 are new and share only their numbers with those of cvset, whose
   licenses do not fit, see `PLAN.md`. They are written for the app, on `singleColumn.ts`.
+- Template 1 has its own macro for headings. The block of definitions it came with had no
+  license that could be found, and most of it was not used.
 - `unused.ts` names what an imported file contains, but no template prints.
 - `sanitize` cleans the text before it escapes it and reports characters that the
   template cannot print. `fields.ts` describes every field, so that `parse.ts`,
