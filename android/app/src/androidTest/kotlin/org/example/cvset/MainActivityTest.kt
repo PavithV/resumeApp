@@ -95,7 +95,8 @@ class MainActivityTest {
             SystemClock.sleep(PAUSE_MILLIS)
         }
         assertNotNull("the files are not there", finished(home))
-        instrumentation.runOnMainSync { visibleActivity()?.finish() }
+        val activity = checkNotNull(visibleActivity())
+        instrumentation.runOnMainSync { activity.finish() }
     }
 
     private fun finished(home: File) = home.listFiles()?.firstOrNull { it.name != "partial" }
@@ -107,7 +108,8 @@ class MainActivityTest {
         val activity = checkNotNull(visibleActivity())
         instrumentation.runOnMainSync { activity.moveTaskToBack(true) }
         SystemClock.sleep(LIMIT_MILLIS / 10)
-        startApp()
+        // Not startApp, which waits for a new activity
+        instrumentation.targetContext.startActivity(intent())
         assertNotNull("the job is not finished", waitForPage(text = "Pages: 1"))
         instrumentation.runOnMainSync { activity.finish() }
     }
@@ -137,11 +139,12 @@ class MainActivityTest {
             """,
         )
 
+    private fun intent() =
+        Intent(instrumentation.targetContext, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     private fun startApp(text: String = LIST) {
-        val intent =
-            Intent(instrumentation.targetContext, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        instrumentation.startActivitySync(intent)
+        instrumentation.startActivitySync(intent())
         assertNotNull("the page does not appear", waitForPage(text = text))
     }
 
