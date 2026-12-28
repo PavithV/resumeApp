@@ -43,3 +43,9 @@ appId: org.example.cvset
     visible: 'Save'
     timeout: 20000
 - takeScreenshot: 7-store-save
+- tapOn: 'Save'
+- extendedWaitUntil:
+    visible: 'Saved: Resume.pdf'
+    timeout: 20000
+# By now the page has been drawn as well
+- takeScreenshot: 7-store-saved
