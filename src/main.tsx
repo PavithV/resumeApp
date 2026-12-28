@@ -49,7 +49,8 @@ void loadDevice().then(({ compiler, storage, exchange }) => {
       restoreScreen(library.getState())
     }
   })
-  void library.load()
+  // The first PDF is ready sooner. When it fails, the next attempt says why.
+  void library.load().then(() => compiler.prepare().catch(() => undefined))
 
   // Android may end an app in the background without telling it
   document.addEventListener('visibilitychange', () => {

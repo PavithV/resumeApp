@@ -91,6 +91,7 @@ export function PdfScreen({
           {state.error.details && (
             <details>
               <summary>{texts.details}</summary>
+              <p className="hint">{texts.detailsHint}</p>
               <pre>{state.error.details}</pre>
             </details>
           )}

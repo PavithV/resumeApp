@@ -94,7 +94,6 @@ const storageErrors: Record<StorageErrorCode, string> = {
 /** Follows "could not be created" */
 const compilerErrors: Record<CompilerErrorCode, string> = {
   not_ready: 'Die App konnte ihre LaTeX-Dateien nicht einrichten.',
-  busy: 'Es wird noch ein anderes PDF erstellt. Bitte versuche es gleich noch einmal.',
   cancelled: 'Der Vorgang wurde abgebrochen.',
   timeout: 'Es hat zu lange gedauert und wurde beendet.',
   out_of_space:
@@ -342,7 +341,9 @@ export const de = {
   change: 'Ändern',
   pdfFailed: 'Das PDF konnte nicht erstellt werden.',
   compilerErrors,
-  details: 'Technische Details'
+  details: 'Technische Details',
+  detailsHint:
+    'Darin können Teile deines Lebenslaufs stehen. Die App schickt sie niemandem. Zum Kopieren gedrückt halten.'
 }
 
 export type Texts = typeof de

@@ -288,7 +288,6 @@ export const en: Texts = {
   pdfFailed: 'The PDF could not be created.',
   compilerErrors: {
     not_ready: 'The app could not set up its LaTeX files.',
-    busy: 'Another PDF is still being created. Please try again in a moment.',
     cancelled: 'It was cancelled.',
     timeout: 'It took too long and was stopped.',
     out_of_space:
@@ -299,5 +298,7 @@ export const en: Texts = {
       'This template has a problem with the content. Another template may work.',
     crashed: 'The app had an unexpected problem while creating it.'
   },
-  details: 'Technical details'
+  details: 'Technical details',
+  detailsHint:
+    'They may contain parts of your resume. The app sends them to nobody. Hold to copy.'
 }
