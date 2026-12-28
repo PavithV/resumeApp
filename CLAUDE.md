@@ -17,6 +17,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritte 6 bis 11 sind fertig: Vorlagenwahl und PDF-Ansicht, Speichern und Teilen, Import und Export, Robustheit, Lizenzen und Datenschutz, App Bundle und Store-Material. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
 - Bekannte Einschränkung unter Android 12 mit WebView 91: Verbindet sich eine Bedienungshilfe neu, während die App offen ist, bekommt sie nach dem nächsten Bildschirmwechsel eine leere Seite, bis die App neu startet. Ein Fehler von WebView 91, PLAN.md, Abschnitt 14.
 - Lizenzen sind am 28.12.2026 an den Quellen geprüft, PLAN.md, Abschnitt 9.
+- Icon („CV“ mit Haken) und Datenschutzseite (`https://pavith.runs-on.dev/app/privacy`, im Repo cvset) sind fertig. Für diese Seite hat der Nutzer das Ändern von cvset einmalig erlaubt.
 - **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers

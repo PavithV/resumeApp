@@ -6,7 +6,7 @@ Schlüssel oder Passwort gehört ins Repository.
 ## 1. Vorher entscheiden
 
 - [x] **Paket-ID:** `de.pavith.cvset`. Nach der ersten Veröffentlichung nicht mehr änderbar.
-- [ ] **Icon.** Das Blatt mit Linien ist ein Platzhalter
+- [x] **Icon:** „CV“ mit einem Haken als V, vom Nutzer gewählt
       (`android/app/src/main/res/drawable/ic_launcher_foreground.xml`). Nach einer Änderung die
       Store-Bilder neu erzeugen, siehe unten.
 - [ ] **Kosten und Werbung.** Texte und Datenschutzerklärung gehen von einer kostenlosen App
@@ -55,9 +55,10 @@ Wegwerf-Schlüssel. Die CI testet sie auf den Emulatoren. Sie ist nicht zum Vert
 - [ ] Entwicklerkonto und Entwickler-Verifizierung, Play App Signing einschalten.
 - [ ] Texte und Bilder aus `store/de-DE/` und `store/en-US/` eintragen: `title`, `short`, `full`,
       `icon`, `feature`, je vier Bilder für Handy und Tablet.
-- [ ] Datenschutzerklärung als Webseite veröffentlichen (kein PDF). Vorlage:
-      [privacy.de.md](privacy.de.md) und [privacy.en.md](privacy.en.md). **Es fehlen noch dein
-      Name und eine Kontaktmöglichkeit.**
+- [ ] Adresse der Datenschutzerklärung eintragen: `https://pavith.runs-on.dev/app/privacy`. Die
+      Seite liegt im Repository cvset (`src/pages/app/privacy.tsx`) mit dem Text aus
+      [privacy.de.md](privacy.de.md) und [privacy.en.md](privacy.en.md). Ändert sich der Text der
+      App, dort auch ändern.
 - [ ] Datensicherheit: keine Daten erhoben, keine Daten geteilt. Dass Nutzer selbst eine Datei
       teilen, zählt nach meinem Verständnis nicht dazu. Bitte beim Ausfüllen prüfen.
 - [ ] Werbung: nein. Zugriff auf die App: ohne Anmeldung. Kategorie zum Beispiel „Büro“.
