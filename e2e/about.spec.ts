@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 test('shows the licenses and the privacy text without a network', async ({
   page

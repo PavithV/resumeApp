@@ -56,6 +56,16 @@ export default defineConfig(
     }
   },
   {
+    // e2e/test.ts looks for texts that old WebViews do not read out
+    files: ['e2e/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { name: '@playwright/test', message: 'Import from ./test instead.' }
+      ]
+    }
+  },
+  {
     // The app speaks German and English
     files: ['src/**/*.tsx'],
     rules: {

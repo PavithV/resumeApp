@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './test'
 
 test.describe('on an English device', () => {
   test.use({ locale: 'en-US' })

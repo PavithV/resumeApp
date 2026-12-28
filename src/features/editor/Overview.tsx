@@ -13,6 +13,7 @@ import type { Exchange } from '../../exchange/exchange'
 import { useTexts } from '../../i18n'
 import type { ResumeDocument } from '../../storage/document'
 import type { Library } from '../../storage/library'
+import { ChangingText } from '../ChangingText'
 import { CreatePdf } from '../CreatePdf'
 import { ExportResume } from '../ExportResume'
 import { navigate } from '../route'
@@ -98,14 +99,18 @@ export function Overview({
 
       <h2>{texts.content}</h2>
       <p className="hint">
-        {check.blank ? texts.blankResume : texts.contentHint}
+        <ChangingText>
+          {check.blank ? texts.blankResume : texts.contentHint}
+        </ChangingText>
       </p>
       {check.length > MAX_TOTAL_LENGTH && (
         <p className="hint warning">
-          {texts.tooLongInTotal(
-            check.length.toLocaleString(texts.locale),
-            MAX_TOTAL_LENGTH.toLocaleString(texts.locale)
-          )}
+          <ChangingText>
+            {texts.tooLongInTotal(
+              check.length.toLocaleString(texts.locale),
+              MAX_TOTAL_LENGTH.toLocaleString(texts.locale)
+            )}
+          </ChangingText>
         </p>
       )}
       {resume.sections.includes('profile') && (

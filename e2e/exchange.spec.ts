@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 
 const items = (page: Page) =>
   page.getByRole('list', { name: 'Lebensläufe' }).getByRole('listitem')

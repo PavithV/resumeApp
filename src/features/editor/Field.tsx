@@ -2,6 +2,7 @@ import { useId, type InputHTMLAttributes } from 'react'
 import { MAX_LENGTH } from '../../core/fields'
 import { templateName } from '../../core/templates'
 import { useTexts } from '../../i18n'
+import { ChangingText } from '../ChangingText'
 import { getList, getText, setValue } from './edit'
 import { needsAttention, unsupportedIn, type Editor } from './editor'
 import { kindOf } from './form'
@@ -111,10 +112,12 @@ function Length({
     length.toLocaleString(texts.locale),
     limit.toLocaleString(texts.locale)
   ] as const
-  return length > limit ? (
-    <p className="hint warning">{texts.tooLong(...numbers)}</p>
-  ) : (
-    <p className="hint">{texts.length(...numbers)}</p>
+  return (
+    <p className={length > limit ? 'hint warning' : 'hint'}>
+      <ChangingText>
+        {length > limit ? texts.tooLong(...numbers) : texts.length(...numbers)}
+      </ChangingText>
+    </p>
   )
 }
 
@@ -133,10 +136,12 @@ function Unsupported({
   }
   return (
     <p className="hint warning">
-      {texts.unsupported(
-        templateName(resume.selectedTemplate),
-        characters.join(' ')
-      )}
+      <ChangingText>
+        {texts.unsupported(
+          templateName(resume.selectedTemplate),
+          characters.join(' ')
+        )}
+      </ChangingText>
     </p>
   )
 }

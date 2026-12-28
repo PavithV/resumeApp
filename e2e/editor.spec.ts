@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './test'
 import { restart } from './restart'
 
 /** The names of the phone and tablet in playwright.config.ts */

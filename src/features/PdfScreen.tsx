@@ -8,6 +8,7 @@ import { templateName } from '../core/templates'
 import { useTexts, type Texts } from '../i18n'
 import type { ResumeDocument } from '../storage/document'
 import { fileName } from '../storage/transfer'
+import { ChangingText } from './ChangingText'
 import { describeField, routeTo } from './editor/editor'
 import { goBack, navigate } from './route'
 import { SaveAndShare } from './SaveAndShare'
@@ -53,7 +54,9 @@ export function PdfScreen({
       </div>
       <h1 tabIndex={-1}>{texts.pdf}</h1>
       <p>{texts.pdfTemplate(templateName(resume.selectedTemplate))}</p>
-      <p role="status">{describe(state, texts)}</p>
+      <p role="status">
+        <ChangingText>{describe(state, texts)}</ChangingText>
+      </p>
       {/* Only decoration, the status above says it in words */}
       {state.status === 'working' && (
         <div className="progress" aria-hidden="true" />
