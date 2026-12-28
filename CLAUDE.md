@@ -18,6 +18,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Bekannte Einschränkung unter Android 12 mit WebView 91: Verbindet sich eine Bedienungshilfe neu, während die App offen ist, bekommt sie nach dem nächsten Bildschirmwechsel eine leere Seite, bis die App neu startet. Ein Fehler von WebView 91, PLAN.md, Abschnitt 14.
 - Lizenzen sind am 28.12.2026 an den Quellen geprüft, PLAN.md, Abschnitt 9.
 - Icon („CV“ mit Haken) und Datenschutzseite (`https://pavith.runs-on.dev/app/privacy`, im Repo cvset) sind fertig. Für diese Seite hat der Nutzer das Ändern von cvset einmalig erlaubt.
+- Neues Aussehen seit dem 28.12.2026: eigenes CSS im Stil von shadcn/ui, Schrift Geist, „PDF erstellen“ unten fest, Pfeile zum Umsortieren nur nach „Sortieren“. Entscheidungen dazu in PLAN.md, Abschnitt 14.
 - **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers
@@ -42,6 +43,10 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/storage/`: `library.ts` hält alle Lebensläufe im Speicher und schreibt Änderungen selbst weg. Die Oberfläche ändert Lebensläufe nur über diese Klasse (`change`) und speichert nie selbst. `document.ts` beschreibt eine Datei (Titel, Sprache, Daten, `schemaVersion`, Lebenslauf). `storage.ts` ist die Schnittstelle zu den Dateien, `native.ts` ruft `StoragePlugin.kt` auf, `fake.ts` nimmt im Browser `localStorage`.
 - `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste und der Neustart funktionieren. Ein neuer Bildschirm oder Dialog gehört dort hinein, jeder Teil der Adresse ist eine Stufe tiefer. Bildschirme öffnen nur mit `navigate`, sonst stimmt der Verlauf nicht.
 - `src/features/editor/`: `form.ts` listet die Eingaben pro Abschnitt, die Art des Felds kommt aus `fields.ts`. Ein neues Feld gehört in beide Dateien und in die Texte, ein Test und `tsc` melden, was fehlt. `edit.ts` ändert den Lebenslauf über Pfade wie `work.0.name`. Handy oder Tablet entscheidet nur `style.css`.
+- `src/style.css`: das ganze Aussehen. Farben, Abstände, Radien und Schriftgrößen stehen nur oben als Variablen. Bausteine: Karte `.card`, Zeilen `.rows`, Meldung `.problem`, zwei nebeneinander `.pair`. Ein `button` ohne Klasse ist der Nebenknopf, dazu `.primary`, `.danger`, `.text` (ohne Rand) und `.bare` (nur Icon). `src/style.test.ts` meldet feste Werte und alles, was Chrome 69 nicht kennt. Keine UI-Bibliothek, kein Tailwind, kein Icon-Paket.
+- `src/features/TopBar.tsx` ist die Kopfleiste jedes Bildschirms, `ListItem.tsx` eine Zeile, die etwas öffnet, `Icon.tsx` enthält alle Icons als SVG-Pfade.
+- `src/features/CreatePdf.tsx` ist die Leiste mit „PDF erstellen“. `useBottomBar.ts` entscheidet, ob sie unten fest steht: nicht bei offener Tastatur, in niedrigen Fenstern oder wenn sie zu hoch wird.
+- `src/features/keyboard.ts` setzt `data-keyboard` am `html`, sobald jemand mit der Tastatur bedient. Nur dann zeigen Knöpfe und Links einen Rahmen, weil Chrome 69 `:focus-visible` nicht kennt.
 - `src/features/ChangingText.tsx`: für jeden Text in einem Absatz, Listenpunkt oder `label`, der sich ändert, während er zu sehen ist. Sonst melden Bedienungshilfen in WebView 91 den alten Text.
 - `e2e/test.ts`: `test` für alle Playwright-Tests, ESLint verbietet dort das von `@playwright/test`. Es meldet Stellen, an denen `ChangingText` fehlt.
 - `src/i18n/`: alle Texte der Oberfläche, `de.ts` gibt die Form vor. Die Sprache kommt vom Gerät (Deutsch oder sonst Englisch) und ist unabhängig von der Sprache des PDFs. ESLint verbietet feste Texte in `.tsx`-Dateien.
@@ -116,6 +121,8 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - `tsc` erkennt zu neue Browserfunktionen und CSS nicht. In Chrome 69 fehlen zum Beispiel `crypto.randomUUID`, `structuredClone`, `dateStyle` und `gap` in Flex-Layouts.
 - Auf kleinen Bildschirmen lässt die Tastatur nur etwa 320 × 380 Pixel frei. Was beim Tippen sichtbar sein muss, gehört nach oben.
 - Knöpfe bekommen beim Tippen keinen Fokus (`keepFocus` in `src/App.tsx`). Sonst schließt sich die Tastatur, und WebView 91 (API 31) scrollt einen halb sichtbaren Knopf mitten im Tipp weg, der Klick geht verloren. Deshalb auch keine anderen antippbaren Elemente als `button` verwenden, ohne sie dort einzutragen.
+- Breite nie mit `window.innerWidth` vergleichen: Ragt etwas heraus, wächst der Wert auf dem Handy mit, und der Test merkt nichts. `documentElement.clientWidth` nehmen, ESLint prüft das in `e2e/`.
+- Meldungen (`role="status"`) nie mit `display: none` ausblenden, solange sie leer sind: Auf API 36 erfahren Bedienungshilfen sonst nichts vom neuen Text. `src/style.test.ts` prüft das.
 - Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
 - Maestro: Nach „Zurück“ ist ein Bildschirm noch so weit gescrollt wie vorher. Auf etwas warten, das dort zu sehen ist, nicht auf die Überschrift.
 - Maestro: Liegt ein Knopf nach dem Scrollen unter der festen Leiste, gilt er als sichtbar, und das Tippen trifft „Zurück“. Vorher nach oben wischen, siehe `maestro/store-version.yaml`.
