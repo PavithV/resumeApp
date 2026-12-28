@@ -6,15 +6,16 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 
 ## Stand
 
-- Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, zunächst 9 Vorlagen (3, 5 und 9 werden wegen ihrer Lizenzen neu gebaut).
+- **Der aktuelle Stand liegt auf `feature/mvp`, nicht auf `main`.** `main` endet nach Schritt 4, und die `CLAUDE.md` dort nennt noch Schritt 5 als Nächstes. Neue Arbeit deshalb von `feature/mvp` aus beginnen.
+- Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, alle zwölf Vorlagen.
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
 - Schritt 2 ist fertig: Vorlagen 1, 2, 4, 6, 7, 8, 10, 11 und 12 in A4, auf Deutsch und Englisch. 3, 5 und 9 sind neu gebaut (Schritt 2b, `singleColumn.ts`), ohne den alten Code.
-- Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import kommen mit Schritt 8.
+- Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import gibt es seit Schritt 8.
 - Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien.
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
 - Schritte 6 bis 11 entstehen auf dem Branch `feature/mvp`, auf Wunsch des Nutzers ohne Merge auf `main`. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
-- **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die Einzelheiten und der nächste sinnvolle Versuch stehen in PLAN.md, Abschnitt 14.
+- **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die drei Versuche, die Unterschiede zu einem Ablauf, der dort klappt, und ein Vorschlag für den nächsten Versuch stehen in PLAN.md, Abschnitt 14, unter „So geht es mit Schritt 6 weiter“.
 - Schritte 7 bis 11 und 2b sind umgesetzt, aber durch Schritt 6 blockiert: Die CI bleibt rot, solange Schritt 6 blockiert ist. Schritt 7 lässt sich auf API 31 deshalb nicht bis zum Ende testen.
 - **Als Nächstes:** den Fehler aus Schritt 6 klären, wenn der Nutzer es erlaubt (die drei Versuche sind verbraucht). Danach ist `docs/release.md` an der Reihe, das meiste davon erledigt der Nutzer.
 
@@ -24,7 +25,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Am Ende jedes Schritts, noch vor dem Push auf `main`, alle `.md`-Dateien aktualisieren, damit eine neue Session ohne Vorwissen weitermachen kann: `CLAUDE.md` (Stand, nächster Schritt, Aufbau, Befehle, Stolperfallen), `PLAN.md` (Stand in Zeile 3, Ergebnis des Schritts mit Messwerten und CI-Lauf in Abschnitt 4), `README.md` (Stand) und `src/core/README.md` (Änderungen gegenüber cvset). Danach alle einmal auf veraltete Aussagen durchlesen.
 - Bei jedem Bug zuerst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests nie abschwächen, überspringen oder löschen, nur damit sie grün werden.
 - Commits: klein, klare Message, Autor **und** Committer wie beim ersten Commit (`git log --reverse`). Keine `Co-Authored-By`-Zeile, keine Session-Links und keine Erwähnung von Claude in Commits oder PRs. Die git-Konfiguration der Cloud-Sitzung ist falsch voreingestellt, deshalb `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` und `GIT_COMMITTER_EMAIL` pro Commit setzen. Das gilt auch, wenn ein Hook wegen „Unverified“ etwas anderes verlangt.
-- Feature-Branches, kein PR ohne ausdrückliche Bitte. Sobald im CI-Lauf des Branches alle Tests grün sind, ohne Rückfrage per Fast-Forward auf `main` pushen. Nie vorher und nie mit Force-Push.
+- Feature-Branches, kein PR ohne ausdrückliche Bitte. Sobald im CI-Lauf des Branches alle Tests grün sind, ohne Rückfrage per Fast-Forward auf `main` pushen. Nie vorher und nie mit Force-Push. **Ausnahme:** `feature/mvp` kommt auch bei grüner CI erst auf `main`, wenn der Nutzer es sagt.
 - Branch-Namen beschreiben den Inhalt: `<art>/<kurzes-thema>`, Englisch, klein, mit Bindestrichen, z. B. `feat/input-validation`, `fix/link-tilde`, `docs/branch-names`. Arten: `feat`, `fix`, `docs`, `test`, `chore`. Kein `claude/`, keine Zufallsnamen. Gibt die Cloud-Sitzung einen solchen Namen vor, stattdessen von `main` einen passenden Branch anlegen und dorthin pushen. Das ist hiermit ausdrücklich erlaubt.
 - Jeder Schritt bekommt einen eigenen Branch. Ist er gemergt, beginnt die nächste Arbeit auf einem neuen Branch von `main`.
 - Nie committen: echte Lebensläufe, Keystores, Passwörter, API-Schlüssel. Testdaten sind erfunden. Den Signaturschlüssel erstellt der Nutzer.
@@ -96,7 +97,7 @@ npm run cases:compile -- native/target/release/cvset-tex build/tex/pack/bundle b
 npm run cases:check -- build/host
 ```
 
-**Android baut nur in der CI**, weil `dl.google.com` in der Cloud-Sitzung gesperrt ist. ktlint und detekt gibt es auf Maven Central (`ktlint-cli-…-all.jar`, `detekt-cli-…-all.jar`), sie laufen auch lokal. CI-Ergebnisse über REST lesen, `gh run` geht nicht:
+**Android baut nur in der CI**, weil `dl.google.com` in der Cloud-Sitzung gesperrt ist. ktlint und detekt gibt es auf Maven Central (`ktlint-cli-…-all.jar`, `detekt-cli-…-all.jar`), sie laufen auch lokal. Von `gh run` geht nur `gh run list -b <branch>`, der Rest über REST. Ein Lauf dauert rund 18 Minuten:
 
 ```bash
 gh api 'repos/PavithV/resumeApp/actions/runs?per_page=3'

@@ -4,7 +4,7 @@ Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later 
 
 ## 0. Das Wichtigste zuerst
 
-Ich habe die bekannten Punkte nicht nur nachgelesen. Beide Compiler habe ich auf einem Linux-Rechner gebaut und mit allen 12 Vorlagen und einem erfundenen Lebenslauf getestet. **Auf Android wurde noch nichts getestet.**
+Ich habe die bekannten Punkte nicht nur nachgelesen. Beide Compiler habe ich auf einem Linux-Rechner gebaut und mit allen 12 Vorlagen und einem erfundenen Lebenslauf getestet. Das war der Stand vor Schritt 1, seitdem laufen die Tests auch auf Android-Emulatoren.
 
 | | LaTeX Mobile 0.1.0-alpha.2 (Wahl 1) | Tectonic 0.17.0 (Plan B) |
 |---|---|---|
@@ -189,7 +189,7 @@ Stand 27.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52
 * **Belastungstest:** 378 Dokumente aus Zufallstext, verteilt auf alle Vorlagen, kompilieren ohne Abbruch und ohne fehlendes Zeichen.
 * **Absturz des Compilers:** Steht in einem Wort ein Buchstabe, der in keinem Trennmuster vorkommt, etwa das vietnamesische „ạ“, liest XeTeX hinter dem Ende seiner Trenntabelle. Auf dem Emulator mit 16-KB-Seiten stürzte der Compiler dabei ab. Ein zusätzliches Muster (`tex/src/widehyph.tex`) macht die Tabelle groß genug. `scripts/check-hyphenation.sh` prüft das in der CI mit valgrind.
 * **Absturz der App:** Die Oberfläche läuft in einem eigenen Prozess, den Android bei Speichermangel beendet. Bisher schloss sich dann die ganze App. Jetzt lädt sie die Oberfläche neu (`MainActivity.kt`). Ungespeicherte Eingaben gehen dabei verloren, seit Schritt 4 höchstens die der letzten halben Sekunde.
-* **Oberfläche dazu:** Meldungen und Zähler gibt es seit Schritt 5. Die Sperre bei leerem Lebenslauf kommt mit Schritt 6, die Importmeldungen in Schritt 8.
+* **Oberfläche dazu:** Meldungen und Zähler gibt es seit Schritt 5. Die Sperre bei leerem Lebenslauf kam mit Schritt 6, die Importmeldungen mit Schritt 8.
 
 ### Ergebnis von Schritt 4
 
@@ -484,9 +484,36 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Laut Screenshots arbeitet die App auch dort richtig: Das PDF ist fertig und zu sehen, die Vorlagenwahl öffnet sich.
 * Der Fehler liegt in dem, was WebView 91 an Bedienungshilfen meldet, also an TalkBack und Maestro. Dort steht weiter „Creating the PDF …“, obwohl der Bildschirm „PDF is ready, 1 page“ zeigt. Auf dem nächsten Bildschirm ist der gemeldete Inhalt ganz leer. Blinde Nutzer mit dieser WebView wären betroffen, es ist also nicht nur ein Problem des Tests.
 * Ausgeschlossen: Der verschwindende `<progress>`-Balken ist nicht die Ursache, ohne ihn bleibt der Fehler gleich.
-* Nächster sinnvoller Versuch: auf einem `chore/`-Branch im Emulator mit API 31 einzeln weglassen, was beim Erstellen passiert (Animation, Laden der Seitenbilder, Statuszeile), und jeweils den gemeldeten Inhalt ansehen.
 * Hinweis aus Schritt 8: Statusmeldungen beim Export und Import kommen auch in WebView 91 richtig an. Der Fehler hängt also am Erstellen oder Anzeigen des PDFs, nicht an Statusmeldungen allgemein.
 * Folge: Der Emulator mit API 31 führt diese Abläufe bei jedem Lauf aus. Solange der Fehler besteht, ist die CI des Branches insgesamt rot, auch wenn ein späterer Schritt selbst fehlerfrei ist.
+
+**So geht es mit Schritt 6 weiter**
+
+*Vorher:* Die drei Versuche sind verbraucht. Weiter nur, wenn der Nutzer es in der neuen Session erlaubt.
+
+*Was die drei Versuche waren:*
+
+1. Lauf 52176284407 (`ee3ed8a`): erster Stand. `check:android` war rot, weil Android Lint eine andere Art verlangte, das Bild anzulegen. Behoben in `3b73a0d`.
+2. Lauf 52177579783 (`3b73a0d`): Emulator-Abläufe rot. Vermutung: Der verschwindende `<progress>`-Balken und ein ausgetauschtes Element in der Statuszeile. Dazu fehlte auf kleinen Bildschirmen das Wischen.
+3. Lauf 52179492586 (`c4c2c97`, davor `0c5beb5`): Balken durch ein `<div>` ersetzt, die Statuszeile behält ihr Element, alle Abläufe wischen. Seitdem ist API 28 grün, API 31 weiter rot. Die Vermutung war also falsch oder nicht vollständig.
+
+*Was scheitert* (Emulator API 31, WebView 91, bei jedem Lauf gleich): `create-pdf` wartet vergeblich auf „PDF is ready, 1 page“. `change-template` und `save-pdf` scheitern danach nur, weil sie auf diesem Bildschirm weitermachen. `store-version` ist auf demselben Emulator grün, in den Läufen 52195904471, 52198399393, 52200771456 und 52203568328.
+
+*Unterschiede zwischen beiden Abläufen*, noch keiner davon geprüft:
+
+| | `create-pdf` (rot) | `store-version` (grün) |
+|---|---|---|
+| App | `app-debug.apk` | `store.apk`, gekürzt, ohne Debug |
+| Lebenslauf | `testdata/resumes/de/demo.json`, von außen abgelegt | nur ein Name, in der App getippt |
+| Weg | Liste, Übersicht, „Create PDF“ ohne Wischen | vorher Editor mit Tastatur, „Zurück“ und Wischen |
+| Start | `launchApp` mit `stopApp: false` nach `pm clear` | `launchApp` nach neuer Installation |
+| Wartet zuerst auf | „PDF is ready, 1 page“ (Text) | „Page 1 of 1“ (Bild) |
+
+*Vorschlag:* einen Branch `chore/api-31-accessibility` von `feature/mvp` anlegen und dort nur API 31 laufen lassen. Mehrere Abläufe in einem Lauf vergleichen, die sich jeweils in einer Zeile der Tabelle unterscheiden, zum Beispiel `create-pdf` mit `store.apk` und `store-version` mit `app-debug.apk`. Nach jedem mit `adb shell uiautomator dump` festhalten, was gemeldet wird. Ein Lauf dauert rund 18 Minuten. Erst mit der gefundenen Ursache auf `feature/mvp` korrigieren. Der Branch wird nicht gemergt.
+
+*Dateien:* `src/features/PdfScreen.tsx`, `src/style.css` (`.progress`), `maestro/create-pdf.yaml`, `maestro/store-version.yaml`, `scripts/emulator-test.sh`. Bilder und `logcat.txt` liegen im Artefakt `emulator-31-google_apis` von Lauf 52203568328, bis 28.03.2027.
+
+*Wenn API 31 grün ist:* Schritte 6, 7, 8, 9, 2b, 10 und 11 in Abschnitt 11 abhaken, sofern der ganze CI-Lauf grün ist, und alle `.md`-Dateien anpassen. Auf `main` kommt der Branch erst, wenn der Nutzer das sagt.
 
 **Schritt 8** (vorgezogen, weil er nicht von Schritt 6 abhängt)
 
@@ -547,3 +574,5 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Rot: nur API 31 mit `create-pdf`, `change-template` und dem darauf aufbauenden `save-pdf`.
 * Ein PDF dauert auf den Emulatoren im Mittel 0,7 bis 1,1 s und braucht 173 bis 177 MB. Das sind Werte vom `x86_64`-Emulator, nicht von einem Handy.
 * **Neuer Hinweis zu Schritt 6:** `store-version` geht auf API 31 durch, obwohl der Ablauf dort ebenfalls ein PDF erstellt und danach „Page 1 of 1“ und „Save PDF“ findet. Der Fehler tritt also nicht bei jedem PDF auf. Die Unterschiede sind ein Ansatzpunkt: Dieser Ablauf füllt den Lebenslauf selbst aus, wischt vorher in der Übersicht, der Lebenslauf ist sehr kurz, und die App ist die gekürzte Version.
+
+**Letzter CI-Lauf mit Code: 52203568328** (`eaa52fb`): wie 52195904471, dazu der Fix für das volle Gerät. Rot ist nur API 31 mit `create-pdf`, `change-template` und `save-pdf`.
