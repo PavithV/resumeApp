@@ -256,6 +256,21 @@ Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung 
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
 
+### Ergebnis des neuen Aussehens
+
+Stand 28.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52354976462), Commit `4cccf5c`): Alle Tests sind auf allen vier Emulatoren grün. Am Compiler und an den Vorlagen hat sich nichts geändert.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 84 von 84 | 84 von 84 | 84 von 84 | 84 von 84 |
+| PDF, Median aller Vorlagen | 0,8 s | 0,9 s | 1,0 s | 1,2 s |
+| Vorlage 2 (die langsamste), Median | 1,6 s | 1,7 s | 2,0 s | 2,2 s |
+| PDF, langsamstes | 2,8 s | 3,0 s | 3,6 s | 2,9 s |
+| Spitzenspeicher des Compilers | 189 MB | 193 MB | 193 MB | 193 MB |
+
+* 263 Vitest- und 128 Playwright-Tests. Neu sind Tests für Sortieren samt Fokus, für die feste Leiste bei 320 × 380 Pixeln und gegen waagerechtes Scrollen bei 320 Pixeln und doppelter Schrift auf allen Bildschirmen.
+* Was die Emulatoren aufgedeckt haben, steht in Abschnitt 14.
+
 ## 5. Architektur
 
 ```
