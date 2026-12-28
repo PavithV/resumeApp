@@ -198,7 +198,26 @@ jobs:
       - name: Build the app
         working-directory: android
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
-      - run: scripts/check-apk.sh android/app/build/outputs/apk/{debug,release}/*.apk
+      - name: Build the bundle for the store and the app that comes out of it
+        run: |
+          # Only for this run. The real key belongs to the publisher.
+          keytool -genkeypair -keystore "$RUNNER_TEMP/testing.p12" -storetype PKCS12 \
+            -alias testing -storepass testing -keypass testing \
+            -dname CN=testing -keyalg RSA -keysize 2048 -validity 2
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          (cd android && ./gradlew :app:storeApk \
+            -Pkeystore="$RUNNER_TEMP/testing.p12" -Paapt2="$aapt2")
+          mkdir -p build/store
+          unzip -p android/app/build/outputs/store.apks universal.apk > build/store/store.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab build/store/unsigned.aab
+      - run: >-
+          scripts/check-apk.sh android/app/build/outputs/apk/{debug,release}/*.apk
+          build/store/store.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store
+          path: build/store
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -242,6 +261,10 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           name: apk
+          path: build/apk
+      - uses: actions/download-artifact@v5
+        with:
+          name: store
           path: build/apk
       - name: Install Maestro and Poppler
         run: |

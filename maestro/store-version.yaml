@@ -1,0 +1,38 @@
+# Everything native once: storing, compiling, drawing and the dialogs
+appId: org.example.cvset
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'New resume'
+    timeout: 60000
+- tapOn: 'New resume'
+- extendedWaitUntil:
+    visible: 'Edit resume'
+    timeout: 10000
+# See edit-resume.yaml
+- swipe:
+    start: '50%, 80%'
+    end: '50%, 30%'
+- tapOn: 'Personal details.*'
+- extendedWaitUntil:
+    visible: 'Phone'
+    timeout: 10000
+- tapOn: 'Name'
+- inputText: 'Ada Example'
+- extendedWaitUntil:
+    visible: 'Saved'
+    timeout: 10000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'Create PDF'
+    timeout: 10000
+- tapOn: 'Create PDF'
+- extendedWaitUntil:
+    visible: 'Page 1 of 1'
+    timeout: 90000
+- takeScreenshot: 7-store-pdf
+- tapOn: 'Save PDF'
+- extendedWaitUntil:
+    visible: 'Save'
+    timeout: 20000
+- takeScreenshot: 7-store-save

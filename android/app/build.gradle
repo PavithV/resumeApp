@@ -1,3 +1,4 @@
+import groovy.json.JsonSlurper
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 apply plugin: 'com.android.application'
@@ -11,7 +12,8 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "0.1.0"
+        // package.json is the only place for it, the app shows it as well
+        versionName new JsonSlurper().parse(file('../../package.json')).version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters 'arm64-v8a', 'x86_64'
@@ -49,6 +51,7 @@ android {
 configurations {
     ktlint
     detekt
+    bundletool
 }
 
 dependencies {
@@ -61,6 +64,7 @@ dependencies {
     androidTestImplementation "androidx.test:runner:1.7.0"
 
     ktlint "com.pinterest.ktlint:ktlint-cli:1.8.0"
+    bundletool "com.android.tools.build:bundletool:1.18.1"
     detekt "io.gitlab.arturbosch.detekt:detekt-cli:1.23.8"
 }
 
@@ -77,6 +81,21 @@ tasks.register('detekt', JavaExec) {
     classpath = configurations.detekt
     mainClass = 'io.gitlab.arturbosch.detekt.cli.Main'
     args '--input', 'src', '--config', "$rootDir/detekt.yml", '--build-upon-default-config'
+}
+
+// What Google Play makes of the bundle, for tests:
+//   ./gradlew :app:storeApk -Pkeystore=<file> with the password "testing"
+tasks.register('storeApk', JavaExec) {
+    dependsOn 'bundleRelease'
+    classpath = configurations.bundletool
+    mainClass = 'com.android.tools.build.bundletool.BundleToolMain'
+    def output = layout.buildDirectory.file('outputs/store.apks').get().asFile
+    outputs.file(output)
+    args 'build-apks', '--mode=universal', '--overwrite'
+    args "--bundle=${layout.buildDirectory.file('outputs/bundle/release/app-release.aab').get().asFile}"
+    args "--output=${output}", "--aapt2=${providers.gradleProperty('aapt2').getOrElse('aapt2')}"
+    args "--ks=${providers.gradleProperty('keystore').getOrElse('')}"
+    args '--ks-key-alias=testing', '--ks-pass=pass:testing', '--key-pass=pass:testing'
 }
 
 // Everything that ends up in the app, for scripts/licenses.ts

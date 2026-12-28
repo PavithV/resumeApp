@@ -101,5 +101,10 @@ step "Check the stored resume" stored_resume
 step "Manage resumes" maestro_flow manage-resumes
 step "Collect the resumes" pull "$out/app" files resumes
 
+# Last, because it replaces the app. Its code is shortened, which can break it.
+step "Remove the test version" adb uninstall "$app"
+step "Install the version for the store" adb install "$apks/store.apk"
+step "Use the version for the store" maestro_flow store-version
+
 kill "$logcat"
 exit "$failed"
