@@ -1,5 +1,6 @@
 package org.example.cvset.compiler
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.storage.StorageManager
 import java.io.File
@@ -71,6 +72,8 @@ class TexInstaller(
     }
 
     companion object {
+        // Asks for allocateBytes, which comes first here
+        @SuppressLint("UsableSpace")
         fun forApp(
             context: Context,
             folder: String = "tex",
