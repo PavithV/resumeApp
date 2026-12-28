@@ -1,16 +1,24 @@
 package org.example.cvset
 
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.SystemClock
 import android.webkit.WebView
+import androidx.core.view.WindowCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -126,6 +134,56 @@ class MainActivityTest {
         compile("x")
         assertNotNull("the new job is not finished", waitForPage(text = "Pages: 1"))
         instrumentation.runOnMainSync { second!!.finish() }
+    }
+
+    /** The clock and the battery, on whatever the app has behind them. */
+    @Test
+    fun theStatusBarIsReadable() {
+        startApp()
+        checkBars(checkNotNull(visibleActivity()))
+    }
+
+    /** The page stays bright, so the bars have to do so as well. */
+    @Test
+    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.S)
+    fun theStatusBarIsReadableInDarkMode() {
+        val modes = instrumentation.targetContext.getSystemService(UiModeManager::class.java)
+        modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_YES)
+        try {
+            startApp()
+            val end = SystemClock.uptimeMillis() + LIMIT_MILLIS
+            while (!isDark(visibleActivity()) && SystemClock.uptimeMillis() < end) {
+                SystemClock.sleep(PAUSE_MILLIS)
+            }
+            val activity = checkNotNull(waitForPage())
+            assertTrue("the dark mode is not on", isDark(activity))
+            checkBars(activity)
+        } finally {
+            modes.setApplicationNightMode(UiModeManager.MODE_NIGHT_AUTO)
+        }
+    }
+
+    private fun isDark(activity: Activity?): Boolean {
+        val mode = activity?.resources?.configuration?.uiMode ?: 0
+        return mode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun checkBars(activity: MainActivity) {
+        val isBright = AtomicReference<Boolean>()
+        // "Light" bars are those with dark symbols
+        val areLight = AtomicReference<List<Boolean>>()
+        instrumentation.runOnMainSync {
+            val decor = activity.window.decorView
+            val background = decor.background as? ColorDrawable
+            isBright.set(background?.let { Color.luminance(it.color) > 0.5f })
+            val bars = WindowCompat.getInsetsController(activity.window, decor)
+            areLight.set(
+                listOf(bars.isAppearanceLightStatusBars, bars.isAppearanceLightNavigationBars),
+            )
+            activity.finish()
+        }
+        assertNotNull("the color behind the bars is not known", isBright.get())
+        assertEquals(List(2) { isBright.get() }, areLight.get())
     }
 
     /** Writes the number of pages at the end of the page. */
