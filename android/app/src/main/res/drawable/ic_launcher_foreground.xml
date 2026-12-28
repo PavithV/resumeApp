@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder: a sheet of paper with a heading and lines -->
+<!-- The letters CV, the V is a check mark. scripts/store-images.ts reads these paths. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M38,30h32v48h-32z M43,37v4h14v-4z M43,48v2h22v-2z M43,54v2h22v-2z M43,60v2h22v-2z M43,66v2h14v-2z" />
+        android:pathData="M52.3,44.5A12.5,12.5 0 1,0 52.3,63.5"
+        android:strokeWidth="7"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M55.8,52.5L63.3,66L76.3,41"
+        android:strokeWidth="7"
+        android:strokeColor="#22D7A6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
 </vector>

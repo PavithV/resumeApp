@@ -164,20 +164,33 @@ async function takeScreens(
 
 /** The icon of the app, and a picture that the store shows above the text */
 async function drawGraphics(browser: Browser, { locale, texts }: Setting) {
-  const path =
-    /pathData="([^"]+)"/.exec(
-      readFileSync(
-        join(
-          ROOT,
-          'android/app/src/main/res/drawable/ic_launcher_foreground.xml'
-        ),
-        'utf8'
-      )
-    )?.[1] ?? ''
+  const res = join(ROOT, 'android/app/src/main/res')
+  const drawable = readFileSync(
+    join(res, 'drawable/ic_launcher_foreground.xml'),
+    'utf8'
+  )
+  const [, brand = ''] =
+    /name="brand">([^<]+)</.exec(
+      readFileSync(join(res, 'values/colors.xml'), 'utf8')
+    ) ?? []
+  // Android and SVG only name the attributes of a path differently
+  const paths = [...drawable.matchAll(/<path\s([^>]+)\/>/g)]
+    .map(([, attributes = '']) =>
+      attributes
+        .replace(/android:pathData/g, 'd')
+        .replace(
+          /android:strokeLine(Cap|Join)/g,
+          (_, end: string) => `stroke-line${end.toLowerCase()}`
+        )
+        .replace(/android:stroke(Color|Width)/g, (_, end: string) =>
+          end === 'Color' ? 'stroke' : 'stroke-width'
+        )
+    )
+    .map((attributes) => `<path fill="none" ${attributes}/>`)
+    .join('')
   // An adaptive icon shows the middle two thirds
   const icon = (size: number) => `<svg xmlns="http://www.w3.org/2000/svg"
-    viewBox="18 18 72 72" width="${size}" height="${size}">
-    <path fill="#fff" fill-rule="evenodd" d="${path}"/></svg>`
+    viewBox="18 18 72 72" width="${size}" height="${size}">${paths}</svg>`
   for (const [name, width, height, content] of [
     ['icon', 512, 512, icon(512)],
     [
@@ -190,7 +203,7 @@ async function drawGraphics(browser: Browser, { locale, texts }: Setting) {
     const page = await browser.newPage({ viewport: { width, height } })
     await page.setContent(`<style>${ROBOTO}
       body { margin: 0; height: 100vh; display: flex; align-items: center;
-        font: 30px/1.35 Roboto; color: #fff; background: #1f4e79 }
+        font: 30px/1.35 Roboto; color: #fff; background: ${brand} }
       svg { flex: none } p { margin: 0 60px 0 0 } strong { font-size: 72px }
       </style>${content}`)
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
