@@ -23,13 +23,13 @@ appId: de.pavith.cvset
     visible: 'Saved'
     timeout: 10000
 - tapOn: 'Back'
-# The overview is still scrolled down, the button would be below the bar
 - extendedWaitUntil:
     visible: 'Work experience.*'
     timeout: 10000
-- swipe:
-    start: '50%, 40%'
-    end: '50%, 90%'
+# The button is always in view, but only takes its place when the keyboard has
+# gone
+- waitForAnimationToEnd:
+    timeout: 5000
 - extendedWaitUntil:
     visible: 'Create PDF'
     timeout: 10000
