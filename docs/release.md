@@ -18,11 +18,13 @@ Schlüssel oder Passwort gehört ins Repository.
 
 ## 2. Noch offen in der App
 
-- [ ] **Android 12 (API 31):** Nach dem Erstellen eines PDFs bekommen Bedienungshilfen wie
-      TalkBack dort einen veralteten Inhalt. Stand der Untersuchung: PLAN.md, Abschnitt 14.
 - [ ] **Echtes Gerät:** Das Programm für `arm64` lief noch nie auf einem Gerät, die Emulatoren
       sind `x86_64`. Vor der Veröffentlichung einmal auf einem Handy ein PDF erstellen, speichern
       und teilen (Artefakt `apk` des CI-Laufs, Datei `app-debug.apk`).
+- [ ] **TalkBack unter Android 12, falls ein Gerät da ist:** Mit der alten WebView 91 muss man die
+      App vermutlich neu starten, wenn man TalkBack bei offener App einschaltet. Das ist ein Fehler
+      der WebView, siehe PLAN.md, Abschnitt 14. Unter
+      Android 11 und 13 trat er nicht auf.
 
 ## 3. Lizenzen bestätigen
 

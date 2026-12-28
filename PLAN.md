@@ -1,6 +1,6 @@
 # CVset für Android: Umsetzungsplan
 
-Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen (3, 5 und 9 werden neu gebaut). Schritt 1 bis 5 sind abgeschlossen. Schritt 6 ist blockiert. Die Schritte 7 bis 11 und 2b sind umgesetzt, aber durch Schritt 6 blockiert (Abschnitt 14). Damit ist kein Schritt mehr offen, an dem sich ohne Schritt 6 weiterarbeiten lässt.
+Stand: 28.12.2026. **Freigegeben am 27.12.2026** mit Tectonic, GPL-3.0-or-later und zunächst 9 Vorlagen, 3, 5 und 9 sind inzwischen neu gebaut. Alle Schritte (1 bis 11 und 2b) sind abgeschlossen. Offen ist, was in [docs/release.md](docs/release.md) steht: der Test auf einem echten Gerät und die Veröffentlichung.
 
 ## 0. Das Wichtigste zuerst
 
@@ -235,6 +235,23 @@ Am Compiler hat sich nichts geändert.
 * **Gefunden und behoben, Fokus:** Auf dem Tablet nahm die Überschrift dem Eingabefeld den Fokus weg, wenn sich ein Abschnitt öffnete.
 * **Gefunden und behoben, verlorener Tipp:** In WebView 91 (API 31) blieb ein Tipp auf einen halb sichtbaren Knopf ohne Wirkung, weil der Browser ihn beim Fokussieren mitten im Tipp wegscrollte. Knöpfe bekommen beim Tippen jetzt keinen Fokus mehr, dadurch bleibt auch die Tastatur offen. Ein Mitschnitt der Ereignisse im Emulator zeigt vorher und nachher.
 
+### Ergebnis der Schritte 6 bis 11 und 2b
+
+Stand 28.12.2026 ([CI-Lauf](https://github.com/PavithV/resumeApp/actions/runs/52262641623), Commit `1b79f9c`): Alle Tests sind auf allen vier Emulatoren grün, zum ersten Mal auch auf API 31. Es sind jetzt 84 PDFs je Emulator, weil die Vorlagen 3, 5 und 9 dazugekommen sind.
+
+| Messwert | API 28 | API 31 | API 36 | API 36, 16 KB |
+|---|---|---|---|---|
+| PDFs korrekt | 84 von 84 | 84 von 84 | 84 von 84 | 84 von 84 |
+| PDF, Median aller Vorlagen | 0,8 s | 0,9 s | 0,9 s | 0,9 s |
+| Vorlage 2 (die langsamste), Median | 1,5 s | 1,6 s | 1,6 s | 1,8 s |
+| PDF, langsamstes | 2,7 s | 2,6 s | 2,5 s | 2,9 s |
+| Spitzenspeicher des Compilers | 188 MB | 193 MB | 193 MB | 193 MB |
+
+* **Ganzer Ablauf im Emulator:** PDF erstellen, Vorlage wechseln, neu erstellen, teilen und speichern. Die gespeicherte Datei ist auf allen vier Emulatoren Byte für Byte das PDF der App.
+* **API 31:** Was dort bis dahin rot war und warum, steht in Abschnitt 14.
+* **In den Screenshots gefunden und behoben, Statusleiste:** Uhrzeit und Akku waren fast schwarz auf Dunkelgrau, weil Capacitor ein dunkles Theme setzt. Die Leiste ist jetzt weiß mit dunklen Symbolen, auch im Dunkelmodus. Zwei Tests in `MainActivityTest` prüfen das.
+* Der eine Abbruch des Compilers (SIGABRT) in jedem `logcat.txt` ist gewollt: `CompilerTroubleTest` löst ihn aus.
+
 Werte zwischen den Spalten der ersten Tabelle lege ich dir mit einer Empfehlung vor. Emulator-Zeiten sind nur ein Trend, über die Geschwindigkeit entscheidet dein S10+.
 
 **Wechselreihenfolge:** Tectonic → Fork von LaTeX Mobile, falls das Problem im PDF-Teil liegt → Typst. Bei Typst müssten alle Vorlagen neu geschrieben werden, deshalb frage ich dich vorher.
@@ -330,7 +347,7 @@ Fehler kommen als feste Codes zurück: `not_ready`, `cancelled`, `timeout`, `out
 
 * API 28, 31 und 36, jeweils `x86_64`.
 * Zusätzlich ein Image mit 16-KB-Seiten.
-* API 37 läuft als Vorschau mit und blockiert nicht.
+* API 37 ist nicht dabei, geplant war es als Vorschau.
 
 **PDF-Prüfung:** Die PDFs werden vom Emulator geholt und auf dem CI-Rechner mit Poppler ausgelesen. Geprüft werden Umlaute, ß, €, Sonderzeichen, Anführungszeichen, Seitenzahl, A4, eingebettete Schriften, Links und „Missing character“ im LaTeX-Protokoll. Die Erwartung kommt aus den Testdaten. Ausnahmen wie Großschrift stehen ausdrücklich pro Vorlage fest.
 
@@ -372,7 +389,7 @@ Das ist eine technische Einschätzung und keine Rechtsberatung.
 | 9 Ruled Sections | Frits Wenneker | **CC BY-NC-SA** laut LaTeXTemplates (nur Suchauszug) | wie 3 |
 | 10, 11, 12 | JSON Resume Themes | MIT | nutzbar |
 
-**Empfehlung für 3, 5 und 9:** Die alten Dateien werden nicht ausgeliefert. Ich baue ähnliche Layouts neu auf Basis von `singleColumn.ts`, ohne fremden Code zu übernehmen. Bis dahin startet die App mit 9 Vorlagen. Alternativ holst du schriftliche Erlaubnisse ein.
+**Empfehlung für 3, 5 und 9:** Die alten Dateien werden nicht ausgeliefert. Ich baue ähnliche Layouts neu auf Basis von `singleColumn.ts`, ohne fremden Code zu übernehmen. Das ist mit Schritt 2b geschehen.
 
 Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest sie aber separat prüfen.
 
@@ -416,15 +433,15 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 | [x] | **3** Eingaben absichern | Schema, Zeichenprüfung, Links, Lücken aus Abschnitt 1 | erst Tests, die die Fehler zeigen, dann die Korrektur |
 | [x] | **4** Lebensläufe verwalten | Liste, Anlegen, Duplizieren, Löschen, sicheres Speichern | Vitest, Neustart im Emulator |
 | [x] | **5** Editor | Alle Abschnitte, Umsortieren, DE/EN, Smartphone und Tablet | Playwright in beiden Viewports |
-| **blockiert** | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
-| **blockiert** durch 6 | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
-| **blockiert** durch 6 | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
-| **blockiert** durch 6 | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
-| **blockiert** durch 6 | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
-| **blockiert** durch 6 | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
-| **blockiert** durch 6 | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
+| [x] | **6** Vorlagenwahl und Vorschau | Auswahl mit Bildern, PDF ansehen, Fortschritt, Abbrechen | Playwright, Maestro |
+| [x] | **7** Speichern und Teilen | Systemdialoge | Maestro: gespeicherte Datei wird geprüft |
+| [x] | **8** Import und Export | JSON-Austausch mit cvset | kaputte und fremde Dateien, Hin- und Rückweg |
+| [x] | **9** Robustheit | Erster Start, wenig Speicher, Hintergrund, Absturz des Compilers, Fehlertexte | gezielte Emulator-Tests |
+| [x] | **2b** Vorlagen 3, 5 und 9 | Neubau auf Basis von `singleColumn.ts`, ohne fremden Code | wie Schritt 2, Bilder der Vorlagen |
+| [x] | **10** Lizenzen und Datenschutz | Lizenzseite, Datenschutztext, Barrierefreiheit | CI prüft Vollständigkeit |
+| [x] | **11** Release vorbereiten | App Bundle, Store-Texte, Screenshots, Checkliste | letzter Check auf dem S10+. Schlüssel, Upload und Play Console übernimmst du |
 
-[x] heißt: Der Schritt ist in der CI grün. „Blockiert“ heißt: nach drei Versuchen noch rot, Grund in Abschnitt 14. „Blockiert durch 6“ heißt: umgesetzt und getestet, aber auch nach mindestens drei CI-Läufen nicht abhakbar, weil die CI wegen Schritt 6 auf API 31 rot bleibt. Bei Schritt 7 scheitert dort auch der eigene Ablauf, weil er auf Schritt 6 aufbaut. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
+[x] heißt: Der Schritt ist in der CI grün. Der letzte Check auf einem echten Gerät aus Schritt 11 steht noch aus, er ist Teil von `docs/release.md`. Schritt 2b kommt nach Schritt 9, weil Lizenzseite (10) und Store-Bilder (11) alle Vorlagen brauchen.
 
 **Arbeitsregeln**
 
@@ -466,7 +483,7 @@ Jeder Schritt läuft auf einem eigenen Branch und gilt erst als fertig, wenn `np
 
 ## 14. Entscheidungen und Annahmen seit Schritt 6
 
-Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `feature/mvp`, ohne Merge auf `main` und ohne Veröffentlichung. Er baut auf `feat/editor` auf, weil Schritt 5 noch nicht auf `main` ist. Was der Nutzer anders haben möchte, lässt sich hier nachlesen und ändern.
+Schritte 6 bis 11 sind auf Wunsch des Nutzers auf dem gemeinsamen Branch `feature/mvp` entstanden, ohne Veröffentlichung. Am 28.12.2026 hat der Nutzer den Merge auf `main` erlaubt, sobald alle Tests grün sind. Was der Nutzer anders haben möchte, lässt sich hier nachlesen und ändern.
 
 **Schritt 6**
 
@@ -478,42 +495,15 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Statt Zwei-Finger-Zoom gibt es „Vergrößern“ (doppelte Breite, seitlich verschiebbar).
 * Die Bilder der Vorlagen zeigen erfundene Lebensläufe aus `testdata/sample/`, je nach Sprache des PDFs deutsch oder englisch. Nach Änderungen an Vorlagen: `npm run previews`.
 
-**Schritt 6 ist blockiert** (27.12.2026, nach drei CI-Läufen: 52176284407, 52177579783, 52179492586)
+**Schritt 6 auf API 31** (gelöst am 28.12.2026)
 
-* Grün sind `npm run check`, der TeX-Test, `check:android` und die Emulatoren mit API 28, 36 und 36 mit 16-KB-Seiten. Rot ist nur der Emulator mit API 31, dort die Abläufe `create-pdf` und `change-template`.
-* Laut Screenshots arbeitet die App auch dort richtig: Das PDF ist fertig und zu sehen, die Vorlagenwahl öffnet sich.
-* Der Fehler liegt in dem, was WebView 91 an Bedienungshilfen meldet, also an TalkBack und Maestro. Dort steht weiter „Creating the PDF …“, obwohl der Bildschirm „PDF is ready, 1 page“ zeigt. Auf dem nächsten Bildschirm ist der gemeldete Inhalt ganz leer. Blinde Nutzer mit dieser WebView wären betroffen, es ist also nicht nur ein Problem des Tests.
-* Ausgeschlossen: Der verschwindende `<progress>`-Balken ist nicht die Ursache, ohne ihn bleibt der Fehler gleich.
-* Hinweis aus Schritt 8: Statusmeldungen beim Export und Import kommen auch in WebView 91 richtig an. Der Fehler hängt also am Erstellen oder Anzeigen des PDFs, nicht an Statusmeldungen allgemein.
-* Folge: Der Emulator mit API 31 führt diese Abläufe bei jedem Lauf aus. Solange der Fehler besteht, ist die CI des Branches insgesamt rot, auch wenn ein späterer Schritt selbst fehlerfrei ist.
+Drei Versuche am 27.12.2026 waren rot. Mit Erlaubnis des Nutzers folgte ein Vergleich auf dem Branch `chore/api-31-accessibility` (Lauf 52260799090, API 30, 31 und 33, nicht gemergt) und in Chromium 91 für Linux. Es sind zwei Fehler von WebView 91, die sich überlagert haben:
 
-**So geht es mit Schritt 6 weiter**
+1. **Veralteter Text.** Ändert sich in einem Absatz, Listenpunkt oder `label` nur der Text, meldet WebView 91 weiter den alten. Bedienungshilfen lasen also „Creating the PDF …“, obwohl das PDF fertig war. Gezeigt hat das Maestro, TalkBack bekommt denselben Inhalt. Überschriften und Knöpfe sind nicht betroffen. Lösung: `ChangingText` ersetzt bei jeder Änderung das Element. Betroffen waren vier Stellen: der Status des PDFs, der Zeichenzähler, der Hinweis auf nicht druckbare Zeichen und die Hinweise in der Übersicht. `e2e/test.ts` lässt jetzt jeden Playwright-Test scheitern, der eine solche Stelle findet. Vor der Korrektur waren das 51 von 98.
+2. **Leerer Bildschirm bei einem zweiten Bedienungshilfe-Dienst.** Verbindet sich ein neuer Dienst mit der schon laufenden App, meldet WebView 91 ihm nach dem nächsten Bildschirmwechsel eine leere Seite, auch ganz ohne PDF. Jeder Aufruf von `maestro test` ist ein solcher Dienst. Deshalb laufen `create-pdf`, `change-template` und `save-pdf` jetzt in einem einzigen Aufruf. Geprüft wird dasselbe wie vorher.
 
-*Vorher:* Die drei Versuche sind verbraucht. Weiter nur, wenn der Nutzer es in der neuen Session erlaubt.
-
-*Was die drei Versuche waren:*
-
-1. Lauf 52176284407 (`ee3ed8a`): erster Stand. `check:android` war rot, weil Android Lint eine andere Art verlangte, das Bild anzulegen. Behoben in `3b73a0d`.
-2. Lauf 52177579783 (`3b73a0d`): Emulator-Abläufe rot. Vermutung: Der verschwindende `<progress>`-Balken und ein ausgetauschtes Element in der Statuszeile. Dazu fehlte auf kleinen Bildschirmen das Wischen.
-3. Lauf 52179492586 (`c4c2c97`, davor `0c5beb5`): Balken durch ein `<div>` ersetzt, die Statuszeile behält ihr Element, alle Abläufe wischen. Seitdem ist API 28 grün, API 31 weiter rot. Die Vermutung war also falsch oder nicht vollständig.
-
-*Was scheitert* (Emulator API 31, WebView 91, bei jedem Lauf gleich): `create-pdf` wartet vergeblich auf „PDF is ready, 1 page“. `change-template` und `save-pdf` scheitern danach nur, weil sie auf diesem Bildschirm weitermachen. `store-version` ist auf demselben Emulator grün, in den Läufen 52195904471, 52198399393, 52200771456 und 52203568328.
-
-*Unterschiede zwischen beiden Abläufen*, noch keiner davon geprüft:
-
-| | `create-pdf` (rot) | `store-version` (grün) |
-|---|---|---|
-| App | `app-debug.apk` | `store.apk`, gekürzt, ohne Debug |
-| Lebenslauf | `testdata/resumes/de/demo.json`, von außen abgelegt | nur ein Name, in der App getippt |
-| Weg | Liste, Übersicht, „Create PDF“ ohne Wischen | vorher Editor mit Tastatur, „Zurück“ und Wischen |
-| Start | `launchApp` mit `stopApp: false` nach `pm clear` | `launchApp` nach neuer Installation |
-| Wartet zuerst auf | „PDF is ready, 1 page“ (Text) | „Page 1 of 1“ (Bild) |
-
-*Vorschlag:* einen Branch `chore/api-31-accessibility` von `feature/mvp` anlegen und dort nur API 31 laufen lassen. Mehrere Abläufe in einem Lauf vergleichen, die sich jeweils in einer Zeile der Tabelle unterscheiden, zum Beispiel `create-pdf` mit `store.apk` und `store-version` mit `app-debug.apk`. Nach jedem mit `adb shell uiautomator dump` festhalten, was gemeldet wird. Ein Lauf dauert rund 18 Minuten. Erst mit der gefundenen Ursache auf `feature/mvp` korrigieren. Der Branch wird nicht gemergt.
-
-*Dateien:* `src/features/PdfScreen.tsx`, `src/style.css` (`.progress`), `maestro/create-pdf.yaml`, `maestro/store-version.yaml`, `scripts/emulator-test.sh`. Bilder und `logcat.txt` liegen im Artefakt `emulator-31-google_apis` von Lauf 52203568328, bis 28.03.2027.
-
-*Wenn API 31 grün ist:* Schritte 6, 7, 8, 9, 2b, 10 und 11 in Abschnitt 11 abhaken, sofern der ganze CI-Lauf grün ist, und alle `.md`-Dateien anpassen. Auf `main` kommt der Branch erst, wenn der Nutzer das sagt.
+* **Bekannte Einschränkung:** Der zweite Fehler ist in der App nicht umgangen. Wer mit WebView 91 TalkBack aus- und wieder einschaltet, während CVset offen ist, muss die App vermutlich neu starten. Geprüft ist das nur mit Maestro, nicht mit TalkBack selbst. API 30 und 33 zeigen den Fehler nicht. Version 91 ist die des Emulators. Geräte mit Play Store haben meist eine neuere.
+* Der frühere Hinweis, `store-version` sei auf API 31 grün, führte in die Irre: Der Ablauf prüfte den Text des Status gar nicht. Jetzt prüft er ihn.
 
 **Schritt 8** (vorgezogen, weil er nicht von Schritt 6 abhängt)
 
@@ -542,7 +532,7 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Die CI schlägt fehl, wenn die Liste veraltet ist, eine Android-Bibliothek keinen Eintrag hat oder die Datei in der App fehlt.
 * Die WebView meldet Abstürze und Nutzung sonst an Google. Das ist jetzt abgeschaltet (`MetricsOptOut`), sonst wäre der Datenschutztext falsch.
 * `docs/privacy.de.md` und `privacy.en.md` entstehen aus den Texten der App. Name und Kontakt für die Webseite musst du ergänzen.
-* Barrierefreiheit: `axe` prüft jeden Bildschirm auf Handy und Tablet, ein zweiter Test prüft doppelt so große Schrift. Gefunden und behoben: Das vergrößerte PDF ließ sich nicht mit der Tastatur verschieben. Das Problem aus Schritt 6 unter API 31 betrifft TalkBack weiterhin.
+* Barrierefreiheit: `axe` prüft jeden Bildschirm auf Handy und Tablet, ein zweiter Test prüft doppelt so große Schrift. Gefunden und behoben: Das vergrößerte PDF ließ sich nicht mit der Tastatur verschieben.
 * CI-Lauf 52190243310: Lizenzseite und Datenschutztext sind auf allen vier Emulatoren grün. Rot sind nur die beiden Abläufe aus Schritt 6.
 
 **Schritt 7**
@@ -568,11 +558,8 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Alles, was nur du tun kannst, steht in `docs/release.md`: Paket-ID, Icon, Schlüssel, Webseite für den Datenschutz, Play Console und der Check auf einem echten Gerät.
 * Die Version steht nur noch in `package.json`.
 
-**CI-Lauf 52195904471** mit allen Schritten:
+**CI-Lauf 52195904471** mit allen Schritten, noch vor der Lösung für API 31:
 
 * Grün: `npm run check`, TeX-Test, beide Compiler, `check:android` mit App Bundle und die Emulatoren mit API 28, 36 und 36 mit 16-KB-Seiten. Alle 15 Instrumentierungstests laufen auch auf API 31 durch.
 * Rot: nur API 31 mit `create-pdf`, `change-template` und dem darauf aufbauenden `save-pdf`.
 * Ein PDF dauert auf den Emulatoren im Mittel 0,7 bis 1,1 s und braucht 173 bis 177 MB. Das sind Werte vom `x86_64`-Emulator, nicht von einem Handy.
-* **Neuer Hinweis zu Schritt 6:** `store-version` geht auf API 31 durch, obwohl der Ablauf dort ebenfalls ein PDF erstellt und danach „Page 1 of 1“ und „Save PDF“ findet. Der Fehler tritt also nicht bei jedem PDF auf. Die Unterschiede sind ein Ansatzpunkt: Dieser Ablauf füllt den Lebenslauf selbst aus, wischt vorher in der Übersicht, der Lebenslauf ist sehr kurz, und die App ist die gekürzte Version.
-
-**Letzter CI-Lauf mit Code: 52203568328** (`eaa52fb`): wie 52195904471, dazu der Fix für das volle Gerät. Rot ist nur API 31 mit `create-pdf`, `change-template` und `save-pdf`.

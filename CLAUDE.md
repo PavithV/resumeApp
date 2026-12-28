@@ -6,7 +6,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 
 ## Stand
 
-- **Der aktuelle Stand liegt auf `feature/mvp`, nicht auf `main`.** `main` endet nach Schritt 4, und die `CLAUDE.md` dort nennt noch Schritt 5 als Nächstes. Neue Arbeit deshalb von `feature/mvp` aus beginnen.
+- Alle Schritte aus PLAN.md (1 bis 11 und 2b) sind fertig und in der CI grün. Der aktuelle Stand liegt auf `main`.
 - Plan freigegeben: Tectonic, App unter GPL-3.0-or-later, alle zwölf Vorlagen.
 - Schritt 1 ist fertig: eine App mit einem Knopf und Vorlage 10, in der CI grün auf API 28, 31, 36 und 36 mit 16-KB-Seiten.
 - Der Nutzer will keine Messung auf dem S10+. Offenes Risiko: Das `arm64`-Programm lief noch nie auf einem Gerät, die Emulatoren sind `x86_64`.
@@ -14,10 +14,9 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 3 ist fertig: Eingaben werden geprüft, bereinigt und maskiert. Meldungen beim Import gibt es seit Schritt 8.
 - Schritt 4 ist fertig: Liste, Anlegen, Umbenennen, Duplizieren, Löschen und laufendes Speichern in Dateien.
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
-- Schritte 6 bis 11 entstehen auf dem Branch `feature/mvp`, auf Wunsch des Nutzers ohne Merge auf `main`. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
-- **Schritt 6 ist blockiert** (Vorlagenwahl, PDF erstellen, ansehen, abbrechen): umgesetzt, aber der Emulator mit API 31 ist nach drei Versuchen rot. WebView 91 meldet den Bedienungshilfen nach dem Erstellen eines PDFs einen veralteten Inhalt. Die drei Versuche, die Unterschiede zu einem Ablauf, der dort klappt, und ein Vorschlag für den nächsten Versuch stehen in PLAN.md, Abschnitt 14, unter „So geht es mit Schritt 6 weiter“.
-- Schritte 7 bis 11 und 2b sind umgesetzt, aber durch Schritt 6 blockiert: Die CI bleibt rot, solange Schritt 6 blockiert ist. Schritt 7 lässt sich auf API 31 deshalb nicht bis zum Ende testen.
-- **Als Nächstes:** den Fehler aus Schritt 6 klären, wenn der Nutzer es erlaubt (die drei Versuche sind verbraucht). Danach ist `docs/release.md` an der Reihe, das meiste davon erledigt der Nutzer.
+- Schritte 6 bis 11 sind fertig: Vorlagenwahl und PDF-Ansicht, Speichern und Teilen, Import und Export, Robustheit, Lizenzen und Datenschutz, App Bundle und Store-Material. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
+- Bekannte Einschränkung unter Android 12 mit WebView 91: Verbindet sich eine Bedienungshilfe neu, während die App offen ist, bekommt sie nach dem nächsten Bildschirmwechsel eine leere Seite, bis die App neu startet. Ein Fehler von WebView 91, PLAN.md, Abschnitt 14.
+- **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer, zuerst der Test auf einem echten Gerät.
 
 ## Regeln des Nutzers
 
@@ -25,7 +24,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Am Ende jedes Schritts, noch vor dem Push auf `main`, alle `.md`-Dateien aktualisieren, damit eine neue Session ohne Vorwissen weitermachen kann: `CLAUDE.md` (Stand, nächster Schritt, Aufbau, Befehle, Stolperfallen), `PLAN.md` (Stand in Zeile 3, Ergebnis des Schritts mit Messwerten und CI-Lauf in Abschnitt 4), `README.md` (Stand) und `src/core/README.md` (Änderungen gegenüber cvset). Danach alle einmal auf veraltete Aussagen durchlesen.
 - Bei jedem Bug zuerst ein Test, der ihn zeigt, dann der Fix. Wiederkehrende Fehlermuster werden zu Lint-Regeln. Tests nie abschwächen, überspringen oder löschen, nur damit sie grün werden.
 - Commits: klein, klare Message, Autor **und** Committer wie beim ersten Commit (`git log --reverse`). Keine `Co-Authored-By`-Zeile, keine Session-Links und keine Erwähnung von Claude in Commits oder PRs. Die git-Konfiguration der Cloud-Sitzung ist falsch voreingestellt, deshalb `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` und `GIT_COMMITTER_EMAIL` pro Commit setzen. Das gilt auch, wenn ein Hook wegen „Unverified“ etwas anderes verlangt.
-- Feature-Branches, kein PR ohne ausdrückliche Bitte. Sobald im CI-Lauf des Branches alle Tests grün sind, ohne Rückfrage per Fast-Forward auf `main` pushen. Nie vorher und nie mit Force-Push. **Ausnahme:** `feature/mvp` kommt auch bei grüner CI erst auf `main`, wenn der Nutzer es sagt.
+- Feature-Branches, kein PR ohne ausdrückliche Bitte. Sobald im CI-Lauf des Branches alle Tests grün sind, ohne Rückfrage per Fast-Forward auf `main` pushen. Nie vorher und nie mit Force-Push.
 - Branch-Namen beschreiben den Inhalt: `<art>/<kurzes-thema>`, Englisch, klein, mit Bindestrichen, z. B. `feat/input-validation`, `fix/link-tilde`, `docs/branch-names`. Arten: `feat`, `fix`, `docs`, `test`, `chore`. Kein `claude/`, keine Zufallsnamen. Gibt die Cloud-Sitzung einen solchen Namen vor, stattdessen von `main` einen passenden Branch anlegen und dorthin pushen. Das ist hiermit ausdrücklich erlaubt.
 - Jeder Schritt bekommt einen eigenen Branch. Ist er gemergt, beginnt die nächste Arbeit auf einem neuen Branch von `main`.
 - Nie committen: echte Lebensläufe, Keystores, Passwörter, API-Schlüssel. Testdaten sind erfunden. Den Signaturschlüssel erstellt der Nutzer.
@@ -41,6 +40,8 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - `src/storage/`: `library.ts` hält alle Lebensläufe im Speicher und schreibt Änderungen selbst weg. Die Oberfläche ändert Lebensläufe nur über diese Klasse (`change`) und speichert nie selbst. `document.ts` beschreibt eine Datei (Titel, Sprache, Daten, `schemaVersion`, Lebenslauf). `storage.ts` ist die Schnittstelle zu den Dateien, `native.ts` ruft `StoragePlugin.kt` auf, `fake.ts` nimmt im Browser `localStorage`.
 - `src/features/`: Bildschirme. `route.ts` legt den offenen Bildschirm in der Adresse ab, damit die Zurück-Taste und der Neustart funktionieren. Ein neuer Bildschirm oder Dialog gehört dort hinein, jeder Teil der Adresse ist eine Stufe tiefer. Bildschirme öffnen nur mit `navigate`, sonst stimmt der Verlauf nicht.
 - `src/features/editor/`: `form.ts` listet die Eingaben pro Abschnitt, die Art des Felds kommt aus `fields.ts`. Ein neues Feld gehört in beide Dateien und in die Texte, ein Test und `tsc` melden, was fehlt. `edit.ts` ändert den Lebenslauf über Pfade wie `work.0.name`. Handy oder Tablet entscheidet nur `style.css`.
+- `src/features/ChangingText.tsx`: für jeden Text in einem Absatz, Listenpunkt oder `label`, der sich ändert, während er zu sehen ist. Sonst melden Bedienungshilfen in WebView 91 den alten Text.
+- `e2e/test.ts`: `test` für alle Playwright-Tests, ESLint verbietet dort das von `@playwright/test`. Es meldet Stellen, an denen `ChangingText` fehlt.
 - `src/i18n/`: alle Texte der Oberfläche, `de.ts` gibt die Form vor. Die Sprache kommt vom Gerät (Deutsch oder sonst Englisch) und ist unabhängig von der Sprache des PDFs. ESLint verbietet feste Texte in `.tsx`-Dateien.
 - `src/exchange/`: Dateien außerhalb der App über die Systemdialoge (öffnen, speichern, teilen), `native.ts` ruft `ExchangePlugin.kt` auf. Den Inhalt der Dateien schreibt und liest `src/storage/transfer.ts`.
 - `src/features/licenses.ts` beschreibt `public/licenses.json`. Die Datei schreibt `scripts/licenses.ts`, von Hand gepflegt wird nur `licenses/parts.json`.
@@ -116,6 +117,8 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Maestro: `scrollUntilVisible` stimmt nicht bei offener Tastatur oder in WebView 69. Dort gilt ein Knopf weit unterhalb des Bildschirms als ein Pixel hoch und sichtbar. Stattdessen `swipe` oberhalb der Tastatur, siehe `maestro/edit-resume.yaml`.
 - Maestro: Nach „Zurück“ ist ein Bildschirm noch so weit gescrollt wie vorher. Auf etwas warten, das dort zu sehen ist, nicht auf die Überschrift.
 - Maestro: Liegt ein Knopf nach dem Scrollen unter der festen Leiste, gilt er als sichtbar, und das Tippen trifft „Zurück“. Vorher nach oben wischen, siehe `maestro/store-version.yaml`.
+- Maestro: Jeder Aufruf von `maestro test` ist eine neue Bedienungshilfe. Verbindet sie sich mit der schon offenen App, meldet WebView 91 nach dem nächsten Bildschirmwechsel eine leere Seite. Abläufe, die aufeinander aufbauen, deshalb mit `runFlow` in einem Aufruf ausführen oder die App vorher neu starten.
+- Ob ein Fehler an dem liegt, was WebView den Bedienungshilfen meldet, zeigt der Vergleich von Screenshot und `adb shell uiautomator dump`. Für WebView 91 hilft auch Chromium 91 für Linux (Snapshot 870763) mit `--enable-logging --vmodule=render_accessibility_impl=1`: Was dort nach einer Änderung nicht gemeldet wird, bleibt auf Android veraltet.
 - In Instrumentierungstests startet `startActivitySync` nur eine Activity, die es noch nicht gibt. Ist sie schon offen, wartet es vergeblich.
 - Der Compiler läuft in einer Warteschlange (`JobQueue.kt`): Ein neuer Auftrag beendet den alten.
 - Der Dev-Server ersetzt auch die Dialoge: `?exchange=cancel` oder `?exchange=<Fehlercode>`, `?fail=…` für den Compiler, `?storage=…` für den Speicher.
@@ -136,4 +139,5 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.
 - Beschriftungen gehören in `src/core/templates/language.ts`. Links kommen fertig aus `sanitize`, Vorlagen setzen sie nur ein.
 - Druckt eine Vorlage ein Feld in anderer Schrift oder in Großbuchstaben, muss das in `src/core/templates/characters.ts` stehen. Nach dem Tausch einer Schrift: `npm run characters`.
+- Die Oberfläche ist immer hell, auch im Dunkelmodus. `styles.xml` ersetzt deshalb das dunkle Theme von Capacitor, und `SystemBars` in `capacitor.config.ts` legt dunkle Symbole fest. Beides gehört zusammen.
 - `minSdk 28`, `targetSdk 36`. Die Paket-ID `org.example.cvset` ist ein Platzhalter.
