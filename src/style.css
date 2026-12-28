@@ -209,6 +209,14 @@ button.bare {
   display: block;
   width: var(--icon);
   height: var(--icon);
+  /* Draws each icon on its own. With several different icons in one area,
+     WebView 69 and 91 lose borders and even the bar at the top. */
+  will-change: transform;
+}
+
+/* Hundreds of times the same icon do no harm, but would need much memory */
+.licenses .icon {
+  will-change: auto;
 }
 
 .icon.small {

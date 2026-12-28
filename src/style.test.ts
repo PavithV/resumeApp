@@ -37,6 +37,12 @@ test('adds nothing to the name of a button', () => {
   expect(rules.match(/(?:button|\.item)[^\s,{]*::(?:before|after)/g)).toBeNull()
 })
 
+test('draws each icon on its own', () => {
+  // Only screenshots of the emulators show what goes wrong without it, see
+  // PLAN.md, section 14
+  expect(css).toMatch(/\n\.icon\s*\{[^}]*will-change:\s*transform/)
+})
+
 test('has the variables also behind dialogs', () => {
   // ::backdrop does not get them from :root before Chrome 122
   expect(css.trimStart()).toMatch(/^:root,\s*::backdrop\s*\{/)
