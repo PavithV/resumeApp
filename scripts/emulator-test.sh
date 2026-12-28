@@ -83,13 +83,14 @@ mv "$out"/pdf/test-output/* "$out/pdf/" && rmdir "$out/pdf/test-output"
 step "Store a resume" store_demo
 step "Create a PDF" maestro_flow create-pdf
 step "Collect the PDF" collect_pdf demo-t10
-step "Change the template" maestro_flow change-template
-step "Collect the new PDF" collect_pdf demo-t12
 
-step "Save and share the PDF" maestro_flow save-pdf
+# From the beginning again, see maestro/change-template.yaml
+step "Store a resume again" store_demo
+step "Change the template, save and share the PDF" maestro_flow save-pdf
+step "Collect the new PDF" collect_pdf demo-t12
 step "Collect the saved PDF" collect_saved_pdf demo-t12
 
-step "Store a resume again" store_demo
+step "Store a resume for the export" store_demo
 step "Export and import" maestro_flow exchange
 step "Check the exported and the imported resume" collect_export
 

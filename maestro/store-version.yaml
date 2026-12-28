@@ -37,6 +37,9 @@ appId: org.example.cvset
 - extendedWaitUntil:
     visible: 'Page 1 of 1'
     timeout: 90000
+- extendedWaitUntil:
+    visible: 'PDF is ready, 1 page'
+    timeout: 10000
 - takeScreenshot: 7-store-pdf
 - tapOn: 'Save PDF'
 - extendedWaitUntil:
