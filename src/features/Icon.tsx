@@ -15,6 +15,8 @@ const PATHS = {
   down: 'M6 9l6 6 6-6',
   check: 'M20 6L9 17l-5-5',
   plus: 'M12 5v14M5 12h14',
+  copy: 'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1',
+  save: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   delete: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'
 }
 

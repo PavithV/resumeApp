@@ -6,11 +6,14 @@ import { goBack } from './route'
 /** The way back and the title, which stay at the top while the page scrolls */
 export function TopBar({
   title,
+  isFirst = false,
   children,
   below
 }: {
   /** a heading with tabIndex -1, see useScreenChange */
   title: ReactNode
+  /** of all screens, there is no way back */
+  isFirst?: boolean
   children?: ReactNode
   below?: ReactNode
 }) {
@@ -18,14 +21,16 @@ export function TopBar({
   return (
     <div className="bar">
       <div className="row">
-        <button
-          type="button"
-          className="bare"
-          aria-label={texts.back}
-          onClick={goBack}
-        >
-          <Icon name="back" />
-        </button>
+        {!isFirst && (
+          <button
+            type="button"
+            className="bare"
+            aria-label={texts.back}
+            onClick={goBack}
+          >
+            <Icon name="back" />
+          </button>
+        )}
         {title}
         {children}
       </div>

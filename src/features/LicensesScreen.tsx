@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTexts } from '../i18n'
 import { GROUPS, type Licenses, type Part } from './licenses'
-import { goBack } from './route'
+import { Icon } from './Icon'
+import { TopBar } from './TopBar'
 
 /** Everything the app consists of. The list is a file inside the app. */
 export function LicensesScreen() {
@@ -22,23 +23,18 @@ export function LicensesScreen() {
 
   return (
     <>
-      <div className="bar">
-        <div className="row">
-          <button type="button" className="quiet" onClick={goBack}>
-            {texts.back}
-          </button>
-        </div>
-      </div>
-      <h1 tabIndex={-1}>{texts.licenses}</h1>
-      <p>{texts.licensesText}</p>
+      <TopBar title={<h1 tabIndex={-1}>{texts.licenses}</h1>} />
+      <p className="card">{texts.licensesText}</p>
       {licenses === 'failed' ? (
-        <p role="alert">{texts.licensesFailed}</p>
+        <p role="alert" className="problem">
+          {texts.licensesFailed}
+        </p>
       ) : (
         licenses &&
         GROUPS.map((group) => (
-          <section key={group}>
+          <section className="card" key={group}>
             <h2>{texts.licenseGroups[group]}</h2>
-            <ul className="licenses">
+            <ul className="rows ordered licenses">
               {licenses.groups[group].map((part) => (
                 <li key={`${part.name} ${part.version ?? ''} ${part.license}`}>
                   <PartLicense part={part} texts={licenses.texts} />
@@ -68,7 +64,10 @@ function PartLicense({
       }}
     >
       <summary>
-        {name} {version} <small>{license}</small>
+        <span className="content">
+          {name} {version} <small>{license}</small>
+        </span>
+        <Icon name="down" isSmall />
       </summary>
       {isOpen && (
         <>

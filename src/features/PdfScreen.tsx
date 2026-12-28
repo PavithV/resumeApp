@@ -10,8 +10,10 @@ import type { ResumeDocument } from '../storage/document'
 import { fileName } from '../storage/transfer'
 import { ChangingText } from './ChangingText'
 import { describeField, routeTo } from './editor/editor'
-import { goBack, navigate } from './route'
+import { navigate } from './route'
+import { Icon } from './Icon'
 import { SaveAndShare } from './SaveAndShare'
+import { TopBar } from './TopBar'
 
 /** Makes the PDF and shows its pages */
 export function PdfScreen({
@@ -36,14 +38,23 @@ export function PdfScreen({
 
   return (
     <>
-      <div className="bar">
-        <div className="row">
-          <button type="button" className="quiet" onClick={goBack}>
-            {texts.back}
-          </button>
+      <TopBar title={<h1 tabIndex={-1}>{texts.pdf}</h1>} />
+      <p
+        role="status"
+        className={state.status === 'failed' ? 'problem' : 'card'}
+      >
+        <ChangingText>{describe(state, texts)}</ChangingText>
+      </p>
+      {/* Only decoration, the status above says it in words */}
+      {state.status === 'working' && (
+        <div className="progress" aria-hidden="true" />
+      )}
+      <div className="card">
+        <div className="head">
+          <p>{texts.pdfTemplate(templateName(resume.selectedTemplate))}</p>
           <button
             type="button"
-            className="quiet"
+            className="text"
             onClick={() => {
               navigate({ screen: 'template', id })
             }}
@@ -51,58 +62,40 @@ export function PdfScreen({
             {texts.changeTemplate}
           </button>
         </div>
-      </div>
-      <h1 tabIndex={-1}>{texts.pdf}</h1>
-      <p>{texts.pdfTemplate(templateName(resume.selectedTemplate))}</p>
-      <p role="status">
-        <ChangingText>{describe(state, texts)}</ChangingText>
-      </p>
-      {/* Only decoration, the status above says it in words */}
-      {state.status === 'working' && (
-        <div className="progress" aria-hidden="true" />
-      )}
-      {state.status === 'none' &&
-        (isBlocked(check) ? (
-          <p>{check.blank ? texts.blankResume : texts.pdfBlocked}</p>
-        ) : check.unsupported.length ? (
-          <Missing
-            document={document}
-            unsupported={check.unsupported}
-            onCreate={create}
-          />
-        ) : (
-          <button type="button" onClick={create}>
-            {texts.createPdf}
+        {state.status === 'none' &&
+          (isBlocked(check) ? (
+            <p>{check.blank ? texts.blankResume : texts.pdfBlocked}</p>
+          ) : check.unsupported.length ? (
+            <Missing
+              document={document}
+              unsupported={check.unsupported}
+              onCreate={create}
+            />
+          ) : (
+            <button type="button" className="primary full" onClick={create}>
+              <Icon name="pdf" />
+              {texts.createPdf}
+            </button>
+          ))}
+        {state.status === 'working' && (
+          <button
+            type="button"
+            className="full"
+            onClick={() => {
+              maker.cancel()
+            }}
+          >
+            {texts.cancel}
           </button>
-        ))}
-      {state.status === 'working' && (
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => {
-            maker.cancel()
-          }}
-        >
-          {texts.cancel}
-        </button>
-      )}
-      {state.status === 'failed' && (
-        <>
-          <button type="button" onClick={create}>
+        )}
+        {state.status === 'failed' && (
+          <button type="button" className="primary full" onClick={create}>
             {texts.tryAgain}
           </button>
-          {state.error.details && (
-            <details>
-              <summary>{texts.details}</summary>
-              <p className="hint">{texts.detailsHint}</p>
-              <pre>{state.error.details}</pre>
-            </details>
-          )}
-        </>
-      )}
-      {state.status === 'done' && (
-        <>
+        )}
+        {state.status === 'done' && (
           <SaveAndShare
+            isMain
             exchange={exchange}
             file={() => ({
               name: fileName(document.title, texts.resume, 'pdf'),
@@ -111,12 +104,24 @@ export function PdfScreen({
             save={texts.savePdf}
             share={texts.sharePdf}
           />
-          <Pages
-            key={state.document.updatedAt}
-            compiler={compiler}
-            pdf={state.pdf}
-          />
-        </>
+        )}
+      </div>
+      {state.status === 'failed' && state.error.details && (
+        <details className="card">
+          <summary>
+            <span className="content">{texts.details}</span>
+            <Icon name="down" isSmall />
+          </summary>
+          <p className="hint">{texts.detailsHint}</p>
+          <pre>{state.error.details}</pre>
+        </details>
+      )}
+      {state.status === 'done' && (
+        <Pages
+          key={state.document.updatedAt}
+          compiler={compiler}
+          pdf={state.pdf}
+        />
       )}
     </>
   )
@@ -149,30 +154,33 @@ function Missing({
   return (
     <>
       <p>{texts.missingInPdf(templateName(resume.selectedTemplate))}</p>
-      <ul className="ordered">
+      <ul className="rows ordered">
         {unsupported.map(({ field, characters }) => {
           const name = describeField(resume, field, texts)
           return (
             <li key={field}>
-              <p className="content">
+              <p className="content fixed-item">
                 {name}
                 <strong>{characters.join(' ')}</strong>
               </p>
-              <button
-                type="button"
-                className="quiet"
-                aria-label={texts.changeField(name)}
-                onClick={() => {
-                  navigate(routeTo(id, field))
-                }}
-              >
-                {texts.change}
-              </button>
+              <div className="tools">
+                <button
+                  type="button"
+                  className="text"
+                  aria-label={texts.changeField(name)}
+                  onClick={() => {
+                    navigate(routeTo(id, field))
+                  }}
+                >
+                  {texts.change}
+                </button>
+              </div>
             </li>
           )
         })}
       </ul>
-      <button type="button" onClick={onCreate}>
+      <button type="button" className="primary full" onClick={onCreate}>
+        <Icon name="pdf" />
         {texts.createAnyway}
       </button>
     </>
@@ -207,7 +215,7 @@ function Pages({ compiler, pdf }: { compiler: Compiler; pdf: CompileResult }) {
     <>
       <button
         type="button"
-        className="quiet"
+        className="text zoom"
         onClick={() => {
           setIsLarge(!isLarge)
         }}

@@ -51,6 +51,10 @@ body {
   line-height: var(--line-height);
   color: var(--text);
   background: var(--page);
+  /* Breaks words that are wider than the screen when the text is large.
+     Chrome 69 does not know `anywhere`. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 main {
@@ -65,6 +69,17 @@ main {
 
 main.wide {
   max-width: 68rem;
+}
+
+/* Free space at the end, which the bar for the PDF brings itself */
+main::after {
+  content: '';
+  flex-shrink: 0;
+  height: var(--bottom);
+}
+
+main.wide::after {
+  display: none;
 }
 
 /* `main` is a column, but its parts are as wide as before */
@@ -88,6 +103,12 @@ h1,
 
 p {
   margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* ---- Focus: src/features/keyboard.ts says when someone uses a keyboard */
@@ -357,7 +378,8 @@ button.pick {
 }
 
 .head > h2,
-.head > h3 {
+.head > h3,
+.head > p {
   flex: 1 1 6rem;
   min-width: 0;
   padding: var(--small) 0;
@@ -393,6 +415,27 @@ button.pick {
   margin: var(--small);
 }
 
+main > .pair {
+  margin-bottom: var(--small);
+}
+
+dialog > .pair {
+  margin-top: var(--small);
+}
+
+/* As wide as their texts need, for buttons with an icon */
+.by-content > * {
+  flex-basis: auto;
+}
+
+.outcome {
+  scroll-margin-bottom: var(--medium);
+}
+
+.outcome > :not(:empty) {
+  margin: var(--medium) 0 0;
+}
+
 .pair > .wide {
   flex-basis: 100%;
 }
@@ -418,19 +461,25 @@ button.pick {
   margin-top: var(--small);
 }
 
+.rows:first-child,
+.card > .rows:first-child {
+  margin-top: calc(-1 * var(--medium));
+}
+
 .rows:last-child {
   margin-bottom: calc(-1 * var(--medium));
 }
 
-.ordered {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .rows .ordered > li,
+.rows.ordered > li,
 .rows .first {
   border-top: 1px solid var(--line);
+}
+
+/* The edge of the card is there already */
+.rows:first-child > li:first-child,
+.rows:first-child > .first:first-child {
+  border-top: 0;
 }
 
 .ordered > li {
@@ -444,6 +493,11 @@ button.pick {
   min-width: 0;
 }
 
+/* On small phones the two buttons go below, a title is more than a word */
+.resumes > li > .content {
+  flex-basis: 12rem;
+}
+
 .ordered > li > .tools {
   display: flex;
   margin-left: auto;
@@ -453,7 +507,7 @@ button.pick {
   padding-right: var(--small);
 }
 
-.tools > button {
+.tools > .bare {
   color: var(--quiet);
 }
 
@@ -505,6 +559,53 @@ button.item {
   padding-right: var(--small);
 }
 
+/* The button has only the name, but its invisible part covers the details */
+.titled-item {
+  position: relative;
+  padding-bottom: var(--small);
+}
+
+.titled-item > .item {
+  position: static;
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.titled-item > .item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.titled-item > p {
+  padding: 0 calc(var(--medium) * 2 + var(--small)) 0 var(--medium);
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+
+[data-keyboard] .titled-item > .item:focus {
+  outline: 0;
+}
+
+[data-keyboard] .titled-item > .item:focus::after {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* Looks like a line that opens something, but cannot be opened */
+.fixed-item {
+  box-sizing: border-box;
+  padding: var(--small) var(--medium);
+}
+
+.fixed-item > strong {
+  display: block;
+  font-weight: 600;
+}
+
 /* The name on the left and the details on the right, or below without space.
    When the text is large, all of it is below the icon. */
 .item > .words {
@@ -529,19 +630,6 @@ button.item {
 .words > .warning {
   flex-basis: 100%;
   color: var(--error);
-}
-
-/* Chrome 69 does not know `anywhere` */
-h1,
-h2,
-h3,
-button,
-.words > *,
-.hint,
-dialog,
-.name {
-  overflow-wrap: anywhere;
-  word-break: break-word;
 }
 
 /* The points of an entry, each with an input */
@@ -586,6 +674,7 @@ dialog,
 
 .bar .row {
   display: flex;
+  min-height: var(--touch);
   flex-wrap: wrap;
   align-items: center;
   padding: var(--small) var(--medium);
@@ -770,20 +859,18 @@ dialog,
   background: var(--error-surface);
 }
 
+main > .problem:first-child {
+  margin-top: var(--medium);
+}
+
 .problem > * + * {
   margin-top: var(--small);
 }
 
-[role='status']:empty {
-  display: none;
-}
-
 .message ul,
 .problem ul {
-  margin: 0;
   padding-left: var(--large);
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  list-style: disc;
 }
 
 dialog {
@@ -800,6 +887,13 @@ dialog {
 dialog::backdrop {
   background: var(--backdrop);
 }
+
+.loading {
+  margin: var(--large) 0;
+  text-align: center;
+  color: var(--quiet);
+}
+
 /* ---- Pictures of pages, as high as A4 before the image is there */
 
 .paper {
@@ -823,10 +917,11 @@ dialog::backdrop {
 .pages {
   width: 100%;
   max-width: 50rem;
-  margin: var(--medium) auto 0;
+  margin: 0 auto var(--bottom);
   overflow-x: auto;
 }
 
+.pages > p,
 .pages > .paper {
   margin-bottom: var(--medium);
 }
@@ -865,9 +960,7 @@ dialog::backdrop {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
   grid-gap: var(--medium);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-bottom: var(--medium);
 }
 
 .templates button {
@@ -875,16 +968,15 @@ dialog::backdrop {
   width: 100%;
   height: 100%;
   padding: var(--small);
-  border: 2px solid transparent;
+  border-color: var(--line);
   border-radius: var(--round-card);
   text-align: left;
-  background: none;
-  box-shadow: none;
 }
 
+/* Two pixels, without moving what is inside */
 .templates button[aria-pressed='true'] {
   border-color: var(--text);
-  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--text);
 }
 
 .templates .paper {
@@ -902,9 +994,35 @@ dialog::backdrop {
 /* ---- Licenses and technical details */
 
 summary {
+  display: flex;
+  align-items: center;
   box-sizing: border-box;
   min-height: var(--touch);
-  padding: var(--medium) 0;
+  padding: var(--small) 0;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary > .content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+summary > .icon {
+  margin-left: var(--small);
+  color: var(--quiet);
+}
+
+details[open] > summary > .icon {
+  transform: rotate(180deg);
+}
+
+details.card {
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 /* All links stand on their own, so they are as high as a button */
@@ -914,24 +1032,23 @@ a {
   color: inherit;
 }
 
-a,
-.notice,
-.licenses summary {
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
 .notice {
   white-space: pre-line;
 }
 
-.licenses {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.licenses > li {
+  display: block;
+  padding: 0 var(--medium);
+}
+
+.licenses small {
+  font-size: var(--text-small);
+  color: var(--quiet);
 }
 
 pre {
+  margin: 0;
+  padding: var(--small) 0 var(--medium);
   overflow: auto;
   font-size: var(--text-small);
   white-space: pre-wrap;

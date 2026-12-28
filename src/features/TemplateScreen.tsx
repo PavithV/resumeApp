@@ -6,7 +6,7 @@ import { useTexts } from '../i18n'
 import type { ResumeDocument } from '../storage/document'
 import type { Library } from '../storage/library'
 import { CreatePdf } from './CreatePdf'
-import { goBack } from './route'
+import { TopBar } from './TopBar'
 
 /** All templates with a picture. The choice changes nothing else. */
 export function TemplateScreen({
@@ -25,15 +25,7 @@ export function TemplateScreen({
 
   return (
     <>
-      <div className="bar">
-        <div className="row">
-          <button type="button" className="quiet" onClick={goBack}>
-            {texts.back}
-          </button>
-          <CreatePdf document={document} check={check} maker={maker} />
-        </div>
-      </div>
-      <h1 tabIndex={-1}>{texts.templates}</h1>
+      <TopBar title={<h1 tabIndex={-1}>{texts.templates}</h1>} />
       <ul className="templates" aria-label={texts.templates}>
         {TEMPLATE_IDS.map((template) => (
           <li key={template}>
@@ -58,6 +50,7 @@ export function TemplateScreen({
           </li>
         ))}
       </ul>
+      <CreatePdf document={document} check={check} maker={maker} />
     </>
   )
 }

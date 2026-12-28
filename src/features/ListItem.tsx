@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { Icon } from '../Icon'
+import { Icon } from './Icon'
 
 /** A line of a list that opens something */
 export function ListItem({
@@ -12,8 +12,8 @@ export function ListItem({
 }: {
   icon?: ComponentProps<typeof Icon>['name']
   name: string
-  details: string
-  warning: string | undefined
+  details?: string
+  warning?: string | undefined
   /** next to the list on a tablet */
   isOpen?: boolean
   onOpen: () => void
@@ -28,5 +28,26 @@ export function ListItem({
       </span>
       <Icon name="next" isSmall />
     </button>
+  )
+}
+
+/**
+ * The same with details that are not a part of the name. All of it can be
+ * tapped, see the style sheet.
+ */
+export function TitledItem({
+  name,
+  details,
+  onOpen
+}: {
+  name: string
+  details: string
+  onOpen: () => void
+}) {
+  return (
+    <div className="titled-item">
+      <ListItem name={name} onOpen={onOpen} />
+      <p>{details}</p>
+    </div>
   )
 }

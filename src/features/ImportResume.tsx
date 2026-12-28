@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toExchangeError, type Exchange } from '../exchange/exchange'
 import { useLanguage, useTexts, type Texts } from '../i18n'
 import type { Library } from '../storage/library'
@@ -15,10 +15,13 @@ const MAX_FIELDS = 10
 /** Always makes a new resume, so that no file can replace what is there */
 export function ImportResume({
   library,
-  exchange
+  exchange,
+  children
 }: {
   library: Library
   exchange: Exchange
+  /** a button next to the one for the import */
+  children: ReactNode
 }) {
   const texts = useTexts()
   const language = useLanguage()
@@ -48,24 +51,28 @@ export function ImportResume({
 
   return (
     <>
-      <button
-        type="button"
-        className="quiet"
-        disabled={result?.status === 'reading'}
-        onClick={() => {
-          setResult({ status: 'reading' })
-          start().then(setResult, (error: unknown) => {
-            const { code } = toExchangeError(error)
-            setResult({ status: 'failed', code, fields: [] })
-          })
-        }}
-      >
-        {texts.importResume}
-      </button>
+      <div className="pair by-content">
+        {children}
+        <button
+          type="button"
+          disabled={result?.status === 'reading'}
+          onClick={() => {
+            setResult({ status: 'reading' })
+            start().then(setResult, (error: unknown) => {
+              const { code } = toExchangeError(error)
+              setResult({ status: 'failed', code, fields: [] })
+            })
+          }}
+        >
+          {texts.importResume}
+        </button>
+      </div>
       <div role="status">
-        {result?.status === 'reading' && <p>{texts.importing}</p>}
+        {result?.status === 'reading' && (
+          <p className="card">{texts.importing}</p>
+        )}
         {result?.status === 'done' && (
-          <div className="message">
+          <div className="card message">
             <p>{texts.imported(result.title)}</p>
             <Fields intro={texts.unusedFields} paths={result.unused} />
           </div>

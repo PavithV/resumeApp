@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './test'
 
 const button = (page: Page, name: string) =>
@@ -36,6 +37,30 @@ const covered = (page: Page) =>
     }
     return { count: all.length, names }
   })
+
+/**
+ * What sticks out of its card or of the screen, also when it is only a text
+ * that is wider than its element. On phones innerWidth is no measure, it grows
+ * with what sticks out.
+ */
+const tooWide = (page: Page, screenWidth: number) =>
+  page.evaluate(
+    (width) =>
+      [...document.querySelectorAll<HTMLElement>('main *')]
+        .filter((element) => element.offsetParent)
+        .filter((element) => {
+          const card = element.closest('.card, .problem, dialog')
+          const box = card?.getBoundingClientRect() ?? { left: 0, right: width }
+          const content = document.createRange()
+          content.selectNodeContents(element)
+          return [element, content].some((part) => {
+            const { left, right, width: size } = part.getBoundingClientRect()
+            return size && (left < box.left - 1 || right > box.right + 1)
+          })
+        })
+        .map((element) => element.outerHTML.slice(0, 80)),
+    screenWidth
+  )
 
 const scrollToEnd = (page: Page) =>
   page.evaluate(() => {
@@ -94,26 +119,7 @@ test('a small phone with a double text size needs no sideways scrolling', async 
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
   })
-  /**
-   * Also finds text that is wider than its element. On phones innerWidth is no
-   * measure, it grows with what sticks out.
-   */
-  const outside = () =>
-    page.evaluate(
-      (width) =>
-        [...document.querySelectorAll<HTMLElement>('main *')]
-          .filter((element) => element.offsetParent)
-          .filter((element) => {
-            const content = document.createRange()
-            content.selectNodeContents(element)
-            return [element, content].some((part) => {
-              const { left, right } = part.getBoundingClientRect()
-              return left < -1 || right > width + 1
-            })
-          })
-          .map((element) => element.outerHTML.slice(0, 80)),
-      screenWidth
-    )
+  const outside = () => tooWide(page, screenWidth)
   expect(await outside()).toEqual([])
   await button(page, 'Inhalt sortieren').click()
   expect(await outside()).toEqual([])
@@ -133,6 +139,66 @@ test('a small phone with a double text size needs no sideways scrolling', async 
   await button(page, 'Zurück').click()
   await expect(page.getByLabel('Überschrift im PDF')).toBeVisible()
   expect(await outside()).toEqual([])
+})
+
+test('no other screen needs sideways scrolling either', async ({ page }) => {
+  const width = 320
+  await page.setViewportSize({ width, height: 568 })
+  await newResume(page)
+  await page.getByLabel('Titel').fill('Qualitätssicherungsbeauftragte')
+  await page.getByRole('button', { name: /^Berufserfahrung Noch/ }).click()
+  await button(page, 'Eintrag hinzufügen').click()
+  await page.getByLabel('Arbeitgeber').fill('Donaudampfschifffahrt 🎉')
+  await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible()
+  const edit = /#\/edit\/\w+/.exec(page.url())?.[0] ?? ''
+  for (const [address, text] of [
+    ['#/', 'Neuer Lebenslauf'],
+    [edit.replace('edit', 'delete'), 'Abbrechen'],
+    [`${edit}/template`, 'Small Caps'],
+    [`${edit}/pdf`, 'Trotzdem erstellen'],
+    ['#/about', 'Quellcode'],
+    ['#/about/privacy', 'Kurz gesagt'],
+    ['#/about/licenses', 'CVset for Android']
+  ] as const) {
+    await page.goto(`/${address}`)
+    await expect(page.getByText(text, { exact: false }).first()).toBeVisible()
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    expect.soft(await tooWide(page, width), address).toEqual([])
+  }
+})
+
+test('a message at the end of the page is not behind the bar', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await newResume(page)
+  await scrollToEnd(page)
+  await button(page, 'JSON speichern').click()
+  const message = page.getByText('Gespeichert: Lebenslauf.json')
+  await expect(message).toBeVisible()
+  await expect
+    .poll(async () => {
+      const text = await message.boundingBox()
+      const bar = await page.locator('.actions').boundingBox()
+      return (bar?.y ?? 0) - (text?.y ?? 0) - (text?.height ?? 0)
+    })
+    .toBeGreaterThanOrEqual(0)
+})
+
+test('the bar for the PDF covers no template', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await newResume(page)
+  await page.getByRole('button', { name: /^Vorlage / }).click()
+  await expect(page.getByRole('list', { name: 'Vorlagen' })).toBeVisible()
+  await scrollToEnd(page)
+  const last = await page
+    .getByRole('button', { name: /Jake Technical/ })
+    .boundingBox()
+  const bar = await page.locator('.actions').boundingBox()
+  expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0)
+  await expect(createPdf(page)).toBeInViewport({ ratio: 1 })
 })
 
 test('everything that can be tapped is large enough', async ({ page }) => {
@@ -193,4 +259,22 @@ test('only a keyboard shows which button has the focus', async ({ page }) => {
   await page.keyboard.press('Tab')
   await expect(button(page, 'Kenntnisse nach unten')).toBeFocused()
   expect(await outline()).toBe('solid 2px rgb(20, 23, 29)')
+})
+
+test('the page behind the clock has the same color in Android', async ({
+  page
+}) => {
+  await page.goto('/')
+  const colors = readFileSync(
+    'android/app/src/main/res/values/colors.xml',
+    'utf8'
+  )
+  const [, color = ''] = /name="page">([^<]+)</.exec(colors) ?? []
+  const [red, green, blue] = [1, 3, 5].map((at) =>
+    parseInt(color.slice(at, at + 2), 16)
+  )
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    `rgb(${red}, ${green}, ${blue})`
+  )
 })

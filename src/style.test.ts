@@ -30,3 +30,9 @@ test('has all sizes of text, corners and distances in one place', () => {
     .filter((rule) => /\d(?:\.\d+)?(?:rem|px)/.test(rule.replace(/\b1px/g, '')))
   expect(fixed).toEqual([])
 })
+
+test('keeps empty messages in the page', () => {
+  // Android 16 does not tell screen readers about a text that appears in an
+  // element that was hidden before
+  expect(css.match(/:empty\s*\{[^}]*display:\s*none/g)).toBeNull()
+})

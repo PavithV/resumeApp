@@ -18,12 +18,11 @@ import { ChangingText } from '../ChangingText'
 import { CreatePdf } from '../CreatePdf'
 import { ExportResume } from '../ExportResume'
 import { Icon } from '../Icon'
+import { ListItem } from '../ListItem'
 import { navigate } from '../route'
-import { useBottomBar } from '../useBottomBar'
 import { getList, getText } from './edit'
 import { needsAttention, type Editor } from './editor'
 import { rootOf } from './form'
-import { ListItem } from './ListItem'
 import { OrderedList, SortButton } from './OrderedList'
 
 const MAX_TITLE_LENGTH = 100
@@ -47,7 +46,6 @@ export function Overview({
 }) {
   const texts = useTexts()
   const { check, resume, change } = editor
-  const { ref: bar, isFixed } = useBottomBar()
   const [isSorting, setSorting] = useState(false)
   const order = movableOrder(resume.sections)
   const missing = (['profile', ...MOVABLE_SECTIONS] as const).filter(
@@ -178,21 +176,7 @@ export function Overview({
         exchange={exchange}
       />
 
-      <div className={isFixed ? 'actions fixed' : 'actions'} ref={bar}>
-        {isBlocked(check) && (
-          <p className={check.blank ? 'hint' : 'hint warning'}>
-            <ChangingText>
-              {check.blank ? texts.blankResume : texts.pdfBlocked}
-            </ChangingText>
-          </p>
-        )}
-        <CreatePdf
-          document={document}
-          check={check}
-          maker={maker}
-          className="primary full"
-        />
-      </div>
+      <CreatePdf document={document} check={check} maker={maker} />
     </>
   )
 }

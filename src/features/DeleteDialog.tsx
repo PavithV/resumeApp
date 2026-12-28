@@ -28,19 +28,21 @@ export function DeleteDialog({
       }}
     >
       <p id="delete-question">{texts.deleteQuestion(title)}</p>
-      <button type="button" className="quiet" onClick={goBack}>
-        {texts.cancel}
-      </button>
-      <button
-        type="button"
-        className="danger"
-        onClick={() => {
-          onDelete()
-          goBack()
-        }}
-      >
-        {texts.delete}
-      </button>
+      <div className="pair">
+        <button type="button" onClick={goBack}>
+          {texts.cancel}
+        </button>
+        <button
+          type="button"
+          className="danger"
+          onClick={() => {
+            onDelete()
+            goBack()
+          }}
+        >
+          {texts.delete}
+        </button>
+      </div>
     </dialog>
   )
 }

@@ -37,17 +37,19 @@ export function App({
   if (state.status === 'loading') {
     return (
       <main>
-        <p>{texts.loading}</p>
+        <p className="loading">{texts.loading}</p>
       </main>
     )
   }
   if (state.status === 'failed') {
     return (
       <main>
-        <p role="alert">{texts.loadFailed}</p>
-        <button type="button" onClick={() => void library.load()}>
-          {texts.tryAgain}
-        </button>
+        <div className="problem">
+          <p role="alert">{texts.loadFailed}</p>
+          <button type="button" onClick={() => void library.load()}>
+            {texts.tryAgain}
+          </button>
+        </div>
       </main>
     )
   }
