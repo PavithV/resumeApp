@@ -10,6 +10,6 @@
         capacitor.config.ts.
     -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar" tools:ignore="UnusedResources">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/page</item>
     </style>
 </resources>

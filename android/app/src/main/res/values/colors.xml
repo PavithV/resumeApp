@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#14171D</color>
+    <!-- The same as in src/style.css -->
+    <color name="page">#FAFAFA</color>
 </resources>
