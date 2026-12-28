@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /** What Android does to the compiler, each time followed by a run that works. */
@@ -63,6 +64,22 @@ class CompilerTroubleTest {
     ) = folder.usableSpace - leave >= bytes &&
         runCatching { Os.posix_fallocate(output.fd, filler.length(), bytes) }.isSuccess
 
+    /**
+     * Takes every block that becomes free in the meantime. Android writes and
+     * deletes files all the time, and a single block is enough for a small PDF.
+     */
+    private fun whileFull(work: () -> Unit) {
+        fillDevice(leave = 0)
+        val isDone = AtomicBoolean()
+        val filling = thread { while (!isDone.get()) fillDevice(leave = 0) }
+        try {
+            work()
+        } finally {
+            isDone.set(true)
+            filling.join()
+        }
+    }
+
     @Test
     fun saysWhenTheDeviceIsFull() {
         val source = document("x")
@@ -75,8 +92,9 @@ class CompilerTroubleTest {
                 ErrorCode.OUT_OF_SPACE,
                 failure { TexInstaller.forApp(app, home.name).install() },
             )
-            fillDevice(leave = 0)
-            assertEquals(ErrorCode.OUT_OF_SPACE, failure { runner.run(source, tex, pdf) })
+            whileFull {
+                assertEquals(ErrorCode.OUT_OF_SPACE, failure { runner.run(source, tex, pdf) })
+            }
             // The last PDF is still there
             assertEquals(before.size, pdf.readBytes().size)
         } finally {

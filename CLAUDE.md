@@ -122,6 +122,7 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Maestro: Jeder Aufruf von `maestro test` ist eine neue Bedienungshilfe. Verbindet sie sich mit der schon offenen App, meldet WebView 91 nach dem nächsten Bildschirmwechsel eine leere Seite. Abläufe, die aufeinander aufbauen, deshalb mit `runFlow` in einem Aufruf ausführen oder die App vorher neu starten.
 - Ob ein Fehler an dem liegt, was WebView den Bedienungshilfen meldet, zeigt der Vergleich von Screenshot und `adb shell uiautomator dump`. Für WebView 91 hilft auch Chromium 91 für Linux (Snapshot 870763) mit `--enable-logging --vmodule=render_accessibility_impl=1`: Was dort nach einer Änderung nicht gemeldet wird, bleibt auf Android veraltet.
 - In Instrumentierungstests startet `startActivitySync` nur eine Activity, die es noch nicht gibt. Ist sie schon offen, wartet es vergeblich.
+- Tests mit vollem Gerät müssen den Speicher während des ganzen Laufs voll halten (`whileFull` in `CompilerTroubleTest.kt`): Gibt Android zwischendurch nur 4 KB frei, gelingt das PDF.
 - Der Compiler läuft in einer Warteschlange (`JobQueue.kt`): Ein neuer Auftrag beendet den alten.
 - Der Dev-Server ersetzt auch die Dialoge: `?exchange=cancel` oder `?exchange=<Fehlercode>`, `?fail=…` für den Compiler, `?storage=…` für den Speicher.
 - Argumente eines Plugin-Aufrufs, der einen Dialog öffnet, müssen klein sein: Capacitor gibt sie Android zum Aufbewahren, zu lange beenden die App. Deshalb legt `stage` den Text vorher ab.
