@@ -530,6 +530,7 @@ Schritte 6 bis 11 entstehen auf Wunsch des Nutzers auf dem gemeinsamen Branch `f
 * Ein neuer Auftrag beendet den alten, statt abgelehnt zu werden. Vorher konnte ein Auftrag, dessen Seite Android beendet hat, bis zu 60 Sekunden lang jedes neue PDF verhindern. Der Fehlercode `busy` ist entfallen.
 * Android gibt Apps schon bei 500 MB freiem Platz keinen Speicher mehr reserviert. Die App prüft deshalb selbst nach und lehnt erst ab, wenn wirklich weniger als 80 MB frei sind.
 * Volles Gerät: getestet beim Einrichten und beim Erstellen. Das letzte PDF bleibt erhalten, danach klappt es wieder.
+* CI-Lauf 52200771456 meldete bei vollem Gerät einmal einen Absturz (API 36). Der Grund lag im Compiler-Programm: `println!` und `eprintln!` beenden es, wenn sich die Meldungen nicht mehr speichern lassen. Behoben mit einem Test gegen `/dev/full`, Clippy verbietet beide Befehle jetzt.
 * Beendet Android den Compiler, meldet die App zu wenig Arbeitsspeicher, bei einem Absturz ein unerwartetes Problem. Danach klappt der nächste Versuch.
 * Technische Details weisen darauf hin, dass sie Teile des Lebenslaufs enthalten können. Einen Knopf zum Teilen gibt es nicht, der Text lässt sich kopieren.
 
