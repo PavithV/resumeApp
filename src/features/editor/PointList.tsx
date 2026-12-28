@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTexts } from '../../i18n'
+import { Icon } from '../Icon'
 import { getList, insertItem, moveItem } from './edit'
 import type { Editor } from './editor'
 import { Field } from './Field'
-import { OrderedList } from './OrderedList'
+import { OrderedList, SortButton } from './OrderedList'
 
 /** A list of longer texts, such as the tasks in a job */
 export function PointList({
@@ -19,6 +20,7 @@ export function PointList({
   const points = getList(editor.resume, path)
   const list = useRef<HTMLDivElement>(null)
   const added = useRef(false)
+  const [isSorting, setSorting] = useState(false)
 
   useEffect(() => {
     if (added.current) {
@@ -29,11 +31,20 @@ export function PointList({
   })
 
   return (
-    <div className="field wide points" ref={list}>
-      <h3>{label}</h3>
+    <div className="card points" ref={list}>
+      <div className="head">
+        <h3>{label}</h3>
+        <SortButton
+          list={label}
+          count={points.length}
+          isSorting={isSorting}
+          onChange={setSorting}
+        />
+      </div>
       {points.length > 0 && (
         <OrderedList
           label={label}
+          isSorting={isSorting}
           onMove={(index, offset) => {
             editor.change((resume) => moveItem(resume, path, index, offset))
           }}
@@ -45,16 +56,16 @@ export function PointList({
               content: (
                 <Field editor={editor} path={`${path}.${i}`} label={name} />
               ),
-              buttons: (
+              button: (
                 <button
                   type="button"
-                  className="quiet"
+                  className="bare"
                   aria-label={texts.deleteItem(name)}
                   onClick={() => {
                     editor.remove(path, i, name)
                   }}
                 >
-                  {texts.delete}
+                  <Icon name="delete" />
                 </button>
               )
             }
@@ -63,7 +74,7 @@ export function PointList({
       )}
       <button
         type="button"
-        className="quiet"
+        className="full"
         onClick={() => {
           added.current = true
           editor.change((resume) =>
@@ -71,6 +82,7 @@ export function PointList({
           )
         }}
       >
+        <Icon name="plus" />
         {texts.addPoint}
       </button>
     </div>

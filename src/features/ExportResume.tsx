@@ -16,7 +16,7 @@ export function ExportResume({
 }) {
   const texts = useTexts()
   return (
-    <>
+    <div className="card">
       <h2>{texts.backup}</h2>
       <p className="hint">{texts.backupHint}</p>
       {isTooLong && <p className="hint warning">{texts.backupTooLong}</p>}
@@ -29,6 +29,6 @@ export function ExportResume({
         save={texts.saveJson}
         share={texts.shareJson}
       />
-    </>
+    </div>
   )
 }

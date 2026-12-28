@@ -10,7 +10,8 @@ import { getList, insertItem, removeItem } from './editor/edit'
 import type { Editor } from './editor/editor'
 import { Overview } from './editor/Overview'
 import { SectionPane } from './editor/SectionPane'
-import { goBack } from './route'
+import { Icon } from './Icon'
+import { TopBar } from './TopBar'
 
 type Removed = {
   /** the screen where it can be brought back */
@@ -70,35 +71,46 @@ export function ResumeScreen({
   }
 
   return (
-    <>
+    <div className={chosen ? 'screen section-open' : 'screen'}>
       {/* At the top, the keyboard would cover it below the fields */}
-      <div className="bar">
-        <div className="row">
-          <button type="button" className="quiet" onClick={goBack}>
-            {texts.back}
-          </button>
-          <span>{saved ? texts.saved : texts.notSaved}</span>
-        </div>
-        <div role="status">
-          {removed?.screen === screen && (
-            <div className="row">
-              <span className="name">{texts.removed(removed.name)}</span>
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => {
-                  const { path, index, item } = removed
-                  setRemoved(undefined)
-                  change((latest) => insertItem(latest, path, index, item))
-                }}
-              >
-                {texts.undo}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-      <div className={chosen ? 'editor section-open' : 'editor'}>
+      <TopBar
+        title={
+          <>
+            <h1 className="of-overview" tabIndex={-1}>
+              {texts.editResume}
+            </h1>
+            <h2 className="of-section" tabIndex={-1}>
+              {texts.sections[section]}
+            </h2>
+          </>
+        }
+        below={
+          <div role="status">
+            {removed?.screen === screen && (
+              <div className="row removed">
+                <span className="name">{texts.removed(removed.name)}</span>
+                <button
+                  type="button"
+                  className="text"
+                  onClick={() => {
+                    const { path, index, item } = removed
+                    setRemoved(undefined)
+                    change((latest) => insertItem(latest, path, index, item))
+                  }}
+                >
+                  {texts.undo}
+                </button>
+              </div>
+            )}
+          </div>
+        }
+      >
+        <span className="state">
+          {saved && <Icon name="check" isSmall />}
+          {saved ? texts.saved : texts.notSaved}
+        </span>
+      </TopBar>
+      <div className="editor">
         <div className="overview">
           <Overview
             document={document}
@@ -118,6 +130,6 @@ export function ResumeScreen({
           />
         </div>
       </div>
-    </>
+    </div>
   )
 }

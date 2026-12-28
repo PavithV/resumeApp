@@ -38,7 +38,9 @@ export function Field({ editor, path, label, hint, example }: FieldProps) {
   const id = useId()
   const kind = kindOf(path)
   const isList = kind === 'lines'
-  const isWide = isList || kind === 'text'
+  const isLong = isList || kind === 'text'
+  // The beginning and the end of the same time are next to each other
+  const isWide = !/\.(start|end)Date$/.test(path)
   const value = isList
     ? getList(resume, path).join('\n')
     : getText(resume, path)
@@ -59,7 +61,7 @@ export function Field({ editor, path, label, hint, example }: FieldProps) {
   return (
     <div className={isWide ? 'field wide' : 'field'}>
       <label htmlFor={id}>{label}</label>
-      {isWide ? (
+      {isLong ? (
         // The copy of the text in the style sheet makes the input grow
         <span className="growing" data-text={value || example}>
           <textarea

@@ -1,123 +1,253 @@
+/*
+ * The oldest WebView is Chrome 69. src/style.test.ts names what it does not
+ * know, such as `gap` in flex layouts, and keeps colors in one place.
+ */
+:root {
+  --page: #fafafa;
+  --surface: #ffffff;
+  --selected: #f4f4f5;
+  --text: #14171d;
+  --quiet: #71717a;
+  --line: #e4e4e7;
+  /* At least 3:1 on the page, so that everyone sees where a field is */
+  --edge: #90909a;
+  /* Only on the main button, white below it would leave 1.85:1 */
+  --mint: #22d7a6;
+  --error: #a4262c;
+  --error-surface: #fdf3f4;
+  --backdrop: rgba(0, 0, 0, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --small: 0.5rem;
+  --medium: 1rem;
+  --large: 1.5rem;
+  /* Left and right inside of a field */
+  --inside: 0.75rem;
+  --round-card: 0.875rem;
+  --round: 0.625rem;
+  /* The least height of everything that can be tapped */
+  --touch: 3rem;
+  --icon: 1.25rem;
+
+  --text-small: 0.875rem;
+  --text-normal: 1rem;
+  --text-title: 1.25rem;
+  --line-height: 1.4;
+
+  /* The strip behind the clock */
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  /* Keeps the input below the bar when the page scrolls to it */
+  scroll-padding-top: calc(var(--top) + var(--touch) * 2 + var(--medium));
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #202020;
-  background: #fff;
+  font-family: 'Geist Variable', system-ui, sans-serif;
+  font-size: var(--text-normal);
+  line-height: var(--line-height);
+  color: var(--text);
+  background: var(--page);
 }
 
 main {
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   max-width: 40rem;
+  min-height: 100vh;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 1.5rem 1.5rem;
+  padding: var(--top) var(--medium) 0;
 }
 
 main.wide {
   max-width: 68rem;
 }
 
-/* Chrome 69 has no `gap` for flex layouts, so margins separate the parts */
-
-button {
-  min-height: 3rem;
-  margin: 0.25rem 0.5rem 0.25rem 0;
-  padding: 0 1.5rem;
-  border: 1px solid #1f4e79;
-  border-radius: 0.5rem;
-  font: inherit;
-  font-weight: 600;
-  color: #fff;
-  background: #1f4e79;
+/* `main` is a column, but its parts are as wide as before */
+main > * {
+  flex-shrink: 0;
 }
 
-button:disabled,
-button[aria-disabled='true'] {
-  opacity: 0.6;
-}
-
-button.quiet {
-  padding: 0 1rem;
-  color: #1f4e79;
-  background: #fff;
-}
-
-button.danger {
-  border-color: #a4262c;
-  background: #a4262c;
-}
-
-.resumes {
-  margin: 1.5rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-.resumes li {
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #c4c4c4;
-  border-radius: 0.5rem;
-  overflow-wrap: anywhere;
-}
-
-/* Chrome 69 does not know `anywhere` */
-.resumes li,
-dialog {
-  word-break: break-word;
-}
-
-.resumes p {
-  margin: 0 0 0.5rem;
-  color: #4b4b4b;
-}
-
-.title {
-  width: 100%;
+h1,
+h2,
+h3 {
   margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.125rem;
-  text-align: left;
-  color: #1f4e79;
-  background: none;
+  font-size: var(--text-normal);
+  font-weight: 600;
 }
 
-/* The focus goes there for screen readers, it cannot be used */
+h1,
+.bar h2 {
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+/* ---- Focus: src/features/keyboard.ts says when someone uses a keyboard */
+
+button:focus,
+a:focus,
+summary:focus,
 [tabindex='-1']:focus {
   outline: 0;
 }
 
-label {
+[data-keyboard] button:focus,
+[data-keyboard] a:focus,
+[data-keyboard] summary:focus,
+[data-keyboard] [tabindex='0']:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---- Buttons: the plain one is the second choice, most of them are */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--touch);
+  margin: 0;
+  padding: var(--small) var(--medium);
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
+  font: inherit;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+button > .icon {
+  margin-right: var(--small);
+}
+
+button:disabled,
+button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+
+button.primary {
+  border-color: var(--text);
+  color: var(--surface);
+  background: var(--text);
+}
+
+button.primary > .icon {
+  color: var(--mint);
+}
+
+button.danger {
+  border-color: var(--error);
+  color: var(--surface);
+  background: var(--error);
+}
+
+button.text,
+button.bare,
+button.item {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+button.text {
+  padding: 0 var(--small);
+  font-size: var(--text-small);
+}
+
+/* Only an icon */
+button.bare {
+  flex-shrink: 0;
+  width: var(--touch);
+  padding: 0;
+}
+
+.bare > .icon,
+.item > .icon:last-child {
+  margin-right: 0;
+}
+
+.full {
+  width: 100%;
+  padding-left: var(--small);
+  padding-right: var(--small);
+}
+
+.icon {
+  flex-shrink: 0;
   display: block;
-  margin-top: 1rem;
-  font-weight: 600;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.icon.small {
+  width: var(--medium);
+  height: var(--medium);
+}
+
+/* ---- Fields */
+
+label,
+.label {
+  display: block;
+  font-size: var(--text-small);
+  font-weight: 500;
 }
 
 input,
 select,
 textarea,
-.growing::after {
+.growing::after,
+.input {
   box-sizing: border-box;
   display: block;
   width: 100%;
-  min-height: 3rem;
-  margin: 0.25rem 0 0;
-  padding: 0 0.75rem;
-  border: 1px solid #767676;
-  border-radius: 0.5rem;
+  min-height: var(--touch);
+  margin: 0;
+  padding: 0 var(--inside);
+  border: 1px solid var(--edge);
+  border-radius: var(--round);
   font: inherit;
+  font-size: var(--text-normal);
   font-weight: 400;
   color: inherit;
-  background: #fff;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+label > input,
+label + input,
+.growing,
+.choice {
+  margin-top: var(--small);
+}
+
+/* Not an outline, which has square corners in Chrome 69. The invisible one is
+   for those who replace all colors. */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--text);
+  outline: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px var(--text);
 }
 
 ::placeholder {
-  color: #6e6e6e;
+  color: var(--quiet);
   opacity: 1;
 }
 
-[aria-invalid='true'] {
-  border-color: #a4262c;
+[aria-invalid='true']:not(:focus) {
+  border-color: var(--error);
 }
 
 /* An invisible copy of the text makes the input as high as its content */
@@ -129,8 +259,10 @@ textarea,
 .growing::after {
   grid-area: 1 / 1;
   min-width: 0;
-  padding: 0.7rem 0.75rem;
-  line-height: 1.5;
+  /* Puts a single line in the middle */
+  padding: calc((var(--touch) - 1em * var(--line-height)) / 2 - 1px)
+    var(--inside);
+  line-height: var(--line-height);
   white-space: pre-wrap;
   overflow: hidden;
   overflow-wrap: break-word;
@@ -142,110 +274,169 @@ textarea,
   visibility: hidden;
 }
 
-.bar {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  margin: calc(-1.5rem - env(safe-area-inset-top, 0px)) -1.5rem 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 0.5rem) 1.5rem 0.25rem;
-  color: #4b4b4b;
-  background: #fff;
-  box-shadow: 0 1px 0 #c4c4c4;
+/* A field that opens something, with an arrow at the end */
+.choice {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
 }
 
-.bar .row {
+.choice > select {
+  height: auto;
+  padding-right: calc(var(--inside) + var(--medium) + var(--small));
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.choice > .icon {
+  position: absolute;
+  top: calc(50% - var(--small));
+  right: var(--inside);
+  color: var(--quiet);
+  pointer-events: none;
+}
+
+button.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  text-align: left;
+  background: none;
+  box-shadow: none;
+}
+
+.pick .input {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  padding: var(--small) var(--inside);
+  padding-right: calc(var(--inside) + var(--medium) + var(--small));
 }
 
-.bar .name {
-  margin-right: 0.5rem;
+.hint {
+  margin-top: var(--small);
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+
+.warning,
+.hint.warning {
+  color: var(--error);
+}
+
+/* ---- Cards */
+
+.card {
+  margin-bottom: var(--medium);
+  padding: var(--medium);
+  border: 1px solid var(--line);
+  border-radius: var(--round-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card > * + * {
+  margin-top: var(--medium);
+}
+
+.card > .hint {
+  margin-top: var(--small);
+}
+
+/* As high with a button as without one */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--touch);
+  margin: calc(-1 * var(--small)) calc(-1 * var(--small))
+    calc(-1 * var(--small)) 0;
+}
+
+.head > h2,
+.head > h3 {
+  flex: 1 1 6rem;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding: var(--small) 0;
 }
 
-.bar button {
-  flex-shrink: 0;
-  margin-right: 0;
+.head > button {
+  margin-left: auto;
 }
 
-/* Keeps the input below the bar when the page scrolls to it */
-html {
-  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 7rem);
+/*
+ * Next to each other, or below each other when there is little space. Not a
+ * grid: its columns would not shrink below their least width without min(),
+ * which Chrome 69 does not know.
+ */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  margin: calc(-1 * var(--small));
 }
 
-/* Phones show one part, tablets both, see ResumeScreen.tsx */
-.editor > .section,
-.editor.section-open > .overview {
-  display: none;
+.card > .pair {
+  margin-top: var(--small);
 }
 
-.editor.section-open > .section {
-  display: block;
+.card > .pair:first-child {
+  margin-top: calc(-1 * var(--small));
 }
 
-@media (min-width: 44rem) {
-  .editor {
-    display: grid;
-    grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
-    grid-gap: 2.5rem;
-    align-items: start;
-  }
-
-  .editor > .section,
-  .editor.section-open > .overview {
-    display: block;
-  }
-
-  .editor [data-open='true'] {
-    text-decoration: underline;
-  }
+.pair > * {
+  box-sizing: border-box;
+  flex: 1 1 8rem;
+  min-width: 0;
+  margin: var(--small);
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  grid-column-gap: 1rem;
+.pair > .wide {
+  flex-basis: 100%;
 }
 
-.fields > .wide {
-  grid-column: 1 / -1;
+.pair > label {
+  display: flex;
+  flex-direction: column;
 }
 
-.points > h3 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 1rem;
+.pair > button:not(.pick) {
+  padding-left: var(--small);
+  padding-right: var(--small);
+}
+
+/* ---- Lists, whose lines go from edge to edge of the card */
+
+.rows {
+  margin-left: calc(-1 * var(--medium));
+  margin-right: calc(-1 * var(--medium));
+}
+
+.head + .rows {
+  margin-top: var(--small);
+}
+
+.rows:last-child {
+  margin-bottom: calc(-1 * var(--medium));
 }
 
 .ordered {
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.ordered > li,
-.first {
+.rows .ordered > li,
+.rows .first {
+  border-top: 1px solid var(--line);
+}
+
+.ordered > li {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  border-bottom: 1px solid #c4c4c4;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-.first {
-  margin-top: 1rem;
-}
-
-.first + button {
-  margin-top: 1rem;
-}
-
-.content > strong {
-  margin-left: 0.5rem;
 }
 
 .ordered > li > .content {
@@ -255,113 +446,370 @@ html {
 
 .ordered > li > .tools {
   display: flex;
-  justify-content: flex-end;
   margin-left: auto;
 }
 
-.ordered > li > .tools > button {
-  margin-right: 0;
+.rows .tools {
+  padding-right: var(--small);
 }
 
-.ordered .title,
-.first .title {
-  min-height: 3.75rem;
-  padding: 0.5rem 0;
+.tools > button {
+  color: var(--quiet);
 }
 
-.points .ordered > li {
-  padding-bottom: 0.5rem;
-}
-
-.points .ordered > li > .content {
-  flex-basis: 100%;
-}
-
-.points .ordered label {
-  margin-top: 0.75rem;
-}
-
-.quiet.arrow {
-  width: 3rem;
-  padding: 0;
-  border-color: transparent;
-}
-
-.arrow svg {
-  display: block;
-  margin: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-}
-
-.arrow[aria-disabled='true'] {
+.tools > button[aria-disabled='true'] {
   opacity: 0.25;
 }
 
-.title small {
-  display: block;
-  margin: 0.125rem 0 0;
-  font-size: 0.875rem;
+button.item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  width: 100%;
+  padding: var(--small) var(--medium);
+  padding-right: calc(var(--medium) * 2);
+  border: 0;
+  border-radius: 0;
   font-weight: 400;
+  text-align: left;
 }
 
-.title .warning,
-.hint.warning {
-  color: #a4262c;
+.sorting .item {
+  padding-right: 0;
 }
 
-.hint {
-  margin: 0.25rem 0 0;
-  color: #4b4b4b;
+[data-keyboard] button.item:focus {
+  outline-offset: -2px;
 }
 
-.message ul,
-.problem ul {
-  margin: 0 0 0.5rem;
-  padding-left: 1.25rem;
+.item > .icon {
+  color: var(--quiet);
+}
+
+/* Stays on the right when the words are below the first icon */
+.item > .icon:last-child {
+  position: absolute;
+  top: calc(50% - var(--small));
+  right: var(--medium);
+}
+
+.sorting .item > .icon:last-child {
+  display: none;
+}
+
+.first > button:not(.item) {
+  width: calc(100% - 2 * var(--medium));
+  margin: var(--small) var(--medium) var(--medium);
+  padding-left: var(--small);
+  padding-right: var(--small);
+}
+
+/* The name on the left and the details on the right, or below without space.
+   When the text is large, all of it is below the icon. */
+.item > .words {
+  display: flex;
+  flex: 1 1 4.5rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.words > * {
+  max-width: calc(100% - var(--small));
+  margin-right: var(--small);
+}
+
+.words > small {
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+
+.words > .warning {
+  flex-basis: 100%;
+  color: var(--error);
+}
+
+/* Chrome 69 does not know `anywhere` */
+h1,
+h2,
+h3,
+button,
+.words > *,
+.hint,
+dialog,
+.name {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-.problem {
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #a4262c;
-  border-radius: 0.5rem;
-  background: #fdf3f4;
+/* The points of an entry, each with an input */
+.points .ordered > li {
+  align-items: flex-start;
 }
 
-.problem p {
-  margin: 0 0 0.5rem;
+.points > .head {
+  margin-bottom: 0;
+}
+
+.points .ordered > li + li {
+  margin-top: var(--medium);
+}
+
+/* Next to the input, not next to the label above it */
+.points .tools {
+  margin-top: calc(var(--text-small) * var(--line-height) + var(--small));
+  margin-right: calc(-1 * var(--small));
+}
+
+/* ---- The bar at the top */
+
+.bar {
+  position: sticky;
+  z-index: 1;
+  top: var(--top);
+  margin: 0 calc(-1 * var(--medium)) var(--small);
+  background: var(--page);
+}
+
+/* Behind the clock */
+.bar::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: var(--top);
+  background: var(--page);
+}
+
+.bar .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--small) var(--medium);
+}
+
+/* Its icon is in line with the cards, also when the title is below it */
+.bar .row > button.bare:first-child {
+  margin-left: calc(-1 * var(--medium));
+}
+
+/* Below the button when the text is large, a word would break otherwise */
+.bar h1,
+.bar h2 {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.bar .row > button.bare:not(:first-child),
+.bar .row > button:not(.bare),
+.state {
+  margin-left: var(--small);
+}
+
+/* As wide as the short text, so that nothing moves while typing */
+.state {
+  display: flex;
+  flex: 0 1 6.75rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  font-size: var(--text-small);
+  text-align: right;
+  color: var(--quiet);
+}
+
+.state > .icon {
+  margin-right: var(--small);
+}
+
+/* Leaves room for a long title */
+@media (max-width: 22rem) {
+  .state {
+    flex-basis: 5rem;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .state > .icon {
+    margin-right: 0;
+  }
+}
+
+.bar .removed {
+  padding: 0 var(--small) var(--small) var(--medium);
+}
+
+.bar .name {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bar .text {
+  flex-shrink: 0;
+}
+
+/* ---- Phones show one part, tablets both, see ResumeScreen.tsx */
+
+.screen {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.editor {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.overview {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.section {
+  padding-bottom: calc(var(--bottom) + var(--small));
+}
+
+.editor > .section,
+.of-section,
+.section-open .overview,
+.section-open .of-overview {
+  display: none;
+}
+
+.section-open .editor > .section,
+.section-open .of-section {
+  display: block;
+}
+
+.section > h2 {
+  display: none;
+}
+
+/* ---- The bar at the bottom, see useBottomBar.ts */
+
+.actions {
+  margin: auto calc(-1 * var(--medium)) 0;
+  padding: var(--medium);
+  padding-bottom: calc(var(--medium) + var(--bottom));
+  border-top: 1px solid var(--line);
+  background: var(--page);
+}
+
+.actions.fixed {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+}
+
+.actions > .hint {
+  margin: 0 0 var(--small);
+}
+
+@media (min-width: 44rem) {
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-gap: var(--large);
+  }
+
+  .editor > .section,
+  .section-open .editor > .section {
+    display: block;
+  }
+
+  .section-open .overview {
+    display: flex;
+  }
+
+  .section-open .of-overview {
+    display: block;
+  }
+
+  .section-open .of-section {
+    display: none;
+  }
+
+  .section > h2 {
+    display: block;
+    margin-bottom: var(--medium);
+    font-size: var(--text-title);
+    line-height: 1.2;
+  }
+
+  .actions {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .item[data-open='true'] {
+    background: var(--selected);
+  }
+
+  /* The quiet color has only 4.4:1 there */
+  .item[data-open='true'] small:not(.warning),
+  .item[data-open='true'] > .icon {
+    color: var(--text);
+  }
+}
+
+/* ---- Messages */
+
+.problem {
+  margin-bottom: var(--medium);
+  padding: var(--medium);
+  border: 1px solid var(--error);
+  border-radius: var(--round-card);
+  background: var(--error-surface);
+}
+
+.problem > * + * {
+  margin-top: var(--small);
+}
+
+[role='status']:empty {
+  display: none;
+}
+
+.message ul,
+.problem ul {
+  margin: 0;
+  padding-left: var(--large);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 dialog {
   box-sizing: border-box;
-  width: calc(100% - 3rem);
+  width: calc(100% - 2 * var(--medium));
   max-width: 28rem;
-  padding: 1.5rem;
-  border: 0;
-  border-radius: 0.75rem;
-}
-
-dialog p {
-  margin: 0 0 1rem;
+  padding: var(--large);
+  border: 1px solid var(--line);
+  border-radius: var(--round-card);
+  color: inherit;
+  background: var(--surface);
 }
 
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--backdrop);
 }
+/* ---- Pictures of pages, as high as A4 before the image is there */
 
-/* As high as A4 before the image is there */
 .paper {
   position: relative;
   display: block;
   box-sizing: border-box;
   width: 100%;
   padding-top: 141.4%;
-  border: 1px solid #c4c4c4;
-  background: #fff;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 
 .paper > img {
@@ -373,13 +821,14 @@ dialog::backdrop {
 }
 
 .pages {
+  width: 100%;
   max-width: 50rem;
-  margin: 1rem auto 0;
+  margin: var(--medium) auto 0;
   overflow-x: auto;
 }
 
 .pages > .paper {
-  margin-bottom: 1rem;
+  margin-bottom: var(--medium);
 }
 
 .pages.large > .paper {
@@ -387,11 +836,12 @@ dialog::backdrop {
   padding-top: 282.8%;
 }
 
+/* Says that something is going on, so it has to move */
 .progress {
-  height: 0.25rem;
-  margin-bottom: 1rem;
-  border-radius: 0.125rem;
-  background: #c4d6e6;
+  height: var(--small);
+  margin-bottom: var(--medium);
+  border-radius: var(--round);
+  background: var(--line);
   overflow: hidden;
 }
 
@@ -400,7 +850,8 @@ dialog::backdrop {
   display: block;
   width: 30%;
   height: 100%;
-  background: #1f4e79;
+  border-radius: var(--round);
+  background: var(--text);
   animation: progress 1.2s ease-in-out infinite alternate;
 }
 
@@ -413,49 +864,54 @@ dialog::backdrop {
 .templates {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  grid-gap: 1rem;
+  grid-gap: var(--medium);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .templates button {
+  display: block;
   width: 100%;
   height: 100%;
-  margin: 0;
-  padding: 0.5rem;
+  padding: var(--small);
   border: 2px solid transparent;
+  border-radius: var(--round-card);
   text-align: left;
-  color: #1f4e79;
   background: none;
+  box-shadow: none;
 }
 
 .templates button[aria-pressed='true'] {
-  border-color: #1f4e79;
-  background: #eaf1f8;
+  border-color: var(--text);
+  background: var(--surface);
 }
 
 .templates .paper {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--small);
 }
 
 .templates small {
   display: block;
-  min-height: 1.2em;
-  margin: 0;
+  min-height: 1.4em;
+  font-size: var(--text-small);
   font-weight: 400;
+  color: var(--quiet);
 }
 
-details {
-  margin-top: 1rem;
-}
+/* ---- Licenses and technical details */
 
 summary {
-  padding: 0.75rem 0;
+  box-sizing: border-box;
+  min-height: var(--touch);
+  padding: var(--medium) 0;
 }
 
+/* All links stand on their own, so they are as high as a button */
 a {
-  color: #1f4e79;
+  display: inline-block;
+  padding: calc((var(--touch) - 1em * var(--line-height)) / 2) 0;
+  color: inherit;
 }
 
 a,
@@ -470,24 +926,14 @@ a,
 }
 
 .licenses {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.licenses li {
-  border-bottom: 1px solid #c4c4c4;
-}
-
-.licenses details {
-  margin: 0;
-}
-
-.licenses pre {
-  font-size: 0.8125rem;
-  word-break: break-word;
-}
-
 pre {
   overflow: auto;
+  font-size: var(--text-small);
   white-space: pre-wrap;
+  word-break: break-word;
 }

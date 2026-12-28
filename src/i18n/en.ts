@@ -25,6 +25,10 @@ export const en: Texts = {
   undo: 'Undo',
   moveUp: (name) => `Move ${name} up`,
   moveDown: (name) => `Move ${name} down`,
+  sort: 'Sort',
+  sortDone: 'Done',
+  sortList: (name) => `Sort ${name}`,
+  sortListDone: (name) => `Sort ${name}: Done`,
 
   languages: { de: 'German', en: 'English' },
   resumes: 'Resumes',
@@ -126,6 +130,7 @@ export const en: Texts = {
   addToPdf: (section) => `Add ${section} to the PDF`,
   blankResume:
     'This resume is still empty. A PDF needs at least one piece of information.',
+  entryList: 'Entries',
   addEntry: 'Add entry',
   editEntry: 'Edit entry',
   blankEntry: 'Empty entry',

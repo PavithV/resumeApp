@@ -71,6 +71,7 @@ test('fills in every section', async ({ page }) => {
   await page.getByLabel('Punkt 1', { exact: true }).fill('Erstens\nWeiter')
   await button(page, 'Punkt hinzufügen').click()
   await page.getByLabel('Punkt 2', { exact: true }).fill('Zweitens')
+  await button(page, 'Aufgaben und Erfolge sortieren').click()
   await button(page, 'Punkt 2 nach oben').click()
   await expect(page.getByLabel('Punkt 1', { exact: true })).toHaveValue(
     'Zweitens'
@@ -118,6 +119,7 @@ test('moves entries, and the focus stays with them', async ({ page }) => {
   const list = entries(page, 'Projekte')
   await expect(list).toContainText(['A', 'B', 'C'])
 
+  await button(page, 'Projekte sortieren').click()
   await button(page, 'C nach oben').click()
   await expect(button(page, 'C nach oben')).toBeFocused()
   await page.keyboard.press('Enter')
@@ -132,6 +134,7 @@ test('moves sections in the PDF', async ({ page }) => {
   await newResume(page)
   const list = entries(page, 'Inhalt')
   await expect(list.first()).toContainText('Ausbildung')
+  await button(page, 'Inhalt sortieren').click()
   // The arrows are next to the name, also in the narrow column of a tablet
   const [name, arrow] = await Promise.all([
     list.first().getByRole('button').first().boundingBox(),
@@ -312,7 +315,9 @@ test('long content fits the screen of a small phone', async ({ page }) => {
   await newResume(page)
   const overflow = () =>
     page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
     )
   expect(await overflow()).toBeLessThanOrEqual(0)
   await openSection(page, 'Berufserfahrung')
@@ -378,6 +383,7 @@ test('a screen begins at the top, and the one above stays where it was', async (
   await page.setViewportSize({ width: 320, height: 380 })
   await newResume(page)
   const scrolled = () => page.evaluate(() => window.scrollY)
+  await button(page, 'Inhalt sortieren').click()
   // The button that is tapped below, so that the tap does not scroll again
   await button(page, 'Kenntnisse nach oben').scrollIntoViewIfNeeded()
   const before = await scrolled()
@@ -388,4 +394,58 @@ test('a screen begins at the top, and the one above stays where it was', async (
   await button(page, 'Zurück').click()
   await expect(page.getByLabel('Titel')).toBeVisible()
   expect(await scrolled()).toBe(before)
+})
+
+test('the arrows are only there while sorting', async ({ page }) => {
+  await newResume(page)
+  await openSection(page, 'Projekte')
+  const sort = button(page, 'Projekte sortieren')
+  const done = button(page, 'Projekte sortieren: Fertig')
+  const arrows = entries(page, 'Projekte').getByRole('button', {
+    name: /nach (oben|unten)$/
+  })
+  await addEntry(page, 'Projekt', 'A')
+  // A single entry has no order
+  await expect(entries(page, 'Projekte')).toHaveCount(1)
+  await expect(sort).toBeHidden()
+  await addEntry(page, 'Projekt', 'B')
+
+  await expect(sort).toHaveText('Sortieren')
+  await expect(sort).toHaveAttribute('aria-pressed', 'false')
+  await expect(arrows).toHaveCount(0)
+  await sort.click()
+  await expect(done).toHaveText('Fertig')
+  await expect(done).toHaveAttribute('aria-pressed', 'true')
+  await expect(arrows).toHaveCount(4)
+
+  // With a keyboard the focus goes along, and does not get lost at the end
+  await button(page, 'A nach unten').focus()
+  await page.keyboard.press('Enter')
+  await expect(entries(page, 'Projekte')).toContainText(['B', 'A'])
+  await expect(button(page, 'A nach unten')).toBeFocused()
+  await done.click()
+  await expect(arrows).toHaveCount(0)
+  await expect(sort).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(done).toBeFocused()
+  await expect(arrows).toHaveCount(4)
+})
+
+test('sections and points can be sorted on their own', async ({ page }) => {
+  await newResume(page)
+  await button(page, 'Inhalt sortieren').click()
+  await expect(button(page, 'Kenntnisse nach oben')).toBeVisible()
+  await button(page, 'Inhalt sortieren: Fertig').click()
+  await expect(button(page, 'Kenntnisse nach oben')).toBeHidden()
+
+  await openSection(page, 'Berufserfahrung')
+  await button(page, 'Eintrag hinzufügen').click()
+  await button(page, 'Punkt hinzufügen').click()
+  const sort = button(page, 'Aufgaben und Erfolge sortieren')
+  await expect(page.getByLabel('Punkt 1', { exact: true })).toBeVisible()
+  await expect(sort).toBeHidden()
+  await button(page, 'Punkt hinzufügen').click()
+  await sort.click()
+  await button(page, 'Punkt 1 nach unten').click()
+  await expect(button(page, 'Punkt 2 nach unten')).toBeFocused()
 })

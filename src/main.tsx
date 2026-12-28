@@ -1,9 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/geist'
 import { App } from './App'
 import type { Compiler } from './compiler/compiler'
 import { PdfMaker } from './compiler/pdf-maker'
 import type { Exchange } from './exchange/exchange'
+import { watchKeyboard } from './features/keyboard'
 import { restoreScreen } from './features/route'
 import { Library } from './storage/library'
 import type { ResumeStorage } from './storage/storage'
@@ -40,6 +42,7 @@ if (!root) {
   throw new Error('index.html has no #root')
 }
 
+watchKeyboard()
 void loadDevice().then(({ compiler, storage, exchange }) => {
   const library = new Library(storage)
   const maker = new PdfMaker(compiler)

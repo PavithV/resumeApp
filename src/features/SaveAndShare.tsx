@@ -39,35 +39,35 @@ export function SaveAndShare({
 
   return (
     <div>
-      <button
-        type="button"
-        className="quiet"
-        onClick={() => {
-          const saving = file()
-          run(
-            exchange
-              .save(saving)
-              .then((saved) =>
-                saved ? texts.fileSaved(saving.name) : undefined
-              ),
-            texts.fileNotSaved
-          )
-        }}
-      >
-        {save}
-      </button>
-      <button
-        type="button"
-        className="quiet"
-        onClick={() => {
-          run(
-            exchange.share(file()).then(() => undefined),
-            texts.fileNotShared
-          )
-        }}
-      >
-        {share}
-      </button>
+      <div className="pair">
+        <button
+          type="button"
+          onClick={() => {
+            const saving = file()
+            run(
+              exchange
+                .save(saving)
+                .then((saved) =>
+                  saved ? texts.fileSaved(saving.name) : undefined
+                ),
+              texts.fileNotSaved
+            )
+          }}
+        >
+          {save}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            run(
+              exchange.share(file()).then(() => undefined),
+              texts.fileNotShared
+            )
+          }}
+        >
+          {share}
+        </button>
+      </div>
       <p role="status">{!outcome?.isProblem && outcome?.text}</p>
       {outcome?.isProblem && (
         <p role="alert" className="problem">

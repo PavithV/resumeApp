@@ -1,28 +1,68 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTexts } from '../../i18n'
+import { Icon } from '../Icon'
 
 export type OrderedItem = {
   key: string
   /** for the labels of the buttons */
   name: string
   content: ReactNode
-  /** next to the arrows */
-  buttons?: ReactNode
+  /** next to the content, the arrows take its place */
+  button?: ReactNode
+}
+
+/** Shows and hides the arrows of the list with the same name */
+export function SortButton({
+  list,
+  count,
+  isSorting,
+  onChange
+}: {
+  list: string
+  /** of the items, a single one has no order */
+  count: number
+  isSorting: boolean
+  onChange: (isSorting: boolean) => void
+}) {
+  const texts = useTexts()
+  if (count < 2) {
+    return null
+  }
+  return (
+    <button
+      type="button"
+      className="text"
+      aria-pressed={isSorting}
+      aria-label={isSorting ? texts.sortListDone(list) : texts.sortList(list)}
+      onClick={({ currentTarget }) => {
+        // The arrow that has the focus is about to vanish
+        if (document.activeElement?.matches('[data-arrow]')) {
+          currentTarget.focus()
+        }
+        onChange(!isSorting)
+      }}
+    >
+      {isSorting ? texts.sortDone : texts.sort}
+    </button>
+  )
 }
 
 /** A list whose items can be moved up and down */
 export function OrderedList({
   label,
   items,
+  isSorting,
   onMove
 }: {
   label: string
   items: OrderedItem[]
+  isSorting: boolean
   onMove: (index: number, offset: -1 | 1) => void
 }) {
   const texts = useTexts()
   const list = useRef<HTMLUListElement>(null)
   const moved = useRef<string>(undefined)
+  const hasArrows = isSorting && items.length > 1
 
   // The focus stays with the item, so that it can be moved further
   useEffect(() => {
@@ -39,7 +79,7 @@ export function OrderedList({
     return (
       <button
         type="button"
-        className="quiet arrow"
+        className="bare"
         data-arrow={`${index}:${offset}`}
         aria-label={offset < 0 ? texts.moveUp(name) : texts.moveDown(name)}
         // Unlike disabled, this keeps the focus at the end of the list
@@ -51,27 +91,28 @@ export function OrderedList({
           }
         }}
       >
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          <path d={offset < 0 ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-        </svg>
+        <Icon name={offset < 0 ? 'up' : 'down'} />
       </button>
     )
   }
 
   return (
-    <ul className="ordered" aria-label={label} ref={list}>
-      {items.map(({ key, name, content, buttons }, index) => (
+    <ul
+      className={hasArrows ? 'ordered sorting' : 'ordered'}
+      aria-label={label}
+      ref={list}
+    >
+      {items.map(({ key, name, content, button }, index) => (
         <li key={key}>
           <div className="content">{content}</div>
-          <div className="tools">
-            {items.length > 1 && (
-              <>
-                {arrow(index, -1, name)}
-                {arrow(index, 1, name)}
-              </>
-            )}
-            {buttons}
-          </div>
+          {hasArrows ? (
+            <div className="tools">
+              {arrow(index, -1, name)}
+              {arrow(index, 1, name)}
+            </div>
+          ) : (
+            button && <div className="tools">{button}</div>
+          )}
         </li>
       ))}
     </ul>

@@ -195,6 +195,12 @@ export const de = {
   undo: 'Rückgängig',
   moveUp: (name: string) => `${name} nach oben`,
   moveDown: (name: string) => `${name} nach unten`,
+  /** shows the arrows that move something */
+  sort: 'Sortieren',
+  sortDone: 'Fertig',
+  /** The same buttons for screen readers, which need to know what is sorted */
+  sortList: (name: string) => `${name} sortieren`,
+  sortListDone: (name: string) => `${name} sortieren: Fertig`,
 
   languages: { de: 'Deutsch', en: 'Englisch' },
   resumes: 'Lebensläufe',
@@ -215,7 +221,7 @@ export const de = {
   deleteQuestion: (title: string) =>
     `„${title}“ löschen? Das lässt sich nicht rückgängig machen.`,
 
-  editResume: 'Lebenslauf bearbeiten',
+  editResume: 'Lebenslauf',
   title: 'Titel',
   titleHint: 'Nur für dich, der Titel steht nicht im PDF.',
   pdfLanguage: 'Sprache im PDF',
@@ -234,6 +240,7 @@ export const de = {
   addToPdf: (section: string) => `${section} ins PDF aufnehmen`,
   blankResume:
     'Dieser Lebenslauf ist noch leer. Für ein PDF brauchst du mindestens eine Angabe.',
+  entryList: 'Einträge',
   addEntry: 'Eintrag hinzufügen',
   editEntry: 'Eintrag bearbeiten',
   blankEntry: 'Leerer Eintrag',
