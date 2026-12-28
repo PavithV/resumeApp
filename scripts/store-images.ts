@@ -26,7 +26,7 @@ if (!program || !bundle || !formats) {
 const FONTS = join(ROOT, 'public/templates/template2/fonts')
 const asUrl = (file: string, type: string) =>
   `data:${type};base64,${readFileSync(file).toString('base64')}`
-/** The font of Android */
+/** The font of the picture above the text, the screens have their own */
 const ROBOTO = (
   [
     ['Regular', 400],
@@ -112,8 +112,7 @@ async function takeScreens(
   }
   const take = async (number: number) => {
     await page.addStyleTag({
-      content: `${ROBOTO} body { font-family: Roboto }
-        ::-webkit-scrollbar { display: none }`
+      content: '::-webkit-scrollbar { display: none }'
     })
     await page.evaluate(async () => {
       await window.document.fonts.ready
@@ -141,7 +140,17 @@ async function takeScreens(
         line.textContent = status
       }
       // Phones show the buttons and only the beginning of the page otherwise
-      window.scrollTo(0, 158)
+      const buttons = window.document.querySelector('main > div.card')
+      const bar = window.document.querySelector('.bar')
+      const top =
+        (buttons?.getBoundingClientRect().top ?? 0) -
+        (bar?.getBoundingClientRect().height ?? 0) -
+        8
+      // Tablets cannot scroll that far, half a card would stay in the picture
+      const page = window.document.documentElement
+      if (top <= page.scrollHeight - page.clientHeight) {
+        window.scrollTo(0, top)
+      }
     },
     [drawPage(language), texts.pdfReady(1)] as const
   )
