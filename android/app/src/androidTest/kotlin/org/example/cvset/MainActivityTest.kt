@@ -84,6 +84,59 @@ class MainActivityTest {
         filesWith(title).forEach { it.delete() }
     }
 
+    /** Typing works at once, and the first PDF does not have to wait for this. */
+    @Test
+    fun setsUpLatexInTheBackground() {
+        val home = File(instrumentation.targetContext.filesDir, "tex")
+        home.deleteRecursively()
+        startApp()
+        val end = SystemClock.uptimeMillis() + LIMIT_MILLIS
+        while (!File(finished(home), "formats").exists() && SystemClock.uptimeMillis() < end) {
+            SystemClock.sleep(PAUSE_MILLIS)
+        }
+        assertNotNull("the files are not there", finished(home))
+        instrumentation.runOnMainSync { visibleActivity()?.finish() }
+    }
+
+    private fun finished(home: File) = home.listFiles()?.firstOrNull { it.name != "partial" }
+
+    @Test
+    fun aJobGoesOnInTheBackground() {
+        startApp()
+        compile(COUNT_FOR_SECONDS)
+        val activity = checkNotNull(visibleActivity())
+        instrumentation.runOnMainSync { activity.moveTaskToBack(true) }
+        SystemClock.sleep(LIMIT_MILLIS / 10)
+        startApp()
+        assertNotNull("the job is not finished", waitForPage(text = "Pages: 1"))
+        instrumentation.runOnMainSync { activity.finish() }
+    }
+
+    /** Nobody waits for the old job, and it must not keep the new page from working. */
+    @Test
+    fun aNewPageCanCompileWhileAnOldJobRuns() {
+        startApp()
+        val first = visibleActivity()
+        compile("\\\\loop\\\\iftrue\\\\repeat")
+        instrumentation.runOnMainSync { webView(first!!).loadUrl("chrome://crash") }
+        val second = waitForPage(except = first)
+        assertNotNull("the page does not come back", second)
+        compile("x")
+        assertNotNull("the new job is not finished", waitForPage(text = "Pages: 1"))
+        instrumentation.runOnMainSync { second!!.finish() }
+    }
+
+    /** Writes the number of pages at the end of the page. */
+    private fun compile(body: String) =
+        run(
+            """
+            const texDoc =
+              '\\documentclass{article}\\begin{document}$body\\end{document}';
+            Capacitor.nativePromise('Compiler', 'compile', { texDoc, inputs: [], fonts: [] })
+              .then(({ pages }) => document.body.append('Pages: ' + pages));
+            """,
+        )
+
     private fun startApp(text: String = LIST) {
         val intent =
             Intent(instrumentation.targetContext, MainActivity::class.java)
@@ -154,6 +207,10 @@ class MainActivityTest {
         const val PAUSE_MILLIS = 200L
         const val LIST = "New resume"
         const val EDITOR = "Edit resume"
+
+        /** LaTeX, escaped for a text in JavaScript */
+        const val COUNT_FOR_SECONDS =
+            "\\\\newcount\\\\n\\\\loop\\\\advance\\\\n1 \\\\ifnum\\\\n<5000000 \\\\repeat x"
         const val CREATE_RESUME = """
             const buttons = [...document.querySelectorAll('button')];
             buttons.find(button => button.innerText === 'New resume').click();

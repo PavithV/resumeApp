@@ -27,7 +27,7 @@ export class PdfMaker {
   private readonly listeners = new Set<() => void>()
   /** Counts the jobs, because only the latest one matters */
   private latest = 0
-  /** The compiler refuses a second job while one is running */
+  /** Lets a job end before the next one begins */
   private queue = Promise.resolve()
 
   constructor(private readonly compiler: Compiler) {}

@@ -5,7 +5,6 @@
 
 export const COMPILER_ERROR_CODES = [
   'not_ready',
-  'busy',
   'cancelled',
   'timeout',
   'out_of_space',
@@ -61,9 +60,15 @@ export interface CompileResult {
 }
 
 export interface Compiler {
-  /** Unpacks the TeX files. Does nothing when they are already there. */
+  /**
+   * Unpacks the TeX files. Does nothing when they are already there. Another
+   * call may come at any time and waits for this one.
+   */
   prepare(): Promise<{ millis: number }>
-  /** Replaces the last PDF, but only when everything went well */
+  /**
+   * Replaces the last PDF, but only when everything went well. A job that is
+   * still running is cancelled.
+   */
   compile(job: CompileJob): Promise<CompileResult>
   /** Makes a running compile call fail with the code cancelled */
   cancel(): Promise<void>

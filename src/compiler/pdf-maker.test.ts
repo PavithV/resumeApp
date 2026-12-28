@@ -16,18 +16,18 @@ const result: CompileResult = {
   peakKb: 1
 }
 
-/** Finishes a job only when the test says so, and refuses a second one */
+/** Finishes a job only when the test says so, and never has two of them */
 function createCompiler() {
   const jobs: { job: CompileJob; finish: () => void }[] = []
   let stop: ((error: CompilerError) => void) | undefined
   const compiler: Compiler = {
     prepare: () =>
       stop
-        ? Promise.reject(new CompilerError('busy'))
+        ? Promise.reject(new Error('two jobs'))
         : Promise.resolve({ millis: 0 }),
     compile: (job) => {
       if (stop) {
-        return Promise.reject(new CompilerError('busy'))
+        return Promise.reject(new Error('two jobs'))
       }
       return new Promise<CompileResult>((resolve, reject) => {
         stop = reject

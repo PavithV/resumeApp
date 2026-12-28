@@ -15,6 +15,6 @@ test('treats everything else as a crash', () => {
 })
 
 test('passes compiler errors through', () => {
-  const error = new CompilerError('busy')
+  const error = new CompilerError('timeout')
   expect(toCompilerError(error)).toBe(error)
 })

@@ -50,7 +50,8 @@ class TexInstaller(
             Files.move(partial.toPath(), target.toPath())
         } catch (e: IOException) {
             home.deleteRecursively()
-            throw CompilerException(ErrorCode.NOT_READY, e.toString(), e)
+            val code = codeOf(e).takeIf { it == ErrorCode.OUT_OF_SPACE } ?: ErrorCode.NOT_READY
+            throw CompilerException(code, e.toString(), e)
         }
     }
 
@@ -77,8 +78,15 @@ class TexInstaller(
             val storage = context.getSystemService(StorageManager::class.java)
             return TexInstaller(
                 home = File(context.filesDir, folder),
-                // Counts and clears cached data of other apps when space is short
-                reserve = { storage.allocateBytes(storage.getUuidForPath(context.filesDir), it) },
+                reserve = { bytes ->
+                    try {
+                        // Clears cached data of other apps when space is short
+                        storage.allocateBytes(storage.getUuidForPath(context.filesDir), bytes)
+                    } catch (e: IOException) {
+                        // Android refuses early, it keeps up to 500 MB for itself
+                        if (context.filesDir.usableSpace < bytes) throw e
+                    }
+                },
                 openAsset = context.assets::open,
             )
         }
