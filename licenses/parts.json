@@ -17,7 +17,7 @@
     {
       "name": "1 Small Caps",
       "license": "MIT",
-      "notice": "From resumake.io by Saad Quadri. The original author is not known.",
+      "notice": "From resumake.io by Saad Quadri. The headings are made for this app.",
       "texts": ["src/core/LICENSE-MIT"]
     },
     {
@@ -37,7 +37,8 @@
     {
       "name": "6 Centered Caps",
       "license": "MIT",
-      "notice": "“Minimal Resume” by Ratul Saha. Changed for CVset.",
+      "url": "https://www.overleaf.com/latex/templates/minimal-resume/pbmdkzjfvjkw",
+      "notice": "“Minimal Resume”, copyright Ratul Saha. Changed for CVset.",
       "texts": ["licenses/MIT.txt"]
     },
     {
@@ -50,6 +51,7 @@
     {
       "name": "8 McDowell CV",
       "license": "MIT",
+      "url": "https://github.com/dnl-blkv/mcdowell-cv",
       "notice": "Copyright (c) 2015 Daniil Belyakov. Changed for CVset.",
       "texts": ["licenses/MIT.txt"]
     },

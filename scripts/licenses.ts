@@ -117,7 +117,8 @@ const TEX_NOTICES: Record<string, string> = {
 
 export function texParts(): Source[] {
   const found = new Map<string, Source>()
-  for (const { license, source } of Object.values(texLicenses)) {
+  for (const entry of Object.values(texLicenses)) {
+    const { license, source } = entry
     const texts = TEX_TEXTS[license]
     const notice = TEX_NOTICES[source]
     if (!texts || (/MIT|OFL/.test(license) && !notice)) {
@@ -126,6 +127,7 @@ export function texParts(): Source[] {
     found.set(`${source} ${license}`, {
       name: source,
       license,
+      ...('url' in entry && { url: entry.url }),
       ...(notice && { notice }),
       texts
     })

@@ -68,6 +68,20 @@ test('the list matches the npm and TeX packages', () => {
   }
 })
 
+// Version 2 of the GPL alone does not go together with version 3, the license
+// of this app. An entry with "confirm" is still a guess.
+test('every license fits the GPL 3 and is confirmed', () => {
+  const all = GROUPS.flatMap((group) => licenses.groups[group])
+  expect(
+    all.filter(({ license }) =>
+      /GPL-2\.0(?!-or-later|\+)|CPL|EPL|-NC|SSPL|CDDL/.test(license)
+    )
+  ).toEqual([])
+  expect(
+    Object.entries(texFiles).filter(([, entry]) => 'confirm' in entry)
+  ).toEqual([])
+})
+
 test('every template is listed', () => {
   const listed = parts.templates.flatMap(({ name }) =>
     [...name.matchAll(/(?:^|, )(\d+) /g)].map((match) => Number(match[1]))

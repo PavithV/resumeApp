@@ -16,6 +16,7 @@ Android-App: Lebenslauf eingeben, Vorlage wählen, PDF mit echtem LaTeX offline 
 - Schritt 5 ist fertig: Editor für alle Abschnitte mit Umsortieren, Oberfläche auf Deutsch und Englisch, Handy und Tablet. Nach einem Neustart öffnet die App den letzten Bildschirm.
 - Schritte 6 bis 11 sind fertig: Vorlagenwahl und PDF-Ansicht, Speichern und Teilen, Import und Export, Robustheit, Lizenzen und Datenschutz, App Bundle und Store-Material. Entscheidungen dazu stehen in PLAN.md, Abschnitt 14.
 - Bekannte Einschränkung unter Android 12 mit WebView 91: Verbindet sich eine Bedienungshilfe neu, während die App offen ist, bekommt sie nach dem nächsten Bildschirmwechsel eine leere Seite, bis die App neu startet. Ein Fehler von WebView 91, PLAN.md, Abschnitt 14.
+- Lizenzen sind am 28.12.2026 an den Quellen geprüft, PLAN.md, Abschnitt 9.
 - **Als Nächstes:** `docs/release.md`. Das meiste davon erledigt der Nutzer.
 
 ## Regeln des Nutzers
@@ -136,6 +137,7 @@ Ein neuer Push bricht den laufenden CI-Lauf desselben Branches ab.
 - Im Rust-Programm nur über `native/src/messages.rs` ausgeben: `println!` und `eprintln!` stürzen ab, wenn das Gerät voll ist.
 - `native/src/readable.rs` korrigiert den kopierbaren Text im fertigen PDF („-“ statt U+2011, „ff“ statt Ligatur). `\XeTeXgenerateactualtext` ist keine Alternative, es schreibt in Tectonic falsche Zeichen.
 - Wo eine Vorlage Buchstaben absichtlich ändert (Großschrift, Kapitälchen, SS statt ẞ), steht das pro Feld in `EXCEPTIONS` in `scripts/pdf-text.ts`. Alles andere muss genau wie eingegeben im PDF stehen.
+- `tex/src/texglyphlist.txt` ist absichtlich leer: Die Datei aus TeX Live steht unter GPL nur Version 2 und passt nicht zur App. Neue Einträge in `tex/licenses.json` brauchen bei nicht genannter Lizenz einen Beleg (`evidence`).
 - Neue Schriftdateien einmal als Zeichentabelle ansehen: Die Textprüfung merkt nicht, wenn ein Zeichen leer oder kaputt gezeichnet ist.
 - Beschriftungen gehören in `src/core/templates/language.ts`. Links kommen fertig aus `sanitize`, Vorlagen setzen sie nur ein.
 - Druckt eine Vorlage ein Feld in anderer Schrift oder in Großbuchstaben, muss das in `src/core/templates/characters.ts` stehen. Nach dem Tausch einer Schrift: `npm run characters`.

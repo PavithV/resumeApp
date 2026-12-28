@@ -1,0 +1,6 @@
+# Deliberately empty.
+#
+# The compiler looks for this list of additional glyph names. The one in TeX
+# Live is part of lcdf-typetools and under version 2 of the GPL only, which
+# does not fit the license of this app. The names in our fonts are all in
+# glyphlist.txt or do not appear in a resume.

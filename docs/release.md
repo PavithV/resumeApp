@@ -21,13 +21,12 @@ Schlüssel oder Passwort gehört ins Repository.
       der WebView, siehe PLAN.md, Abschnitt 14. Unter
       Android 11 und 13 trat er nicht auf.
 
-## 3. Lizenzen bestätigen
+## 3. Lizenzen
 
 Das ist eine technische Einschätzung und keine Rechtsberatung.
 
-- [ ] Vorlage 1: ursprünglicher Autor ist nicht bekannt, die MIT-Lizenz stammt von resumake.io.
-- [ ] Vorlage 6: MIT laut Overleaf, am Original prüfen.
-- [ ] Einträge mit `confirm` in `tex/licenses.json`: Die Lizenz steht nicht in der Datei selbst.
+- [x] Vorlagen, Schriften und LaTeX-Dateien an der Quelle geprüft, Ergebnis in
+      [PLAN.md](../PLAN.md), Abschnitt 9.
 - [ ] GPL: Zu jeder veröffentlichten Version den genauen Stand als Tag im öffentlichen
       Repository ablegen. Die App verweist dorthin.
 

@@ -378,12 +378,12 @@ Das ist eine technische Einschätzung und keine Rechtsberatung.
 
 | Nr. | Herkunft | Lizenz | Bewertung |
 |---|---|---|---|
-| 1 Small Caps | resumake.io, ursprünglicher Autor nicht angegeben | MIT über resumake.io | nutzbar, Herkunft noch prüfen |
+| 1 Small Caps | resumake.io, Saad Quadri | MIT | nutzbar. Der LaTeX-Block „Definitions for resume“ stammte aus einer älteren Vorlage ohne auffindbare Lizenz, vermutlich vom Rensselaer Polytechnic Institute. Er war fast ganz ungenutzt und ist durch eine eigene Überschrift ersetzt |
 | 2 Awesome-CV | Claud D. Park | Klasse LPPL 1.3c, Kopf der Vorlage nennt CC BY-SA 4.0 | nutzbar mit Nennung und Kennzeichnung der Änderungen |
 | 3 Boxed Headings | Boedicker, Grant, Johnston, Clark | **CC BY-NC-SA 2.5** laut Dateikopf | **nicht kommerziell**, nicht mit GPL vereinbar. Ein neueres MIT in Clarks Repo löst die ältere Herkunft nicht |
 | 4 Deedy | Debarghya Das | Apache 2.0 | nutzbar mit Hinweis auf Änderungen |
 | 5 Res | Michael DeCorte | eigene Lizenz: **keine Kopien zum Weiterverkauf** | nicht mit GPL vereinbar. `helvetica.sty` darf nicht verändert unter gleichem Namen verteilt werden |
-| 6 Centered Caps | Ratul Saha | MIT laut Overleaf (nur Suchauszug) | vor Veröffentlichung am Original prüfen |
+| 6 Centered Caps | Ratul Saha | MIT, steht auf der [Overleaf-Seite](https://www.overleaf.com/latex/templates/minimal-resume/pbmdkzjfvjkw) mit Verweis auf sein Repository vom 26.9.2016 | nutzbar. Das Repository selbst ist nicht mehr erreichbar |
 | 7 moderncv | Xavier Danaux | LPPL 1.3c | nutzbar, Änderungen kennzeichnen |
 | 8 McDowell CV | Daniil Belyakov | MIT | nutzbar |
 | 9 Ruled Sections | Frits Wenneker | **CC BY-NC-SA** laut LaTeXTemplates (nur Suchauszug) | wie 3 |
@@ -397,7 +397,7 @@ Diese drei Vorlagen stecken auch in cvset. Dort ändere ich nichts, du solltest 
 
 * **Schriften:** Source Sans Pro, Source Serif 4, Raleway, Crimson Text, Montserrat, Libre Baskerville, Libre Franklin, FontAwesome 4.4 und MarVoSym stehen unter der OFL. Roboto steht unter Apache 2.0, Latin Modern und TeX Gyre Heros unter der GUST-Lizenz. In cvset fehlen Lizenztexte für die Schriften von Vorlage 2, 4 und 6. In der App liegen sie neben den Schriften, ein Test prüft das.
 * **Nimbus Sans** (GPL mit Ausnahme) aus Vorlage 9 entfällt durch TeX Gyre Heros.
-* **LaTeX-Pakete:** überwiegend LPPL. Das Paket-Skript hält für jede Datei Quelle und Lizenz fest. Ohne geklärte Lizenz schlägt die CI fehl. Trennmuster kommen nur für Deutsch und Englisch mit.
+* **LaTeX-Pakete:** überwiegend LPPL. Das Paket-Skript hält für jede Datei Quelle und Lizenz fest. Ohne geklärte Lizenz schlägt die CI fehl. Seit dem 28.12.2026 ist jeder Eintrag an der Quelle geprüft, die Belege stehen als `evidence` in `tex/licenses.json`. `texglyphlist.txt` (lcdf-typetools) steht unter GPL **nur Version 2** und passt nicht zur GPL-3.0 der App. Eine leere Datei (`tex/src/texglyphlist.txt`) ersetzt sie. In den PDFs ändert das nur den kopierbaren Text von drei Zeichen aus dem privaten Unicode-Bereich, sie kommen jetzt so heraus wie eingegeben. Ein Test verbietet unpassende und unbestätigte Lizenzen. Trennmuster kommen nur für Deutsch und Englisch mit.
 
 **Lizenzseite in der App:** offline, mit MIT-Hinweis von Saad Quadri, jeder Vorlage einzeln, Schriften, LaTeX-Paketen, Compiler, npm- und Gradle-Paketen und einem Verweis auf den Quellcode.
 

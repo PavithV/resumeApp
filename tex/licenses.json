@@ -2,7 +2,7 @@
   "fonts/map/dvipdfmx": {
     "license": "GPL-2.0-or-later",
     "source": "dvipdfmx",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "README of dvipdfm-x in the TeX Live source, texk/dvipdfm-x/README: version 2 or any later version"
   },
   "fonts/map/glyphlist/glyphlist.txt": {
     "license": "Apache-2.0",
@@ -12,15 +12,10 @@
     "license": "Apache-2.0",
     "source": "Adobe Glyph List, excerpt"
   },
-  "fonts/map/glyphlist/texglyphlist.txt": {
-    "license": "GPL-2.0-or-later",
-    "source": "lcdf-typetools",
-    "confirm": "Not stated in the file itself, confirm before the first release"
-  },
   "fonts/misc/xetex/fontmapping/base": {
     "license": "MIT",
     "source": "XeTeX",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "COPYING of XeTeX in the TeX Live source, texk/web2c/xetexdir/COPYING"
   },
   "fonts/opentype/public/lm": {
     "license": "GUST Font License",
@@ -33,7 +28,7 @@
   "fonts/tfm/adobe/zapfding": {
     "license": "LPPL-1.3c",
     "source": "PSNFSS metrics",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "Identical to the file in lw35nfss.zip of PSNFSS. psfonts.dtx puts everything in manifest.txt, which lists the archive, under LPPL 1.2 or later"
   },
   "fonts/tfm/public/cm": {
     "license": "Knuth License",
@@ -42,7 +37,7 @@
   "fonts/tfm/public/latex-fonts": {
     "license": "LPPL-1.3c",
     "source": "LaTeX fonts",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "https://mirrors.ctan.org/fonts/latex/legal.txt: LPPL 1.2 or later, including TFM files"
   },
   "fonts/tfm/public/lm": {
     "license": "GUST Font License",
@@ -171,7 +166,7 @@
   "tex/latex/changepage": {
     "license": "LPPL-1.3c",
     "source": "changepage",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "https://ctan.org/pkg/changepage"
   },
   "tex/latex/enumitem": {
     "license": "MIT",
@@ -224,7 +219,7 @@
   "tex/latex/ifmtarg": {
     "license": "LPPL-1.3c",
     "source": "ifmtarg",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "https://ctan.org/pkg/ifmtarg and its README"
   },
   "tex/latex/koma-script": {
     "license": "LPPL-1.3c",
@@ -255,9 +250,9 @@
     "source": "Latin Modern"
   },
   "tex/latex/marvosym": {
-    "license": "OFL-1.1",
+    "license": "LPPL-1.3c",
     "source": "marvosym",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "README of marvosym: fonts under OFL, TeX support files under LPPL"
   },
   "tex/latex/microtype": {
     "license": "LPPL-1.3c",
@@ -266,7 +261,7 @@
   "tex/latex/needspace": {
     "license": "LPPL-1.3c",
     "source": "needspace",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "https://ctan.org/pkg/needspace, and needspace.dtx"
   },
   "tex/latex/parskip": {
     "license": "LPPL-1.3c",
@@ -319,11 +314,12 @@
   "tex/latex/xcolor": {
     "license": "LPPL-1.3c",
     "source": "xcolor",
-    "confirm": "Asks for xcolor.dtx to be offered along with the package, cover this in the source release"
+    "url": "https://ctan.org/pkg/xcolor",
+    "evidence": "xcolor.dtx: LPPL 1.3c or later. It asks for the source to be offered along, the app links to it"
   },
   "tex/latex/xifthen": {
     "license": "LPPL-1.3c",
     "source": "xifthen",
-    "confirm": "Not stated in the file itself, confirm before the first release"
+    "evidence": "README of xifthen: LPPL without a version, so any version may be chosen"
   }
 }
